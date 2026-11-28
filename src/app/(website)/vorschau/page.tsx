@@ -233,71 +233,85 @@ function Hero() {
 
 function HeroVisual() {
   return (
-    <div className="relative mx-auto w-full max-w-[560px]">
-      <HeroScene className="h-auto w-full" />
+    <div className="mx-auto w-full max-w-[560px]">
+      <div className="relative">
+        <HeroScene className="h-auto w-full" />
 
-      <FloatCard className="left-0 top-[34%] animate-float sm:-left-8">
-        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-navy-900 text-white">
-          <svg viewBox="0 0 24 24" className="h-5 w-5" fill="currentColor" aria-hidden>
-            <path d="M12 20.5c-5.3-3.8-8.5-6.6-8.5-10.1A4.4 4.4 0 0 1 12 8a4.4 4.4 0 0 1 8.5 2.4c0 3.5-3.2 6.3-8.5 10.1Z" />
-          </svg>
-        </span>
-        <span>
-          <span className="block text-xs text-navy-900/55">Krankenkasse</span>
-          <span className="block text-sm font-semibold text-navy-900">Prämien verglichen</span>
-        </span>
-        <Tick />
-      </FloatCard>
+        <FloatCard className="left-0 top-[34%] animate-float sm:-left-8">
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-navy-900 text-white">
+            <svg viewBox="0 0 24 24" className="h-5 w-5" fill="currentColor" aria-hidden>
+              <path d="M12 20.5c-5.3-3.8-8.5-6.6-8.5-10.1A4.4 4.4 0 0 1 12 8a4.4 4.4 0 0 1 8.5 2.4c0 3.5-3.2 6.3-8.5 10.1Z" />
+            </svg>
+          </span>
+          <span>
+            <span className="block text-xs text-navy-900/55">Krankenkasse</span>
+            <span className="block text-sm font-semibold text-navy-900">Prämien verglichen</span>
+          </span>
+          <Tick />
+        </FloatCard>
 
-      <FloatCard className="right-0 top-[50%] animate-float-slow sm:-right-4" hideOnMobile>
-        <span className="flex h-10 items-end gap-1" aria-hidden>
-          {[40, 58, 72, 100].map((h, i) => (
-            <span
-              key={h}
-              className={`w-2.5 rounded-sm ${i === 3 ? "bg-sun-400" : "bg-sky-300"}`}
-              style={{ height: `${h}%` }}
-            />
-          ))}
-        </span>
-        <span>
-          <span className="block text-xs text-navy-900/55">Säule 3a</span>
-          <span className="block text-sm font-semibold text-navy-900">Steuern gespart</span>
-        </span>
-        <Tick />
-      </FloatCard>
+        <FloatCard align="right" className="right-0 top-[3%] animate-float-slow sm:-right-4 sm:top-[50%]">
+          <span className="flex h-10 items-end gap-1" aria-hidden>
+            {[40, 58, 72, 100].map((h, i) => (
+              <span
+                key={h}
+                className={`w-2.5 rounded-sm ${i === 3 ? "bg-sun-400" : "bg-sky-300"}`}
+                style={{ height: `${h}%` }}
+              />
+            ))}
+          </span>
+          <span>
+            <span className="block text-xs text-navy-900/55">Säule 3a</span>
+            <span className="block text-sm font-semibold text-navy-900">Steuern gespart</span>
+          </span>
+          <Tick />
+        </FloatCard>
 
-      <FloatCard className="bottom-[3%] left-[4%] animate-float-slow [animation-delay:-3s]">
-        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-sky-100 text-navy-900">
-          <IconCompare className="h-5 w-5" />
-        </span>
-        <span>
-          <span className="block text-xs text-navy-900/55">Hypothek</span>
-          <span className="block text-sm font-semibold text-navy-900">Offerten verglichen</span>
-        </span>
-        <Tick />
-      </FloatCard>
+        <FloatCard className="bottom-[3%] left-[4%] animate-float-slow [animation-delay:-3s]">
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-sky-100 text-navy-900">
+            <IconCompare className="h-5 w-5" />
+          </span>
+          <span>
+            <span className="block text-xs text-navy-900/55">Hypothek</span>
+            <span className="block text-sm font-semibold text-navy-900">Offerten verglichen</span>
+          </span>
+          <Tick />
+        </FloatCard>
 
-      <div className="absolute bottom-[10%] right-[2%] hidden items-center gap-2 rounded-full bg-navy-900 px-4 py-2 text-xs font-semibold text-white shadow-lg sm:flex">
-        <IconVideo className="h-4 w-4" />
-        Erstgespräch · 30 Min. · kostenlos
+        {/* Ab Tablet schwebend über der Illustration */}
+        <ConsultChip className="absolute bottom-[10%] right-[2%] hidden sm:flex" />
       </div>
+      {/* Auf dem Handy unterhalb, damit nichts überlappt */}
+      <ConsultChip className="mx-auto mt-5 flex w-fit sm:hidden" />
+    </div>
+  );
+}
+
+function ConsultChip({ className }: { className: string }) {
+  return (
+    <div
+      className={`items-center gap-2 rounded-full bg-navy-900 px-4 py-2 text-xs font-semibold text-white shadow-lg ${className}`}
+    >
+      <IconVideo className="h-4 w-4" />
+      Erstgespräch · 30 Min. · kostenlos
     </div>
   );
 }
 
 function FloatCard({
   className = "",
-  hideOnMobile,
+  align = "left",
   children,
 }: {
   className?: string;
-  hideOnMobile?: boolean;
+  /** Verankerung beim Verkleinern auf dem Handy (bündig am Rand bleiben). */
+  align?: "left" | "right";
   children: React.ReactNode;
 }) {
   return (
     <div
       aria-hidden
-      className={`absolute ${hideOnMobile ? "hidden sm:flex" : "flex"} origin-left scale-[0.78] items-center gap-3 rounded-2xl border border-white bg-white/95 p-3 pr-4 shadow-xl shadow-navy-900/10 backdrop-blur sm:scale-100 ${className}`}
+      className={`absolute flex ${align === "right" ? "origin-right" : "origin-left"} scale-[0.78] items-center gap-3 rounded-2xl border border-white bg-white/95 p-3 pr-4 shadow-xl shadow-navy-900/10 backdrop-blur sm:scale-100 ${className}`}
     >
       {children}
     </div>
