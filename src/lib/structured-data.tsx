@@ -96,6 +96,56 @@ export function homeJsonLd({ faq, pageUrl }: { faq: Faq[]; pageUrl: string }) {
   };
 }
 
+/** Schema.org für eine Sparten-Landingpage (Service, Breadcrumb, FAQ). */
+export function serviceJsonLd({
+  pageUrl,
+  name,
+  description,
+  serviceType,
+  breadcrumb,
+  faq,
+}: {
+  pageUrl: string;
+  name: string;
+  description: string;
+  serviceType: string;
+  breadcrumb: string;
+  faq: Faq[];
+}) {
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Service",
+        "@id": `${pageUrl}#service`,
+        name,
+        description,
+        serviceType,
+        url: pageUrl,
+        provider: { "@id": ORG_ID },
+        areaServed: { "@type": "Country", name: "Schweiz" },
+        offers: { "@type": "Offer", price: "0", priceCurrency: "CHF", description: "Vergleich und Erstberatung kostenlos" },
+      },
+      {
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: "Startseite", item: `${SITE_URL}/` },
+          { "@type": "ListItem", position: 2, name: breadcrumb, item: pageUrl },
+        ],
+      },
+      {
+        "@type": "FAQPage",
+        "@id": `${pageUrl}#faq`,
+        mainEntity: faq.map((f) => ({
+          "@type": "Question",
+          name: f.q,
+          acceptedAnswer: { "@type": "Answer", text: f.a },
+        })),
+      },
+    ],
+  };
+}
+
 export function JsonLd({ data }: { data: unknown }) {
   return (
     <script

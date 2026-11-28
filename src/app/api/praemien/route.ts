@@ -1,8 +1,8 @@
 import type { NextRequest } from "next/server";
 import {
   altersgruppe,
+  findeOrt,
   FRANCHISEN,
-  ladeOrte,
   MODELL_PARAMETER,
   PRAEMIEN_JAHR,
   vergleichePraemien,
@@ -21,6 +21,8 @@ import {
  *                hmo, praxis, telmed, flex
  *   bfs          optional, BFS-Gemeindenummer, falls eine PLZ in mehreren
  *                Prämienregionen liegt (die API liefert dann die Auswahl)
+ *   kasse        optional, heutige Krankenkasse (z. B. «Helsana») -> persönliche Ersparnis
+ *   kassenmodell optional, Modell der heutigen Kasse (standard, hausarzt, hmo, telmed, flex)
  */
 const CACHE = "public, s-maxage=86400, stale-while-revalidate=604800";
 
@@ -32,11 +34,18 @@ export async function GET(request: NextRequest) {
   const q = request.nextUrl.searchParams;
 
   const plz = (q.get("plz") ?? "").trim();
-  if (!/^\d{4}$/.test(plz)) return fehler("Bitte eine gültige 4-stellige PLZ angeben (plz=8600).");
+  if (!/^\d{4}$/.test(plz))
+    return fehler("Bitte eine gültige 4-stellige PLZ angeben (plz=8600).");
 
   const geburtsjahr = Number(q.get("geburtsjahr"));
-  if (!Number.isInteger(geburtsjahr) || geburtsjahr < 1900 || geburtsjahr > PRAEMIEN_JAHR)
-    return fehler(`Bitte ein gültiges Geburtsjahr zwischen 1900 und ${PRAEMIEN_JAHR} angeben.`);
+  if (
+    !Number.isInteger(geburtsjahr) ||
+    geburtsjahr < 1900 ||
+    geburtsjahr > PRAEMIEN_JAHR
+  )
+    return fehler(
+      `Bitte ein gültiges Geburtsjahr zwischen 1900 und ${PRAEMIEN_JAHR} angeben.`,
+    );
 
   const unfallParam = (q.get("unfall") ?? "ja").toLowerCase();
   if (!["ja", "nein"].includes(unfallParam))
@@ -44,7 +53,8 @@ export async function GET(request: NextRequest) {
 
   const alter = altersgruppe(geburtsjahr);
   const franchiseParam = q.get("franchise");
-  const franchise = franchiseParam === null ? undefined : Number(franchiseParam);
+  const franchise =
+    franchiseParam === null ? undefined : Number(franchiseParam);
   if (franchise !== undefined && !FRANCHISEN[alter].includes(franchise))
     return fehler(
       `Franchise ${franchiseParam} gibt es für diese Altersgruppe nicht. Möglich: ${FRANCHISEN[alter].join(", ")}.`,
@@ -62,23 +72,22 @@ export async function GET(request: NextRequest) {
     modelle = [...new Set(teile.map((m) => MODELL_PARAMETER[m]))];
   }
 
-  const orte = await ladeOrte(plz);
-  if (!orte?.length) return fehler(`PLZ ${plz} ist unbekannt.`, 404);
+  const kassenModellParam = (q.get("kassenmodell") ?? "standard").toLowerCase();
+  const kassenModell = MODELL_PARAMETER[kassenModellParam];
+  if (!kassenModell)
+    return fehler(`Unbekanntes Kassenmodell: ${kassenModellParam}.`);
+  const kasse = q.get("kasse")?.trim();
 
   // Gleiche PLZ kann in mehreren Prämienregionen oder Kantonen liegen
-  const regionen = new Map(orte.map((o) => [`${o.kanton}-${o.region}`, o]));
-  const bfsParam = q.get("bfs");
-  let ort = orte[0];
-  if (bfsParam !== null) {
-    const gefunden = orte.find((o) => String(o.bfs) === bfsParam);
-    if (!gefunden) return fehler(`Gemeinde ${bfsParam} gehört nicht zur PLZ ${plz}.`);
-    ort = gefunden;
-  } else if (regionen.size > 1) {
+  const gefunden = await findeOrt(plz, q.get("bfs"));
+  if (gefunden.typ === "fehler")
+    return fehler(gefunden.meldung, gefunden.status);
+  if (gefunden.typ === "auswahl") {
     return Response.json(
       {
         status: "gemeinde_waehlen",
         meldung: `Die PLZ ${plz} liegt in mehreren Prämienregionen. Bitte Gemeinde wählen und mit «bfs» erneut anfragen.`,
-        optionen: [...new Map(orte.map((o) => [o.bfs, o])).values()].map((o) => ({
+        optionen: gefunden.optionen.map((o) => ({
           bfs: o.bfs,
           gemeinde: o.gemeinde,
           ort: o.ort,
@@ -89,6 +98,7 @@ export async function GET(request: NextRequest) {
       { headers: { "Cache-Control": CACHE } },
     );
   }
+  const { ort, gemeindeGewaehlt } = gefunden;
 
   const vergleich = await vergleichePraemien({
     ort,
@@ -96,6 +106,7 @@ export async function GET(request: NextRequest) {
     franchise,
     unfall: unfallParam === "ja",
     modelle,
+    aktuell: kasse ? { versicherer: kasse, modell: kassenModell } : undefined,
   });
 
   return Response.json(
@@ -111,7 +122,7 @@ export async function GET(request: NextRequest) {
       anfrage: {
         plz,
         ort: ort.ort,
-        gemeinde: regionen.size > 1 || bfsParam !== null ? ort.gemeinde : null,
+        gemeinde: gemeindeGewaehlt ? ort.gemeinde : null,
         kanton: ort.kanton,
         region: ort.region,
         geburtsjahr,
@@ -123,6 +134,7 @@ export async function GET(request: NextRequest) {
       franchisenMoeglich: FRANCHISEN[alter],
       anzahl: vergleich.resultate.length,
       statistik: vergleich.statistik,
+      aktuell: vergleich.aktuell,
       resultate: vergleich.resultate,
     },
     { headers: { "Cache-Control": CACHE } },

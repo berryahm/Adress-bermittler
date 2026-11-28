@@ -40,3 +40,35 @@ export const HOME_FAQ: Faq[] = [
     a: "In unserem Büro in Dübendorf oder ganz bequem per Video-Call. So beraten wir dich in der ganzen Schweiz.",
   },
 ];
+
+/** Häufige Fragen der Krankenkassen-Seite (sichtbar + FAQPage-JSON-LD). */
+export const KRANKENKASSE_FAQ: Faq[] = [
+  {
+    q: "Sind die Leistungen der Grundversicherung bei allen Krankenkassen gleich?",
+    a: "Ja. Die Leistungen der obligatorischen Grundversicherung sind im Krankenversicherungsgesetz (KVG) festgelegt und bei allen Krankenkassen identisch. Unterschiede gibt es bei der Prämie, beim Service und bei den Versicherungsmodellen. Deshalb lohnt sich ein Vergleich fast immer.",
+  },
+  {
+    q: "Bis wann muss ich die Grundversicherung kündigen?",
+    a: "Für einen Wechsel per 1. Januar muss deine Kündigung spätestens am 30. November bei der Krankenkasse eingetroffen sein. Mit der ordentlichen Franchise von CHF 300 im Standardmodell kannst du zusätzlich per 30. Juni wechseln, mit Kündigung bis 31. März.",
+  },
+  {
+    q: "Kann mich eine Krankenkasse in der Grundversicherung ablehnen?",
+    a: "Nein. In der Grundversicherung gilt die Aufnahmepflicht: Jede Krankenkasse muss dich unabhängig von Alter und Gesundheitszustand aufnehmen. Bei Zusatzversicherungen ist das anders, dort darf die Kasse Gesundheitsfragen stellen.",
+  },
+  {
+    q: "Muss ich beim Wechsel auch meine Zusatzversicherung wechseln?",
+    a: "Nein. Grund- und Zusatzversicherung lassen sich bei verschiedenen Kassen abschliessen. Kündige eine Zusatzversicherung erst, wenn die neue schriftlich zugesagt ist. Wir prüfen beides gemeinsam mit dir.",
+  },
+  {
+    q: "Welche Franchise lohnt sich für mich?",
+    a: "Wer selten zum Arzt geht, spart mit einer hohen Franchise oft deutlich Prämie. Bei regelmässigen Behandlungen oder Medikamenten ist eine tiefe Franchise meist günstiger. Wir rechnen beide Varianten mit dir durch.",
+  },
+  {
+    q: "Was ist der Wechselservice von Finsion?",
+    a: "Mit dem kostenlosen Wechselservice prüfen wir jedes Jahr, sobald die neuen Prämien bekannt sind, welche Grundversicherung für dich am günstigsten ist. Wir melden uns rechtzeitig vor der Kündigungsfrist und erledigen auf Wunsch den Wechsel. Du kannst den Service jederzeit abbestellen.",
+  },
+  {
+    q: "Woher stammen die Prämien im Rechner?",
+    a: "Die Prämien stammen aus dem offiziellen Gesamtverzeichnis des Bundesamts für Gesundheit (BAG), das auch Priminfo verwendet. Sie gelten für das Jahr 2027 und sind auf 10 Rappen gerundet.",
+  },
+];

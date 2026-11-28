@@ -103,6 +103,14 @@ export const TOOLS = [
   { href: "/hypothekenrechner", title: "Hypothekenrechner" },
 ] as const;
 
+/**
+ * Prämienrechner auf /krankenkasse:
+ *  "teaser"    Sparpotenzial + Top 3 mit verdeckten Namen, voller Vergleich nach Kontaktangaben
+ *  "verborgen" keine Ergebnisse, wir melden uns mit dem Vergleich
+ *  "offen"     voller Vergleich sofort sichtbar, Kontakt + Wechselservice darunter
+ */
+export const PRAEMIENRECHNER_MODUS: "teaser" | "verborgen" | "offen" = "teaser";
+
 /** Maximaler Säule-3a-Beitrag 2026 (Angestellte mit Pensionskasse). */
 export const PILLAR_3A_MAX_EMPLOYED = 7258;
 /** Maximaler Säule-3a-Beitrag 2026 (Selbständige ohne PK, max. 20 % des Einkommens). */

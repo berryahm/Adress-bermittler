@@ -238,8 +238,8 @@ def main():
     out_dir = args.out / str(args.jahr)
     out_dir.mkdir(parents=True, exist_ok=True)
     quelle = (
-        f"Bundesamt für Gesundheit (BAG), Priminfo – Gesamtverzeichnis aller Prämien {args.jahr}"
-        + (f", {args.stand}" if args.stand else "")
+        f"Bundesamt für Gesundheit (BAG), Priminfo, Gesamtverzeichnis aller Prämien {args.jahr}"
+        + (f" ({args.stand})" if args.stand else "")
     )
     for kanton, tarife in sorted(by_kanton.items()):
         (out_dir / f"{kanton}.json").write_text(

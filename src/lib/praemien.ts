@@ -38,7 +38,12 @@ type Tarif = {
   ou: Record<string, number>;
 };
 
-type KantonDaten = { jahr: number; kanton: string; quelle: string; tarife: Tarif[] };
+type KantonDaten = {
+  jahr: number;
+  kanton: string;
+  quelle: string;
+  tarife: Tarif[];
+};
 
 export type Ort = {
   ort: string;
@@ -88,6 +93,58 @@ export function ladeOrte(plz: string): Promise<Ort[] | undefined> {
   return loadJson<Record<string, Ort[]>>("plz.json").then((all) => all[plz]);
 }
 
+export type OrtErgebnis =
+  | { typ: "ok"; ort: Ort; gemeindeGewaehlt: boolean }
+  | { typ: "auswahl"; optionen: Ort[] }
+  | { typ: "fehler"; meldung: string; status: number };
+
+/**
+ * PLZ (+ optional BFS-Gemeindenummer) -> Prämienregion. Liegt eine PLZ in
+ * mehreren Regionen oder Kantonen, muss die Gemeinde gewählt werden.
+ */
+export async function findeOrt(
+  plz: string,
+  bfs?: string | null,
+): Promise<OrtErgebnis> {
+  if (!/^\d{4}$/.test(plz))
+    return {
+      typ: "fehler",
+      meldung: "Bitte eine gültige 4-stellige PLZ angeben.",
+      status: 400,
+    };
+  const orte = await ladeOrte(plz);
+  if (!orte?.length)
+    return { typ: "fehler", meldung: `PLZ ${plz} ist unbekannt.`, status: 404 };
+  if (bfs) {
+    const ort = orte.find((o) => String(o.bfs) === bfs);
+    return ort
+      ? { typ: "ok", ort, gemeindeGewaehlt: true }
+      : {
+          typ: "fehler",
+          meldung: `Gemeinde ${bfs} gehört nicht zur PLZ ${plz}.`,
+          status: 400,
+        };
+  }
+  const regionen = new Set(orte.map((o) => `${o.kanton}-${o.region}`));
+  if (regionen.size > 1)
+    return {
+      typ: "auswahl",
+      optionen: [...new Map(orte.map((o) => [o.bfs, o])).values()],
+    };
+  return { typ: "ok", ort: orte[0], gemeindeGewaehlt: false };
+}
+
+/** Alle Versicherer der Grundversicherung (für Auswahllisten). */
+export async function alleVersicherer(): Promise<string[]> {
+  const kantone = Object.values(
+    await loadJson<Record<string, Ort[]>>("plz.json"),
+  ).flatMap((orte) => orte.map((o) => o.kanton));
+  const daten = await Promise.all([...new Set(kantone)].map(ladeKanton));
+  return [...new Set(daten.flatMap((d) => d.tarife.map((t) => t.v)))].sort(
+    (a, b) => a.localeCompare(b, "de-CH"),
+  );
+}
+
 function ladeKanton(kanton: string): Promise<KantonDaten> {
   if (!/^[A-Z]{2}$/.test(kanton)) throw new Error("Ungültiger Kanton");
   return loadJson<KantonDaten>(`${kanton}.json`);
@@ -97,7 +154,10 @@ function ladeKanton(kanton: string): Promise<KantonDaten> {
  * Altersgruppe im Prämienjahr gemäss KVG: Kinder bis Ende des Jahres, in dem
  * sie 18 werden; junge Erwachsene bis Ende des Jahres, in dem sie 25 werden.
  */
-export function altersgruppe(geburtsjahr: number, jahr = PRAEMIEN_JAHR): Altersgruppe {
+export function altersgruppe(
+  geburtsjahr: number,
+  jahr = PRAEMIEN_JAHR,
+): Altersgruppe {
   const alter = jahr - geburtsjahr;
   if (alter <= 18) return "kinder";
   if (alter <= 25) return "junge_erwachsene";
@@ -110,6 +170,8 @@ export type VergleichAnfrage = {
   franchise?: number;
   unfall: boolean;
   modelle?: Modell[];
+  /** Aktuelle Kasse für die persönliche Ersparnis (Modell unbekannt = Standard) */
+  aktuell?: { versicherer: string; modell?: Modell };
 };
 
 export type VergleichResultat = {
@@ -142,7 +204,9 @@ export async function vergleichePraemien(anfrage: VergleichAnfrage) {
         t[seite][String(franchise)] !== undefined,
     )
     .map((t) => ({ t, praemie: t[seite][String(franchise)] }))
-    .sort((a, b) => a.praemie - b.praemie || a.t.v.localeCompare(b.t.v, "de-CH"));
+    .sort(
+      (a, b) => a.praemie - b.praemie || a.t.v.localeCompare(b.t.v, "de-CH"),
+    );
 
   const guenstigste = treffer[0]?.praemie ?? 0;
   const resultate: VergleichResultat[] = treffer.map(({ t, praemie }, i) => ({
@@ -156,17 +220,54 @@ export async function vergleichePraemien(anfrage: VergleichAnfrage) {
     mehrkostenJahr: runde((praemie - guenstigste) * 12),
   }));
 
+  // Heutige Kasse: günstigste Variante des angegebenen Modells (konservativ,
+  // damit die ausgewiesene Ersparnis eher zu tief als zu hoch ist)
+  let aktuell = null;
+  if (anfrage.aktuell) {
+    const passend = (m: Modell) =>
+      daten.tarife
+        .filter(
+          (t) =>
+            t.v === anfrage.aktuell!.versicherer &&
+            t.m === m &&
+            t.r === ort.region &&
+            t.a === alter &&
+            t.k === "einzeln" &&
+            t[seite][String(franchise)] !== undefined,
+        )
+        .sort(
+          (a, b) => a[seite][String(franchise)] - b[seite][String(franchise)],
+        )[0];
+    const t =
+      passend(anfrage.aktuell.modell ?? "STANDARD") ?? passend("STANDARD");
+    if (t) {
+      const praemie = t[seite][String(franchise)];
+      aktuell = {
+        versicherer: t.v,
+        modell: t.m,
+        modellName: MODELL_NAMEN[t.m],
+        tarif: t.t,
+        praemieMonat: praemie,
+        praemieJahr: runde(praemie * 12),
+        ersparnisJahr: runde(Math.max(0, praemie - guenstigste) * 12),
+      };
+    }
+  }
+
   const summe = treffer.reduce((s, x) => s + x.praemie, 0);
   return {
     quelle: daten.quelle,
     altersgruppe: alter,
     franchise,
+    aktuell,
     statistik: treffer.length
       ? {
           guenstigsteMonat: guenstigste,
           teuersteMonat: treffer[treffer.length - 1].praemie,
           durchschnittMonat: runde(summe / treffer.length),
-          sparpotenzialJahr: runde((treffer[treffer.length - 1].praemie - guenstigste) * 12),
+          sparpotenzialJahr: runde(
+            (treffer[treffer.length - 1].praemie - guenstigste) * 12,
+          ),
         }
       : null,
     resultate,

@@ -5,6 +5,8 @@ const nextConfig: NextConfig = {
   // müssen deshalb ins Serverless-Bundle (Vercel) mitgenommen werden.
   outputFileTracingIncludes: {
     "/api/praemien": ["./src/data/praemien/**/*.json"],
+    // Server Action des Prämienrechners rechnet den Vergleich serverseitig nach
+    "/krankenkasse": ["./src/data/praemien/**/*.json"],
   },
 };
 

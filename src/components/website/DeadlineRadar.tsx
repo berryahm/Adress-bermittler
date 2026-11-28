@@ -1,9 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { useSyncExternalStore } from "react";
 import { HOME_PATH } from "@/lib/site";
 import { IconArrowRight, IconCalendar } from "./Icons";
+import { naechsterTermin, useTodayKey } from "./useToday";
 
 type Deadline = {
   id: string;
@@ -64,27 +64,6 @@ const MONTHS = [
   "Juli", "Aug.", "Sept.", "Okt.", "Nov.", "Dez.",
 ];
 
-const noopSubscribe = () => () => {};
-/** Heutiges Datum als stabiler String – auf dem Server `null` (kein Hydration-Mismatch). */
-function useTodayKey(): string | null {
-  return useSyncExternalStore(
-    noopSubscribe,
-    () => {
-      const d = new Date();
-      return `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
-    },
-    () => null,
-  );
-}
-
-function daysUntil(todayKey: string, month: number, day: number) {
-  const [y, m, d] = todayKey.split("-").map(Number);
-  const today = Date.UTC(y, m, d);
-  let target = Date.UTC(y, month - 1, day);
-  if (target < today) target = Date.UTC(y + 1, month - 1, day);
-  return Math.round((target - today) / 86_400_000);
-}
-
 function countdownLabel(days: number) {
   if (days === 0) return "Heute letzter Tag";
   if (days === 1) return "Noch 1 Tag";
@@ -97,7 +76,7 @@ export function DeadlineRadar() {
 
   const items = DEADLINES.map((d) => ({
     ...d,
-    days: todayKey ? daysUntil(todayKey, d.month, d.day) : null,
+    days: todayKey ? naechsterTermin(todayKey, d.month, d.day).tage : null,
   }));
   if (todayKey) items.sort((a, b) => (a.days ?? 0) - (b.days ?? 0));
 

@@ -113,3 +113,14 @@ mit `bfs=<Nummer>` wiederholt.
 Die gedruckte Übersicht rundet auf 10 Rappen. Die rappengenaue CSV gibt es auf
 opendata.swiss («Krankenversicherungsprämien»); ein Import daraus kann das
 gleiche JSON-Format erzeugen.
+
+## Krankenkassen-Seite mit Prämienrechner (`/krankenkasse`)
+
+- Rechner: PLZ, Geburtsjahr, Franchise, Unfall, optional heutige Kasse/Modell
+- Anzeige-Modus in `src/lib/site.ts` → `PRAEMIENRECHNER_MODUS`:
+  `teaser` (Sparpotenzial + Top 3 mit verdeckten Namen, voller Vergleich nach
+  Kontaktangaben), `verborgen` (keine Zahlen, wir melden uns) oder `offen`
+- Lead geht ans ecore CRM (`src/app/(website)/praemien-actions.ts`), inkl.
+  serverseitig neu berechnetem Vergleich, Ersparnis und Flag
+  **WECHSELSERVICE: JA** (Quelle «Webseite – Wechselservice»), damit das Team
+  diese Kunden jedes Jahr nach Publikation der Prämien kontaktieren kann.
