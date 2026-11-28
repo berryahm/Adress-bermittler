@@ -250,7 +250,7 @@ function HeroVisual() {
           <Tick />
         </FloatCard>
 
-        <FloatCard align="right" className="right-0 top-[3%] animate-float-slow sm:-right-4 sm:top-[50%]">
+        <FloatCard align="right" className="right-0 top-[3%] animate-float-slow [animation-delay:-2s] sm:-right-4 sm:top-[50%]">
           <span className="flex h-10 items-end gap-1" aria-hidden>
             {[40, 58, 72, 100].map((h, i) => (
               <span
@@ -267,7 +267,7 @@ function HeroVisual() {
           <Tick />
         </FloatCard>
 
-        <FloatCard className="bottom-[3%] left-[4%] animate-float-slow [animation-delay:-3s]">
+        <FloatCard className="bottom-[3%] left-[4%] animate-float-alt [animation-delay:-4s]">
           <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-sky-100 text-navy-900">
             <IconCompare className="h-5 w-5" />
           </span>
@@ -279,10 +279,10 @@ function HeroVisual() {
         </FloatCard>
 
         {/* Ab Tablet schwebend über der Illustration */}
-        <ConsultChip className="absolute bottom-[10%] right-[2%] hidden sm:flex" />
+        <ConsultChip className="absolute bottom-[10%] right-[2%] hidden animate-float [animation-delay:-3s] sm:flex" />
       </div>
       {/* Auf dem Handy unterhalb, damit nichts überlappt */}
-      <ConsultChip className="mx-auto mt-5 flex w-fit sm:hidden" />
+      <ConsultChip className="mx-auto mt-5 flex w-fit animate-float [animation-delay:-3s] sm:hidden" />
     </div>
   );
 }

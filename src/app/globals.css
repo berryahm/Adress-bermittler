@@ -36,18 +36,96 @@
   --font-display: var(--font-outfit), var(--font-inter), ui-sans-serif,
     system-ui, sans-serif;
 
-  --animate-float: float 7s ease-in-out infinite;
-  --animate-float-slow: float 9s ease-in-out infinite;
+  /* Schwebende Karten: drei Rhythmen, damit sie nie synchron laufen */
+  --animate-float: float-a 6s ease-in-out infinite;
+  --animate-float-slow: float-b 7.5s ease-in-out infinite;
+  --animate-float-alt: float-c 8.5s ease-in-out infinite;
+  /* Illustration: Wolken ziehen, Schild wippt, Sonne glüht, Balken gleiten */
+  --animate-drift: drift 16s ease-in-out infinite;
+  --animate-bob: bob 5s ease-in-out infinite;
+  --animate-glow: glow 6s ease-in-out infinite;
+  --animate-slide: slide 9s ease-in-out infinite;
 
-  @keyframes float {
+  @keyframes float-a {
     0%,
     100% {
-      transform: translateY(0);
+      transform: translate3d(0, 0, 0) rotate(0deg);
+    }
+    25% {
+      transform: translate3d(3px, -9px, 0) rotate(0.6deg);
     }
     50% {
-      transform: translateY(-10px);
+      transform: translate3d(0, -16px, 0) rotate(0deg);
+    }
+    75% {
+      transform: translate3d(-3px, -7px, 0) rotate(-0.6deg);
     }
   }
+  @keyframes float-b {
+    0%,
+    100% {
+      transform: translate3d(0, 0, 0) rotate(0deg);
+    }
+    35% {
+      transform: translate3d(-4px, -12px, 0) rotate(-0.7deg);
+    }
+    65% {
+      transform: translate3d(2px, -18px, 0) rotate(0.4deg);
+    }
+  }
+  @keyframes float-c {
+    0%,
+    100% {
+      transform: translate3d(0, -3px, 0) rotate(0deg);
+    }
+    50% {
+      transform: translate3d(5px, -16px, 0) rotate(0.7deg);
+    }
+  }
+  @keyframes drift {
+    0%,
+    100% {
+      transform: translateX(0);
+    }
+    50% {
+      transform: translateX(22px);
+    }
+  }
+  @keyframes bob {
+    0%,
+    100% {
+      transform: translateY(0) rotate(0deg);
+    }
+    50% {
+      transform: translateY(-10px) rotate(-2deg);
+    }
+  }
+  @keyframes glow {
+    0%,
+    100% {
+      transform: scale(1);
+      opacity: 0.22;
+    }
+    50% {
+      transform: scale(1.14);
+      opacity: 0.38;
+    }
+  }
+  @keyframes slide {
+    0%,
+    100% {
+      transform: translateX(0);
+    }
+    50% {
+      transform: translateX(-12px);
+    }
+  }
+}
+
+/* SVG-Teile um ihre eigene Mitte animieren */
+@utility svg-anim {
+  transform-box: fill-box;
+  transform-origin: center;
 }
 
 /* Schräger Balken aus dem F-Signet (Neigung ~25°) – Gestaltungselement */

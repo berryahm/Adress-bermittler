@@ -40,18 +40,22 @@ export function HeroScene({ className }: { className?: string }) {
       </defs>
 
       {/* F-Motiv: schräge Balken im Hintergrund */}
-      <path d="M392 36h150l-22 30H370Z" fill={C.navy} />
-      <path d="M430 78h96l-16 22h-96Z" fill={C.sky3} />
+      <path d="M392 36h150l-22 30H370Z" fill={C.navy} className="animate-slide" />
+      <path
+        d="M430 78h96l-16 22h-96Z"
+        fill={C.sky3}
+        className="animate-slide [animation-delay:-4.5s]"
+      />
 
       <g clipPath="url(#hero-clip)">
         <rect width="560" height="520" fill="url(#hero-sky)" />
 
         {/* Sonne */}
-        <circle cx="168" cy="132" r="58" fill={C.sun} opacity="0.22" />
+        <circle cx="168" cy="132" r="58" fill={C.sun} opacity="0.22" className="svg-anim animate-glow" />
         <circle cx="168" cy="132" r="36" fill={C.sun} />
 
         {/* Wolken */}
-        <g fill={C.white}>
+        <g fill={C.white} className="animate-drift">
           <rect x="250" y="104" width="92" height="22" rx="11" />
           <rect x="276" y="90" width="44" height="26" rx="13" />
           <rect x="70" y="196" width="70" height="18" rx="9" opacity="0.9" />
@@ -115,7 +119,7 @@ export function HeroScene({ className }: { className?: string }) {
       </g>
 
       {/* Schutzschild über dem Zuhause */}
-      <g>
+      <g className="svg-anim animate-bob">
         <path
           d="M412 150 452 136l40 14v34c0 28-17 47-40 56-23-9-40-28-40-56Z"
           fill={C.navy}
