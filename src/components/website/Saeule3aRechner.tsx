@@ -139,9 +139,9 @@ export function Saeule3aRechner() {
             ))}
           </div>
           <p className="mt-2 text-xs leading-relaxed text-navy-900/55">
-            Steuern auf deinen «letzten» Franken. Faustregel: je höher Einkommen
-            und Vermögen, desto höher – meist zwischen 15 und 35 %. Unsicher?
-            Nimm 25 %.
+            Steuern auf deinen «letzten» Franken. Faustregel: Je höher Einkommen
+            und Vermögen, desto höher der Satz, meist zwischen 15 und 35 %.
+            Unsicher? Nimm 25 %.
           </p>
         </div>
       </div>
@@ -185,7 +185,7 @@ export function Saeule3aRechner() {
           <strong className="font-semibold text-white">
             + {fmt(finalFunds - finalAccount)}
           </strong>{" "}
-          mehr Vorsorgekapital mit Wertschriften – bei gleicher Einzahlung.
+          mehr Vorsorgekapital mit Wertschriften bei gleicher Einzahlung.
         </p>
 
         <Link
@@ -200,7 +200,7 @@ export function Saeule3aRechner() {
           Vereinfachte Modellrechnung ohne Gewähr. Die effektive
           Steuerersparnis hängt von Wohnort, Einkommen und Zivilstand ab; die
           Kapitalauszahlungssteuer ist nicht berücksichtigt. Zins- und
-          Renditeannahmen sind nicht garantiert – Wertschriften können auch an
+          Renditeannahmen sind nicht garantiert. Wertschriften können auch an
           Wert verlieren.
         </p>
       </div>

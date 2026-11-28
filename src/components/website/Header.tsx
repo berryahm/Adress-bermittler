@@ -15,7 +15,7 @@ export function Header() {
         <Link
           href={HOME_PATH}
           className="shrink-0 text-navy-900"
-          aria-label="Finsion – zur Startseite"
+          aria-label="Zur Startseite von Finsion"
         >
           <Wordmark className="h-[18px] w-auto sm:h-5" />
         </Link>

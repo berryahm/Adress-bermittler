@@ -18,12 +18,12 @@ export function Footer() {
       <div className="relative mx-auto max-w-7xl px-4 pt-16 sm:px-6 lg:px-8">
         <div className="grid gap-12 lg:grid-cols-[1.3fr_1fr_1fr_1.2fr]">
           <div>
-            <Link href={HOME_PATH} aria-label="Finsion – zur Startseite">
+            <Link href={HOME_PATH} aria-label="Zur Startseite von Finsion">
               <Wordmark className="h-5 w-auto text-white" />
             </Link>
             <p className="mt-5 max-w-xs text-sm leading-relaxed text-white/65">
               Unabhängige Beratung für Versicherungen, Vorsorge, Hypotheken und
-              Steuern – für Privatpersonen und KMU in der ganzen Schweiz.
+              Steuern. Für Privatpersonen und KMU in der ganzen Schweiz.
             </p>
           </div>
 

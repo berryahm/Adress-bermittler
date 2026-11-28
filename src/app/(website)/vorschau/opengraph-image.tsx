@@ -1,7 +1,7 @@
 import { ImageResponse } from "next/og";
 import { LOGO_F_PATH, LOGO_WORDMARK_PATHS } from "@/components/website/Logo";
 
-export const alt = "Finsion – Klarheit für deine Finanzen";
+export const alt = "Finsion: Klarheit für deine Finanzen";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 

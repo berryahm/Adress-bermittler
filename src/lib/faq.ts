@@ -9,11 +9,11 @@ export type Faq = { q: string; a: string };
 export const HOME_FAQ: Faq[] = [
   {
     q: "Was kostet die Beratung bei Finsion?",
-    a: "Das Erstgespräch ist kostenlos und unverbindlich. Vermitteln wir dir eine Versicherungs- oder Vorsorgelösung, werden wir in der Regel vom Anbieter entschädigt (Courtage) – darüber informieren wir dich transparent. Für Dienstleistungen wie die Steuererklärung erhältst du vorab eine klare Offerte.",
+    a: "Das Erstgespräch ist kostenlos und unverbindlich. Vermitteln wir dir eine Versicherungs- oder Vorsorgelösung, werden wir in der Regel vom Anbieter entschädigt (Courtage). Darüber informieren wir dich transparent. Für Dienstleistungen wie die Steuererklärung erhältst du vorab eine klare Offerte.",
   },
   {
     q: "Was bedeutet «unabhängig» bei Finsion?",
-    a: "Wir sind ungebundene Berater: Wir gehören zu keiner Bank und keiner Versicherung und vergleichen Angebote verschiedener Anbieter. Unser Ziel ist die Lösung, die zu deiner Situation passt – nicht der Verkauf eines bestimmten Produkts.",
+    a: "Wir sind ungebundene Berater: Wir gehören zu keiner Bank und keiner Versicherung und vergleichen Angebote verschiedener Anbieter. Unser Ziel ist die Lösung, die zu deiner Situation passt, und nicht der Verkauf eines bestimmten Produkts.",
   },
   {
     q: "Bis wann kann ich meine Krankenkasse wechseln?",
@@ -21,11 +21,11 @@ export const HOME_FAQ: Faq[] = [
   },
   {
     q: "Wie viel darf ich 2026 in die Säule 3a einzahlen?",
-    a: "Angestellte mit Pensionskasse können 2026 bis CHF 7’258 einzahlen. Selbständige ohne Pensionskasse bis 20 % des Erwerbseinkommens, höchstens CHF 36’288. Neu können Beitragslücken ab dem Jahr 2025 nachträglich eingekauft werden – wir prüfen gerne, ob sich das für dich lohnt.",
+    a: "Angestellte mit Pensionskasse können 2026 bis CHF 7’258 einzahlen. Selbständige ohne Pensionskasse bis 20 % des Erwerbseinkommens, höchstens CHF 36’288. Neu können Beitragslücken ab dem Jahr 2025 nachträglich eingekauft werden. Wir prüfen gerne, ob sich das für dich lohnt.",
   },
   {
     q: "Welche Versicherungen sind in der Schweiz obligatorisch?",
-    a: "Obligatorisch sind die Krankengrundversicherung (KVG), für Angestellte die Unfallversicherung über den Arbeitgeber, die Motorfahrzeughaftpflicht für Fahrzeughalter sowie in den meisten Kantonen die Gebäudeversicherung für Eigentümer. Privathaftpflicht und Hausrat sind meist freiwillig, aber sehr empfehlenswert – in einzelnen Kantonen ist die Hausratversicherung sogar Pflicht.",
+    a: "Obligatorisch sind die Krankengrundversicherung (KVG), für Angestellte die Unfallversicherung über den Arbeitgeber, die Motorfahrzeughaftpflicht für Fahrzeughalter sowie in den meisten Kantonen die Gebäudeversicherung für Eigentümer. Privathaftpflicht und Hausrat sind meist freiwillig, aber sehr empfehlenswert. In einzelnen Kantonen ist die Hausratversicherung sogar Pflicht.",
   },
   {
     q: "Wann sollte ich meine Hypothek verlängern?",
@@ -33,7 +33,7 @@ export const HOME_FAQ: Faq[] = [
   },
   {
     q: "Könnt ihr meine Steuererklärung ausfüllen?",
-    a: "Ja. Wir füllen deine Steuererklärung professionell aus, prüfen alle möglichen Abzüge – etwa Säule 3a, Berufsauslagen oder Weiterbildungskosten – und reichen sie fristgerecht ein. Du erhältst vorab eine transparente Offerte.",
+    a: "Ja. Wir füllen deine Steuererklärung professionell aus, prüfen alle möglichen Abzüge wie Säule 3a, Berufsauslagen oder Weiterbildungskosten und reichen sie fristgerecht ein. Du erhältst vorab eine transparente Offerte.",
   },
   {
     q: "Wo findet die Beratung statt?",

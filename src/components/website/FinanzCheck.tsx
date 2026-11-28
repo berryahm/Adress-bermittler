@@ -29,8 +29,8 @@ const QUESTIONS: Question[] = [
     q: "Wie alt bist du?",
     options: [
       { value: "u30", label: "Unter 30" },
-      { value: "30-49", label: "30 – 49" },
-      { value: "50-64", label: "50 – 64" },
+      { value: "30-49", label: "30 bis 49" },
+      { value: "50-64", label: "50 bis 64" },
       { value: "65+", label: "65 oder älter" },
     ],
   },
@@ -67,7 +67,7 @@ const QUESTIONS: Question[] = [
     q: "Wann hast du deine Krankenkasse zuletzt verglichen?",
     options: [
       { value: "jahr", label: "Dieses Jahr" },
-      { value: "1-3", label: "Vor 1 – 3 Jahren" },
+      { value: "1-3", label: "Vor 1 bis 3 Jahren" },
       { value: "lange", label: "Ist schon länger her" },
       { value: "unklar", label: "Noch nie / weiss nicht" },
     ],
@@ -104,7 +104,7 @@ function recommend(a: Answers): Reco[] {
       service: "krankenkasse",
       priority: "hoch",
       title: "Krankenkasse vergleichen",
-      text: "Die Leistungen der Grundversicherung sind bei allen Kassen gesetzlich identisch – die Prämien nicht. Ein Vergleich lohnt sich fast immer.",
+      text: "Die Leistungen der Grundversicherung sind bei allen Kassen gesetzlich identisch, die Prämien hingegen nicht. Ein Vergleich lohnt sich fast immer.",
     });
   else if (a.kk === "1-3")
     r.push({
@@ -129,7 +129,7 @@ function recommend(a: Answers): Reco[] {
       text:
         a.beruf === "selbstaendig"
           ? "Ohne Pensionskasse kannst du bis 20 % deines Einkommens (max. CHF 36’288) einzahlen und vollständig abziehen."
-          : "Jeder Franken bis CHF 7’258 pro Jahr ist vom steuerbaren Einkommen abziehbar – und arbeitet für deine Pension.",
+          : "Jeder Franken bis CHF 7’258 pro Jahr ist vom steuerbaren Einkommen abziehbar und arbeitet für deine Pension.",
     });
   else if (working && a.s3a === "teil")
     r.push({
@@ -174,7 +174,7 @@ function recommend(a: Answers): Reco[] {
       service: "hypothek",
       priority: "hoch",
       title: "Tragbarkeit & Hypothek klären",
-      text: "Wie viel Eigenheim liegt drin? Wir rechnen Tragbarkeit und Eigenmittel – inkl. Vorbezug aus Pensionskasse und 3a – mit dir durch.",
+      text: "Wie viel Eigenheim liegt drin? Wir rechnen Tragbarkeit und Eigenmittel mit dir durch, inklusive Vorbezug aus Pensionskasse und Säule 3a.",
     });
   else if (a.wohnen === "eigentum")
     r.push({
@@ -203,7 +203,7 @@ function recommend(a: Answers): Reco[] {
       service: "vorsorge",
       priority: "mittel",
       title: "Partner:in gegenseitig absichern",
-      text: "Unverheiratete Paare sind bei AHV und Pensionskasse schlechter gestellt – Begünstigungen müssen aktiv geregelt werden.",
+      text: "Unverheiratete Paare sind bei AHV und Pensionskasse schlechter gestellt. Begünstigungen müssen deshalb aktiv geregelt werden.",
     });
 
   if (a.auto === "ja")
@@ -211,7 +211,7 @@ function recommend(a: Answers): Reco[] {
       service: "versicherungen",
       priority: "mittel",
       title: "Autoversicherung vergleichen",
-      text: "Die Haftpflicht ist Pflicht – bei Teil- und Vollkasko unterscheiden sich Prämien und Leistungen jedoch stark.",
+      text: "Die Haftpflicht ist obligatorisch. Bei Teil- und Vollkasko unterscheiden sich Prämien und Leistungen jedoch stark.",
     });
 
   if (a.beruf !== "nicht")
@@ -273,7 +273,7 @@ export function FinanzCheck() {
             <h3 className="mt-2 font-display text-3xl font-semibold text-navy-900 sm:text-4xl">
               {high > 0
                 ? `${high} ${high === 1 ? "Thema" : "Themen"} mit hohem Potenzial`
-                : "Gut aufgestellt – mit ein paar Tipps"}
+                : "Gut aufgestellt, mit ein paar Tipps"}
             </h3>
             <p className="mt-2 max-w-xl text-navy-900/65">
               Basierend auf deinen Antworten. Im kostenlosen Erstgespräch

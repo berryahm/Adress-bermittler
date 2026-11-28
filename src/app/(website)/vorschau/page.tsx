@@ -48,7 +48,7 @@ export const metadata: Metadata = {
   description: DESCRIPTION,
   alternates: { canonical: `${SITE_URL}/` },
   openGraph: {
-    title: "Finsion – Klarheit für deine Finanzen",
+    title: "Klarheit für deine Finanzen | Finsion",
     description: DESCRIPTION,
     url: `${SITE_URL}/`,
     siteName: "Finsion",
@@ -57,7 +57,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Finsion – Klarheit für deine Finanzen",
+    title: "Klarheit für deine Finanzen | Finsion",
     description: DESCRIPTION,
   },
   // Vorschau-Route: nicht indexieren. Beim Go-live (Seite nach "/") entfernen.
@@ -193,7 +193,7 @@ function Hero() {
           <ul className="mt-8 grid gap-2.5 text-[15px] text-navy-900/75 sm:grid-cols-2">
             {[
               "Erstgespräch kostenlos & unverbindlich",
-              "Ungebunden – keiner Bank verpflichtet",
+              "Ungebunden und keiner Bank verpflichtet",
               "Eine Ansprechperson für alles",
               "Wechsel & Papierkram erledigen wir",
             ].map((t) => (
@@ -214,7 +214,7 @@ function Hero() {
         <dl className="mx-auto grid max-w-7xl grid-cols-2 gap-y-6 px-4 py-8 sm:px-6 lg:grid-cols-4 lg:px-8">
           {[
             ["15+", "Jahre Erfahrung im Team"],
-            ["6", "Themen – eine Ansprechperson"],
+            ["6", "Themen, eine Ansprechperson"],
             ["100 %", "ungebunden & unabhängig"],
             ["30 Min.", "Erstgespräch gratis"],
           ].map(([n, l]) => (
@@ -360,7 +360,7 @@ function Services() {
               <span className="text-navy-900/40">Aus einer Hand.</span>
             </>
           }
-          lead="Ob Privatperson oder Unternehmen: Wir betrachten deine Finanzen als Ganzes – denn Krankenkasse, Vorsorge, Hypothek und Steuern hängen enger zusammen, als man denkt."
+          lead="Ob Privatperson oder Unternehmen: Wir betrachten deine Finanzen als Ganzes. Denn Krankenkasse, Vorsorge, Hypothek und Steuern hängen enger zusammen, als man denkt."
         />
 
         <ul className="mt-14 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
@@ -426,7 +426,7 @@ function CheckSection() {
             id="check-title"
             eyebrow="Finanz-Check"
             title="Wo verschenkst du Geld? Finde es in 60 Sekunden heraus."
-            lead="Sieben kurze Fragen, ein persönliches Ergebnis – anonym und ohne Anmeldung."
+            lead="Sieben kurze Fragen, ein persönliches Ergebnis. Anonym und ohne Anmeldung."
           />
           <ul className="flex flex-wrap gap-2 lg:justify-end">
             {["7 Fragen", "Sofort-Ergebnis", "Ohne Anmeldung"].map((t) => (
@@ -518,12 +518,12 @@ function Process() {
     {
       icon: <IconChat className="h-6 w-6" />,
       title: "Kennenlernen",
-      text: "Im kostenlosen Erstgespräch (30 Min.) erzählst du uns, was dich beschäftigt – im Büro oder per Video.",
+      text: "Im kostenlosen Erstgespräch (30 Min.) erzählst du uns im Büro oder per Video, was dich beschäftigt.",
     },
     {
       icon: <IconCompare className="h-6 w-6" />,
       title: "Analyse & Vergleich",
-      text: "Wir prüfen deine bestehenden Verträge und vergleichen den Markt – unabhängig und gründlich.",
+      text: "Wir prüfen deine bestehenden Verträge und vergleichen den Markt unabhängig und gründlich.",
     },
     {
       icon: <IconDocCheck className="h-6 w-6" />,
@@ -533,7 +533,7 @@ function Process() {
     {
       icon: <IconHandshake className="h-6 w-6" />,
       title: "Umsetzung & Begleitung",
-      text: "Kündigungen, Anträge, Papierkram: Wir erledigen alles – und bleiben langfristig für dich da.",
+      text: "Kündigungen, Anträge, Papierkram: Wir erledigen alles und bleiben langfristig für dich da.",
     },
   ];
   return (
@@ -583,7 +583,7 @@ function WhyFinsion() {
     {
       icon: <IconShield className="h-6 w-6" />,
       title: "Ungebunden",
-      text: "Wir vertreten deine Interessen – nicht die von Banken oder Versicherungen.",
+      text: "Wir vertreten deine Interessen und nicht jene von Banken oder Versicherungen.",
     },
     {
       icon: <IconLayers className="h-6 w-6" />,
@@ -598,7 +598,7 @@ function WhyFinsion() {
     {
       icon: <IconUser className="h-6 w-6" />,
       title: "Persönlich & digital",
-      text: "Eine feste Ansprechperson – vor Ort in Dübendorf oder flexibel per Video.",
+      text: "Eine feste Ansprechperson für dich, ob vor Ort in Dübendorf oder flexibel per Video.",
     },
   ];
   return (
@@ -672,7 +672,7 @@ function FaqSection() {
               Deine Frage ist nicht dabei?
             </p>
             <p className="mt-1 text-sm text-navy-900/65">
-              Ruf uns an oder schreib uns – wir antworten gerne persönlich.
+              Ruf uns an oder schreib uns. Wir antworten gerne persönlich.
             </p>
             <div className="mt-4 flex flex-wrap gap-2">
               <a
@@ -729,7 +729,7 @@ function Contact() {
             id="kontakt-title"
             eyebrow="Kontakt"
             title="Lass uns über deine Finanzen reden."
-            lead="Dein Erstgespräch ist kostenlos, unverbindlich und dauert rund 30 Minuten. Danach weisst du, wo du stehst – versprochen."
+            lead="Dein Erstgespräch ist kostenlos, unverbindlich und dauert rund 30 Minuten. Danach weisst du, wo du stehst. Versprochen."
           />
           <ConsultScene className="mt-8 h-auto w-full max-w-md" />
           <ul className="mt-8 space-y-4">
