@@ -45,8 +45,19 @@ export const KONFIG = {
     wachstum: 0.4,
     dynamisch: 0.35,
   },
-  /** Annahme Rendite 3a-Versicherung nach Kosten */
-  versicherungRendite: 0.02,
+  /**
+   * Kosten Bank-3a p.a. (Fonds der Banken im Schnitt rund 1 %). Die Marktrendite
+   * vor Kosten ist damit strategieRendite + bankKosten (Dynamisch: 5.5 %).
+   */
+  bankKosten: 0.01,
+  /**
+   * Kosten 3a-Versicherung p.a. als Renditeminderung inkl. Fondskosten, je nach
+   * Laufzeit (die Abschlusskosten verteilen sich auf mehr oder weniger Jahre).
+   * Grundlage: Swiss-Life-Offerte fondsgebundene 3a, Strategie Equity, Laufzeit
+   * rund 45 Jahre: 0.83 % Vertrag + 0.20 % Fonds = 1.03 %. Kurze Laufzeiten
+   * höchstens rund 2 %. Dazwischen linear.
+   */
+  versicherungKosten: { lang: 0.01, abJahren: 30, kurz: 0.02, bisJahren: 10 },
 };
 
 export type Bestand = "keine" | "konto" | "wertschriften" | "versicherung";
@@ -96,6 +107,18 @@ export function kapitalVerlauf(rate: number, jahre: number, einzahlung: number) 
   return s;
 }
 
+/**
+ * Rendite 3a-Versicherung nach Kosten: gleiche Anlage (Marktrendite) wie der
+ * Bank-Teil des Profils, aber Versicherungskosten statt Bankkosten.
+ */
+export function versicherungRendite(risiko: Risiko, jahre: number) {
+  const k = KONFIG.versicherungKosten;
+  const anteilLang = clamp((jahre - k.bisJahren) / (k.abJahren - k.bisJahren), 0, 1);
+  const kosten = k.kurz + (k.lang - k.kurz) * anteilLang;
+  const markt = KONFIG.strategieRendite[risiko] + KONFIG.bankKosten;
+  return Math.round((markt - kosten) * 10_000) / 10_000;
+}
+
 /** Monatsbetrag auf 3a-Versicherung (ab Mindestprämie) und Bank-3a aufteilen */
 export function aufteilung(budget: number, risiko: Risiko) {
   const min = KONFIG.versicherungMinMonat;
@@ -132,8 +155,10 @@ export function berechne3a({
   const bankJahr = Math.max(0, jahr - versicherungJahr);
   const renditeBank = KONFIG.strategieRendite[risiko];
 
+  const renditeVersicherung = versicherungRendite(risiko, jahre);
+
   const bank = kapitalVerlauf(renditeBank, jahre, bankJahr);
-  const vers = kapitalVerlauf(KONFIG.versicherungRendite, jahre, versicherungJahr);
+  const vers = kapitalVerlauf(renditeVersicherung, jahre, versicherungJahr);
   const strategie = bank.map((v, t) => v + vers[t]);
   const konto = kapitalVerlauf(KONFIG.kontoZins, jahre, jahr);
 
@@ -151,6 +176,7 @@ export function berechne3a({
     split,
     versicherungJahr,
     renditeBank,
+    renditeVersicherung,
     verlaufStrategie: strategie,
     verlaufKonto: konto,
     kapital,

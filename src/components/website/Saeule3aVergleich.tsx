@@ -966,7 +966,7 @@ function Ergebnis({
   const tel = normTelefon(werte.telefon);
   const renditen = [
     r.split.bank || !r.split.versicherung ? `Bank-3a «${risk}» ${pct(r.renditeBank)}` : "",
-    r.split.versicherung ? `3a-Versicherung ${pct(KONFIG.versicherungRendite)}` : "",
+    r.split.versicherung ? `3a-Versicherung ${pct(r.renditeVersicherung)}` : "",
     `3a-Sparkonto ${pct(KONFIG.kontoZins)}`,
   ]
     .filter(Boolean)
@@ -1152,6 +1152,8 @@ function Ergebnis({
       <p className="mt-6 text-[11px] leading-relaxed text-navy-900/45">
         Beispielrechnung: Einzahlung {chf(werte.sparbetrag)} pro Monat ({chf(r.jahr)} pro Jahr) bis
         Alter {KONFIG.rentenalter}. Angenommene Rendite nach Kosten p.a.: {renditen}.
+        {r.split.versicherung > 0 &&
+          "Die 3a-Versicherung kostet je nach Laufzeit rund 1 bis 2 % pro Jahr. Wird sie vorzeitig aufgelöst, liegt der Rückkaufswert in den ersten Jahren unter den einbezahlten Prämien. "}
         Steuerersparnis geschätzt mit einem Grenzsteuersatz von 15 bis 35 %. Leistungen der
         3a-Versicherung gemäss Produkt und Vertragsbedingungen. Keine Garantie für zukünftige
         Erträge, keine Anlageberatung.

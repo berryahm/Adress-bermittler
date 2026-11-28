@@ -36,6 +36,7 @@ export type VorsorgeLead = {
 
 const TRACKING_KEYS = ["utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term", "gclid", "fbclid"];
 const chf = (n: number) => `CHF ${new Intl.NumberFormat("de-CH").format(n)}`;
+const pct = (r: number) => `${(r * 100).toFixed(1)} %`;
 
 function alterAm(geburt: Date, heute: Date) {
   let a = heute.getFullYear() - geburt.getFullYear();
@@ -110,6 +111,7 @@ export async function submitVorsorgeLead(
     `Empfehlung: ${chf(r.split.versicherung)} 3a-Versicherung + ${chf(r.split.bank)} Bank-3a pro Monat` +
       (r.mindestpraemieErreicht ? "" : ` (unter Mindestprämie CHF ${KONFIG.versicherungMinMonat})`),
     `Modell: Kapital mit 65 ca. ${chf(r.kapital)} vs. nur Sparkonto ${chf(r.kapitalKonto)}; Steuerersparnis ca. ${chf(r.steuern[0])} bis ${chf(r.steuern[1])} pro Jahr`,
+    `Annahmen p.a. nach Kosten: Bank-3a ${pct(r.renditeBank)}, 3a-Versicherung ${pct(r.renditeVersicherung)}, Sparkonto ${pct(KONFIG.kontoZins)}`,
     `Wohnort: ${plz}${ort ? ` ${ort.ort} (${ort.kanton})` : ""}`,
     tracking.length ? `Kampagne: ${tracking.join(", ")}` : null,
     `Hinweis beim Absenden: ${s(daten.hinweisText, 400)}`,
