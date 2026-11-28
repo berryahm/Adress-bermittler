@@ -93,6 +93,15 @@ export function ladeOrte(plz: string): Promise<Ort[] | undefined> {
   return loadJson<Record<string, Ort[]>>("plz.json").then((all) => all[plz]);
 }
 
+/**
+ * Wahrscheinlichster Ort einer PLZ, wenn sie mehrere Gemeinden umfasst
+ * (z. B. 8953: Dietikon ZH und ein Teil von Spreitenbach AG): die Gemeinde
+ * mit dem Namen des Orts zuerst, sonst der erste Eintrag.
+ */
+export function hauptOrt(orte: Ort[]): Ort | undefined {
+  return orte.find((o) => o.gemeinde === o.ort) ?? orte[0];
+}
+
 export type OrtErgebnis =
   | { typ: "ok"; ort: Ort; gemeindeGewaehlt: boolean }
   | { typ: "auswahl"; optionen: Ort[] }

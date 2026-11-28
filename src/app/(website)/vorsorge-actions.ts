@@ -1,7 +1,7 @@
 "use server";
 
 import { createEcoreLead, EcoreError } from "@/lib/ecore";
-import { ladeOrte } from "@/lib/praemien";
+import { hauptOrt, ladeOrte } from "@/lib/praemien";
 import {
   berechne3a,
   KONFIG,
@@ -96,7 +96,7 @@ export async function submitVorsorgeLead(
   if (!gueltig) return { ok: false, fehler: "Unvollständige Angaben" };
 
   const orte = (await ladeOrte(plz)) ?? [];
-  const ort = orte[0];
+  const ort = hauptOrt(orte);
   const r = berechne3a({ alter, sparbetrag, risiko, max: limit.max });
   const tracking = Object.entries(daten.tracking ?? {})
     .filter(([k, v]) => TRACKING_KEYS.includes(k) && typeof v === "string")
