@@ -21,13 +21,21 @@ export type InsuranceCategoryId = (typeof INSURANCE_CATEGORIES)[number]["id"];
 
 export const COMPANY = {
   name: "Finsion GmbH",
+  /** Büro / Beratungsstandort (wie auf finsion.ch publiziert) */
   street: "Im Schossacher 12",
   zip: "8600",
   city: "Dübendorf",
   country: "Schweiz",
   email: "info@finsion.ch",
-  phone: "+41 44 000 00 00",
+  phone: "+41 43 216 97 29",
   website: "https://finsion.ch",
+  /** Rechtssitz gemäss Handelsregister (Zefix, SHAB 21.11.2025) */
+  legalSeat: {
+    street: "Lerzenstrasse 10",
+    zip: "8953",
+    city: "Dietikon",
+  },
+  uid: "CHE-177.002.514",
 } as const;
 
 /** Maximale Reaktionszeit gemäss Vereinbarung Ziff. 4.1 */

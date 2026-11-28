@@ -3,6 +3,7 @@
 import { redirect } from "next/navigation";
 import { INSURANCE_CATEGORIES, type InsuranceCategoryId } from "@/lib/constants";
 import { createEcoreLead, EcoreError } from "@/lib/ecore";
+import { asString, isValidEmail, isValidPhoneCH } from "@/lib/validation";
 
 export type ContactFormState = {
   ok: boolean;
@@ -27,21 +28,6 @@ type ContactField =
 const VALID_CATEGORY_IDS = new Set<InsuranceCategoryId>(
   INSURANCE_CATEGORIES.map((c) => c.id),
 );
-
-function asString(value: FormDataEntryValue | null): string {
-  return typeof value === "string" ? value.trim() : "";
-}
-
-function isValidEmail(value: string): boolean {
-  // Pragmatic, intentionally simple regex – we only need to weed out typos.
-  return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(value);
-}
-
-function isValidPhoneCH(value: string): boolean {
-  // Accept +41 / 0041 / 0 prefixed numbers, ignore spaces / dashes / parens.
-  const digits = value.replace(/[\s().-]/g, "");
-  return /^(\+41|0041|0)[1-9]\d{7,11}$/.test(digits);
-}
 
 function isValidBirthDate(value: string): boolean {
   // HTML date input gives ISO yyyy-mm-dd.

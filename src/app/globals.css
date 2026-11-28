@@ -13,8 +13,61 @@
   --color-accent-500: #d4a24a;
   --color-accent-600: #b88736;
 
+  /* Finsion Markenfarben (aus Logo-Dateien): Navy #172540, Grau #D1D3D8 */
+  --color-navy-950: #0f1a2f;
+  --color-navy-900: #172540;
+  --color-navy-800: #1f3052;
+  --color-navy-700: #2b3f69;
+  --color-navy-600: #3c5387;
+  --color-navy-500: #5670a3;
+  --color-sky-300: #a9bbdc;
+  --color-sky-200: #c9d5ea;
+  --color-sky-100: #e4eaf5;
+  --color-sky-50: #f2f5fb;
+  --color-mist-400: #b7bac3;
+  --color-mist-300: #d1d3d8;
+  --color-mist-200: #e2e4e8;
+  --color-mist-100: #eef0f3;
+  --color-mist-50: #f7f8fa;
+  --color-sun-400: #f2bd57;
+
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system,
     "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-display: var(--font-outfit), var(--font-inter), ui-sans-serif,
+    system-ui, sans-serif;
+
+  --animate-float: float 7s ease-in-out infinite;
+  --animate-float-slow: float 9s ease-in-out infinite;
+
+  @keyframes float {
+    0%,
+    100% {
+      transform: translateY(0);
+    }
+    50% {
+      transform: translateY(-10px);
+    }
+  }
+}
+
+/* Schräger Balken aus dem F-Signet (Neigung ~25°) – Gestaltungselement */
+@utility slant {
+  transform: skewX(-25deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+html {
+  scroll-behavior: smooth;
 }
 
 html,
@@ -38,4 +91,47 @@ body {
   outline: 2px solid var(--color-brand-600);
   outline-offset: 2px;
   border-radius: 4px;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Range-Slider im Finsion-Stil */
+.range-navy {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 8px;
+  border-radius: 999px;
+  background: linear-gradient(
+    to right,
+    var(--color-navy-900) var(--fill, 50%),
+    var(--color-mist-200) var(--fill, 50%)
+  );
+  cursor: pointer;
+}
+.range-navy::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 24px;
+  height: 24px;
+  border-radius: 999px;
+  background: #fff;
+  border: 6px solid var(--color-navy-900);
+  box-shadow: 0 2px 8px rgb(23 37 64 / 0.25);
+}
+.range-navy::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border-radius: 999px;
+  background: #fff;
+  border: 6px solid var(--color-navy-900);
+  box-shadow: 0 2px 8px rgb(23 37 64 / 0.25);
 }
