@@ -5,11 +5,21 @@ import {
   submitPraemienLead,
   type PraemienLeadState,
 } from "@/app/(website)/praemien-actions";
-import { IconArrowRight, IconCheck, IconRestart, IconShield } from "./Icons";
+import { COMPANY } from "@/lib/constants";
+import { PHONE_HREF } from "@/lib/site";
+import {
+  IconArrowRight,
+  IconCheck,
+  IconLock,
+  IconPhone,
+  IconRestart,
+  IconShield,
+} from "./Icons";
+import { naechsterTermin, useTodayKey } from "./useToday";
 
 /**
  * Darstellung der Ergebnisse:
- *  - "teaser":    Sparpotenzial + Top 3 mit verdeckten Namen → Kontakt → voller Vergleich
+ *  - "teaser":    Sparpotenzial + Top 10 mit verdeckten Namen → Kontakt → voller Vergleich
  *  - "verborgen": keine Zahlen; nach dem Kontakt melden wir uns mit dem Vergleich
  *  - "offen":     voller Vergleich sofort, darunter Kontakt + Wechselservice
  */
@@ -51,6 +61,7 @@ type ApiOk = {
   } | null;
   aktuell: {
     versicherer: string;
+    modell: string;
     modellName: string;
     tarif: string | null;
     praemieMonat: number;
@@ -156,24 +167,25 @@ function Rechner({
       topRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }),
     );
 
-  async function vergleichen(bfs?: string) {
+  async function vergleichen(bfs?: string, aenderung?: Partial<Eingaben>) {
     setFehler(null);
-    const j = Number(eingaben.geburtsjahr);
-    if (!/^\d{4}$/.test(eingaben.plz))
+    const e = { ...eingaben, ...aenderung };
+    const j = Number(e.geburtsjahr);
+    if (!/^\d{4}$/.test(e.plz))
       return setFehler("Bitte gib eine 4-stellige PLZ ein.");
     if (!(j >= 1900 && j <= JAHR))
       return setFehler("Bitte gib ein gültiges Geburtsjahr ein, z. B. 1988.");
     setLaden(true);
     const params = new URLSearchParams({
-      plz: eingaben.plz,
-      geburtsjahr: eingaben.geburtsjahr,
-      franchise: eingaben.franchise,
-      unfall: eingaben.unfall,
-      modell: eingaben.modell,
-      kassenmodell: eingaben.kassenmodell,
+      plz: e.plz,
+      geburtsjahr: e.geburtsjahr,
+      franchise: e.franchise,
+      unfall: e.unfall,
+      modell: e.modell,
+      kassenmodell: e.kassenmodell,
     });
-    if (eingaben.kasse) params.set("kasse", eingaben.kasse);
-    const b = bfs ?? eingaben.bfs;
+    if (e.kasse) params.set("kasse", e.kasse);
+    const b = bfs ?? e.bfs;
     if (b) params.set("bfs", b);
     try {
       const res = await fetch(`/api/praemien?${params}`);
@@ -183,7 +195,7 @@ function Rechner({
         setSchritt("gemeinde");
       } else if (json.status === "ok") {
         setDaten(json);
-        setEingaben((e) => ({ ...e, bfs: b ?? "" }));
+        setEingaben((alt) => ({ ...alt, ...aenderung, bfs: b ?? "" }));
         setSchritt(modus === "verborgen" ? "kontakt" : "ergebnis");
       } else {
         setFehler(
@@ -407,27 +419,23 @@ function Rechner({
       ) : (
         daten && (
           <div aria-live="polite">
+            {modus !== "offen" && (
+              <Fortschritt schritt={schritt === "kontakt" ? 2 : 1} />
+            )}
             <Zusammenfassung daten={daten} onNeu={neuStarten} />
 
             {schritt === "ergebnis" && modus === "teaser" && (
-              <>
-                <Teaser daten={daten} />
-                <button
-                  type="button"
-                  onClick={() => {
-                    setSchritt("kontakt");
-                    nachOben();
-                  }}
-                  className={`${primaryBtn} mt-6 w-full`}
-                >
-                  Vollständigen Vergleich erhalten
-                  <IconArrowRight className="h-5 w-5" />
-                </button>
-                <p className="mt-2 text-center text-xs text-navy-900/55">
-                  Kostenlos und unverbindlich. Wir zeigen dir alle Kassen mit
-                  Namen.
-                </p>
-              </>
+              <Teaser
+                daten={daten}
+                versicherer={versicherer}
+                kasse={eingaben.kasse}
+                laden={laden}
+                onKasse={(kasse) => vergleichen(undefined, { kasse })}
+                onFreischalten={() => {
+                  setSchritt("kontakt");
+                  nachOben();
+                }}
+              />
             )}
 
             {modus === "offen" && <Ergebnisliste daten={daten} />}
@@ -440,6 +448,14 @@ function Rechner({
                 state={state}
                 formAction={formAction}
                 pending={pending}
+                onZurueck={
+                  modus === "teaser"
+                    ? () => {
+                        setSchritt("ergebnis");
+                        nachOben();
+                      }
+                    : undefined
+                }
               />
             )}
           </div>
@@ -534,87 +550,339 @@ function Zusammenfassung({
   );
 }
 
-function Teaser({ daten }: { daten: ApiOk }) {
+function Fortschritt({ schritt }: { schritt: number }) {
+  const labels = ["Angaben", "Ergebnis", "Freischalten"];
+  return (
+    <ol
+      className="mb-5 grid grid-cols-3 gap-2"
+      aria-label={`Schritt ${Math.min(schritt + 1, 3)} von 3`}
+    >
+      {labels.map((l, i) => (
+        <li key={l} className="min-w-0">
+          <span
+            className={`block h-1.5 rounded-full ${i <= schritt ? "bg-navy-900" : "bg-mist-200"}`}
+          />
+          <span
+            className={`mt-1.5 flex items-center gap-1 truncate text-xs font-semibold ${
+              i <= schritt ? "text-navy-900" : "text-navy-900/40"
+            }`}
+          >
+            {i < schritt && <IconCheck className="h-3 w-3 shrink-0" />}
+            {l}
+          </span>
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+/** Zwei Balken zum direkten Preisvergleich (Anker: heute vs. günstigstes) */
+function Balken({
+  oben,
+  unten,
+}: {
+  oben: { label: string; wert: number };
+  unten: { label: string; wert: number };
+}) {
+  const max = Math.max(oben.wert, unten.wert);
+  return (
+    <div className="mt-5 grid grid-cols-[minmax(0,1fr)] gap-3">
+      <p className="text-xs font-semibold uppercase tracking-[0.12em] text-white/45">
+        Prämie pro Monat
+      </p>
+      {[oben, unten].map((z, i) => (
+        <div key={z.label}>
+          <div className="flex items-baseline justify-between gap-3 text-sm">
+            <span className="min-w-0 truncate text-white/75">{z.label}</span>
+            <span className="shrink-0 font-semibold tabular-nums">
+              CHF {fmt2.format(z.wert)}
+            </span>
+          </div>
+          <div className="mt-1.5 h-2.5 rounded-full bg-white/10">
+            <div
+              className={`h-full rounded-full ${i === 0 ? "bg-white/45" : "bg-sun-400"}`}
+              style={{ width: `${Math.max(6, (z.wert / max) * 100)}%` }}
+            />
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function FristHinweis({ kontext }: { kontext: "ergebnis" | "danke" }) {
+  const today = useTodayKey();
+  if (!today) return null;
+  const frist = naechsterTermin(today, 11, 30);
+  const dringend = frist.tage <= 45;
+  const text = dringend
+    ? frist.tage === 0
+      ? "Heute ist der letzte Tag: Die Kündigung muss bis 30. November bei deiner Kasse eintreffen."
+      : `Noch ${frist.tage} ${frist.tage === 1 ? "Tag" : "Tage"} bis zur Kündigungsfrist am 30. November. ${
+          kontext === "ergebnis"
+            ? `Schalte jetzt frei, dann kümmern wir uns sofort um deinen Wechsel per 1. Januar ${frist.jahr + 1}.`
+            : "Ruf uns am besten direkt an, damit die Kündigung rechtzeitig eintrifft."
+        }`
+    : `Nächster Wechsel per 1. Januar ${frist.jahr + 1}, Kündigung bis 30. November ${frist.jahr}. Mit dem Wechselservice erinnern wir dich rechtzeitig.`;
+  return (
+    <p
+      className={`mt-4 flex items-start gap-3 rounded-2xl px-4 py-3 text-sm font-medium ${
+        dringend
+          ? "border border-sun-400/60 bg-sun-400/15 text-navy-900"
+          : "bg-mist-50 text-navy-900/75"
+      }`}
+    >
+      <span className="relative mt-1.5 flex h-2.5 w-2.5 shrink-0">
+        {dringend && (
+          <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-sun-400 opacity-75" />
+        )}
+        <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-sun-400" />
+      </span>
+      {text}
+    </p>
+  );
+}
+
+function FreischaltenButton({ onClick }: { onClick: () => void }) {
+  return (
+    <div className="mt-5">
+      <button type="button" onClick={onClick} className={primaryBtn}>
+        <IconLock className="h-5 w-5" />
+        Kassennamen kostenlos freischalten
+      </button>
+      <ul className="mt-3 flex flex-wrap justify-center gap-x-4 gap-y-1 text-xs font-medium text-navy-900/60">
+        {[
+          "Kostenlos & unverbindlich",
+          "Persönlich, kein Callcenter",
+          "Wechsel erledigen wir",
+        ].map((t) => (
+          <li key={t} className="flex items-center gap-1">
+            <IconCheck className="h-3.5 w-3.5 text-navy-900" />
+            {t}
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+function Teaser({
+  daten,
+  versicherer,
+  kasse,
+  laden,
+  onKasse,
+  onFreischalten,
+}: {
+  daten: ApiOk;
+  versicherer: string[];
+  kasse: string;
+  laden: boolean;
+  onKasse: (kasse: string) => void;
+  onFreischalten: () => void;
+}) {
   const s = daten.statistik;
   const akt = daten.aktuell;
+  const ids = useId();
   if (!s)
     return (
       <p className="mt-6 text-navy-900/70">
         Für diese Angaben haben wir keine Prämien gefunden.
       </p>
     );
-  const ersparnis = akt ? akt.ersparnisJahr : s.sparpotenzialJahr;
+
+  const top = daten.resultate.slice(0, 10);
+  const weitere = daten.anzahl - top.length;
+  const rangHeute = akt
+    ? daten.resultate.filter((r) => r.praemieMonat < akt.praemieMonat).length +
+      1
+    : 0;
+  const gleichesModell = akt
+    ? daten.resultate.find((r) => r.modell === akt.modell)
+    : undefined;
+  const ersparnisGleichesModell =
+    akt && gleichesModell
+      ? Math.max(0, (akt.praemieMonat - gleichesModell.praemieMonat) * 12)
+      : 0;
+
   return (
-    <div className="mt-6">
+    <div className="mt-5">
       <div className="rounded-3xl bg-navy-900 p-6 text-white">
-        <p className="text-sm text-white/65">
-          {akt
-            ? `Deine mögliche Ersparnis pro Jahr gegenüber ${akt.versicherer}`
-            : "Sparpotenzial pro Jahr in deiner Region"}
-        </p>
-        {ersparnis > 0 ? (
-          <p className="mt-1 whitespace-nowrap font-display text-4xl font-semibold tabular-nums sm:text-5xl">
-            <span className="text-2xl font-medium text-white/70">
-              {akt ? "ca." : "bis"} CHF
-            </span>{" "}
-            {fmt0.format(ersparnis)}
-          </p>
+        {akt && akt.ersparnisJahr > 0 ? (
+          <>
+            <p className="text-sm text-white/70">
+              Mit einem Wechsel sparst du pro Jahr bis zu
+            </p>
+            <p className="mt-1 whitespace-nowrap font-display text-5xl font-semibold tabular-nums">
+              <span className="text-2xl font-medium text-white/70">CHF</span>{" "}
+              {fmt0.format(akt.ersparnisJahr)}
+            </p>
+            <p className="mt-1 text-sm text-white/70">
+              bei gleichen Leistungen der Grundversicherung
+            </p>
+            <Balken
+              oben={{
+                label: `Heute: ${akt.versicherer}`,
+                wert: akt.praemieMonat,
+              }}
+              unten={{ label: "Günstigstes Angebot", wert: s.guenstigsteMonat }}
+            />
+            <p className="mt-5 border-t border-white/10 pt-4 text-sm leading-relaxed text-white/80">
+              Deine heutige Kasse liegt auf{" "}
+              <strong className="font-semibold text-white">
+                Platz {rangHeute} von {daten.anzahl}
+              </strong>
+              .
+              {ersparnisGleichesModell >= 1 &&
+                ` Schon ohne Modellwechsel sparst du ca. CHF ${fmt0.format(ersparnisGleichesModell)} pro Jahr.`}
+            </p>
+          </>
+        ) : akt ? (
+          <>
+            <p className="font-display text-2xl font-semibold">
+              Sehr gut: {akt.versicherer} gehört zu den günstigsten Angeboten in
+              deiner Region.
+            </p>
+            <p className="mt-2 text-sm text-white/70">
+              Bei Franchise und Zusatzversicherungen steckt oft trotzdem noch
+              Sparpotenzial. Wir prüfen das gerne für dich.
+            </p>
+          </>
         ) : (
-          <p className="mt-1 font-display text-2xl font-semibold">
-            Du bist bereits sehr günstig versichert. Wir prüfen gerne Modell und
-            Franchise.
-          </p>
+          <>
+            <p className="text-sm text-white/70">
+              So gross ist der Unterschied in deiner Region pro Jahr
+            </p>
+            <p className="mt-1 whitespace-nowrap font-display text-5xl font-semibold tabular-nums">
+              <span className="text-2xl font-medium text-white/70">CHF</span>{" "}
+              {fmt0.format(s.sparpotenzialJahr)}
+            </p>
+            <p className="mt-1 text-sm text-white/70">
+              für die gleichen Leistungen der Grundversicherung
+            </p>
+            <Balken
+              oben={{ label: "Teuerstes Angebot", wert: s.teuersteMonat }}
+              unten={{ label: "Günstigstes Angebot", wert: s.guenstigsteMonat }}
+            />
+          </>
         )}
-        <p className="mt-3 text-sm text-white/70">
-          {daten.anzahl} Angebote verglichen · ab CHF{" "}
-          {fmt2.format(s.guenstigsteMonat)} pro Monat
-          {akt && ` · heute ca. CHF ${fmt2.format(akt.praemieMonat)}`}
-        </p>
       </div>
 
-      <p className="mt-6 text-sm font-semibold text-navy-900">
-        Deine drei günstigsten Angebote
+      {!akt && (
+        <div className="mt-4 rounded-2xl border-2 border-navy-900 bg-sky-50 p-4">
+          <label
+            htmlFor={`${ids}-kasse-teaser`}
+            className="block font-semibold text-navy-900"
+          >
+            Wie viel sparst du persönlich?
+          </label>
+          <p className="text-sm text-navy-900/65">
+            Wähle deine heutige Kasse, wir rechnen es dir sofort aus.
+          </p>
+          <select
+            id={`${ids}-kasse-teaser`}
+            value={kasse}
+            disabled={laden}
+            onChange={(e) => e.target.value && onKasse(e.target.value)}
+            className={inputCls}
+          >
+            <option value="">Kasse wählen …</option>
+            {versicherer.map((v) => (
+              <option key={v} value={v}>
+                {v}
+              </option>
+            ))}
+          </select>
+          {kasse && !laden && (
+            <p className="mt-2 text-xs text-navy-900/60">
+              Für {kasse} haben wir in deiner Region keine passende Prämie
+              gefunden.
+            </p>
+          )}
+        </div>
+      )}
+
+      <FristHinweis kontext="ergebnis" />
+      <FreischaltenButton onClick={onFreischalten} />
+
+      <p className="mt-8 font-display text-xl font-semibold text-navy-900">
+        Deine 10 günstigsten Angebote
+      </p>
+      <p className="mt-1 flex justify-between gap-3 text-xs text-navy-900/50">
+        <span>Namen nach Freischaltung</span>
+        <span className="text-right">CHF pro Monat</span>
       </p>
       <ol className="mt-3 grid grid-cols-[minmax(0,1fr)] gap-2">
-        {daten.resultate.slice(0, 3).map((r) => (
-          <li
-            key={r.rang}
-            className="flex items-center gap-3 rounded-2xl border border-mist-200 bg-white px-4 py-3"
-          >
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-sky-100 font-display font-semibold text-navy-900">
-              {r.rang}
-            </span>
-            <span className="min-w-0 flex-1">
-              <span
-                aria-hidden
-                className="block select-none truncate font-semibold text-navy-900 blur-[5px]"
+        {top.map((r) => {
+          const spart = akt ? (akt.praemieMonat - r.praemieMonat) * 12 : 0;
+          return (
+            <li key={`${r.rang}-${r.versicherer}-${r.tarif}`}>
+              <button
+                type="button"
+                onClick={onFreischalten}
+                className="flex w-full items-center gap-3 rounded-2xl border border-mist-200 bg-white px-4 py-3 text-left transition hover:border-navy-900/30 hover:bg-sky-50"
               >
-                Krankenkasse {"■".repeat(6 + (r.rang % 3))}
-              </span>
-              <span className="sr-only">Name nach Anfrage sichtbar</span>
-              <span className="block truncate text-xs text-navy-900/55">
-                {MODELL_KURZ[r.modell] ?? r.modellName}
-              </span>
-            </span>
-            <span className="shrink-0 text-right">
-              <span className="block font-display text-lg font-semibold tabular-nums text-navy-900">
-                {fmt2.format(r.praemieMonat)}
-              </span>
-              <span className="block text-xs text-navy-900/50">
-                CHF / Monat
-              </span>
-            </span>
-          </li>
-        ))}
+                <span
+                  className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full font-display font-semibold ${
+                    r.rang <= 3
+                      ? "bg-navy-900 text-white"
+                      : "bg-sky-100 text-navy-900"
+                  }`}
+                >
+                  {r.rang}
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="flex items-center gap-1.5">
+                    <IconLock className="h-3.5 w-3.5 shrink-0 text-navy-900/50" />
+                    <span
+                      aria-hidden
+                      className="block select-none truncate font-semibold text-navy-900 blur-[5px]"
+                    >
+                      Krankenkasse {"■".repeat(5 + (r.rang % 4))}
+                    </span>
+                    <span className="sr-only">
+                      Name nach Freischaltung sichtbar
+                    </span>
+                  </span>
+                  <span className="block truncate text-xs text-navy-900/55">
+                    {MODELL_KURZ[r.modell] ?? r.modellName}
+                  </span>
+                </span>
+                <span className="shrink-0 text-right">
+                  <span className="block font-display text-lg font-semibold tabular-nums text-navy-900">
+                    {fmt2.format(r.praemieMonat)}
+                  </span>
+                  {spart >= 1 && (
+                    <span className="block text-xs font-semibold tabular-nums text-navy-700">
+                      spart {fmt0.format(spart)} / Jahr
+                    </span>
+                  )}
+                </span>
+              </button>
+            </li>
+          );
+        })}
       </ol>
+      {weitere > 0 && (
+        <button
+          type="button"
+          onClick={onFreischalten}
+          className="mt-3 flex w-full items-center justify-center gap-2 rounded-2xl border border-dashed border-mist-400 px-4 py-3 text-sm font-semibold text-navy-900 transition hover:border-navy-900 hover:bg-sky-50"
+        >
+          <IconLock className="h-4 w-4" />+ {weitere} weitere Angebote mit Namen
+          ansehen
+        </button>
+      )}
+      <FreischaltenButton onClick={onFreischalten} />
       <Quelle daten={daten} />
     </div>
   );
 }
 
 function Ergebnisliste({ daten }: { daten: ApiOk }) {
-  const [alle, setAlle] = useState(false);
-  const liste = alle ? daten.resultate : daten.resultate.slice(0, 10);
+  const [sichtbar, setSichtbar] = useState(10);
+  const liste = daten.resultate.slice(0, sichtbar);
+  const rest = daten.resultate.length - liste.length;
   const akt = daten.aktuell;
   return (
     <div className="mt-6">
@@ -628,7 +896,7 @@ function Ergebnisliste({ daten }: { daten: ApiOk }) {
           {akt.ersparnisJahr > 0 && (
             <>
               {" "}
-              · Ersparnis mit dem günstigsten Angebot:{" "}
+              · Mit dem günstigsten Angebot sparst du{" "}
               <strong className="font-semibold text-navy-900">
                 ca. CHF {fmt0.format(akt.ersparnisJahr)} pro Jahr
               </strong>
@@ -636,52 +904,76 @@ function Ergebnisliste({ daten }: { daten: ApiOk }) {
           )}
         </div>
       )}
-      <p className="mb-2 flex justify-between px-4 text-xs font-semibold uppercase tracking-[0.12em] text-navy-900/45">
+      <p className="mb-2 flex justify-between gap-3 px-4 text-xs font-semibold uppercase tracking-[0.12em] text-navy-900/45">
         <span>Kasse und Modell</span>
         <span className="text-right">CHF pro Monat</span>
       </p>
       <ol className="divide-y divide-mist-200 overflow-hidden rounded-2xl border border-mist-200">
-        {liste.map((r) => (
-          <li
-            key={`${r.rang}-${r.versicherer}-${r.tarif}`}
-            className="flex items-start gap-3 bg-white px-4 py-3"
-          >
-            <span className="w-6 shrink-0 pt-0.5 text-sm font-semibold text-navy-900/40 tabular-nums">
-              {r.rang}
-            </span>
-            <span className="min-w-0 flex-1">
-              <span className="block font-semibold leading-snug text-navy-900">
-                {r.versicherer}
+        {liste.map((r) => {
+          const istHeute =
+            akt &&
+            r.versicherer === akt.versicherer &&
+            r.praemieMonat === akt.praemieMonat;
+          const spart = akt ? (akt.praemieMonat - r.praemieMonat) * 12 : 0;
+          return (
+            <li
+              key={`${r.rang}-${r.versicherer}-${r.tarif}`}
+              className={`flex items-start gap-3 px-4 py-3 ${istHeute ? "bg-sky-50" : "bg-white"}`}
+            >
+              <span className="w-6 shrink-0 pt-0.5 text-sm font-semibold text-navy-900/40 tabular-nums">
+                {r.rang}
               </span>
-              <span className="mt-0.5 block text-xs leading-snug text-navy-900/55">
-                {MODELL_KURZ[r.modell] ?? r.modellName}
-                {r.tarif ? ` · ${r.tarif}` : ""}
+              <span className="min-w-0 flex-1">
+                <span className="block font-semibold leading-snug text-navy-900">
+                  {r.versicherer}
+                  {istHeute && (
+                    <span className="ml-2 rounded-full bg-navy-900 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-white">
+                      heute
+                    </span>
+                  )}
+                </span>
+                <span className="mt-0.5 block text-xs leading-snug text-navy-900/55">
+                  {MODELL_KURZ[r.modell] ?? r.modellName}
+                  {r.tarif ? ` · ${r.tarif}` : ""}
+                </span>
               </span>
-            </span>
-            <span className="shrink-0 text-right">
-              <span className="block font-semibold tabular-nums text-navy-900">
-                {fmt2.format(r.praemieMonat)}
+              <span className="shrink-0 text-right">
+                <span className="block font-semibold tabular-nums text-navy-900">
+                  {fmt2.format(r.praemieMonat)}
+                </span>
+                <span className="block text-xs tabular-nums text-navy-900/50">
+                  {spart >= 1
+                    ? `spart ${fmt0.format(spart)} / Jahr`
+                    : r.mehrkostenJahr > 0
+                      ? `+ ${fmt0.format(r.mehrkostenJahr)} / Jahr`
+                      : "günstigstes"}
+                </span>
               </span>
-              <span className="block text-xs tabular-nums text-navy-900/50">
-                {r.mehrkostenJahr > 0
-                  ? `+ ${fmt0.format(r.mehrkostenJahr)} / Jahr`
-                  : "günstigstes"}
-              </span>
-            </span>
-          </li>
-        ))}
+            </li>
+          );
+        })}
       </ol>
-      {daten.resultate.length > 10 && (
-        <button
-          type="button"
-          onClick={() => setAlle((a) => !a)}
-          className="mt-3 text-sm font-semibold text-navy-900 underline underline-offset-2"
-        >
-          {alle
-            ? "Weniger anzeigen"
-            : `Alle ${daten.resultate.length} Angebote anzeigen`}
-        </button>
-      )}
+      <div className="mt-3 flex flex-wrap items-center gap-3">
+        {rest > 0 && (
+          <button
+            type="button"
+            onClick={() => setSichtbar((n) => n + 10)}
+            className="inline-flex h-11 items-center gap-2 rounded-full border border-mist-300 px-5 text-sm font-semibold text-navy-900 transition hover:border-navy-900"
+          >
+            {Math.min(10, rest)} weitere anzeigen
+            <span className="font-normal text-navy-900/50">(noch {rest})</span>
+          </button>
+        )}
+        {sichtbar > 10 && (
+          <button
+            type="button"
+            onClick={() => setSichtbar(10)}
+            className="text-sm font-semibold text-navy-900/60 underline underline-offset-2"
+          >
+            Nur Top 10 zeigen
+          </button>
+        )}
+      </div>
       <Quelle daten={daten} />
     </div>
   );
@@ -704,6 +996,7 @@ function KontaktFormular({
   state,
   formAction,
   pending,
+  onZurueck,
 }: {
   eingaben: Eingaben;
   daten: ApiOk;
@@ -711,15 +1004,20 @@ function KontaktFormular({
   state: PraemienLeadState;
   formAction: (fd: FormData) => void;
   pending: boolean;
+  onZurueck?: () => void;
 }) {
   const errs = state.fieldErrors ?? {};
   const v = state.values;
   const ids = useId();
+  const ersparnis =
+    daten.aktuell?.ersparnisJahr ?? daten.statistik?.sparpotenzialJahr ?? 0;
   return (
     <form
       action={formAction}
       noValidate
-      className="mt-8 grid gap-4 border-t border-mist-200 pt-8 sm:grid-cols-2"
+      className={`grid grid-cols-[minmax(0,1fr)] gap-4 sm:grid-cols-2 ${
+        modus === "offen" ? "mt-8 border-t border-mist-200 pt-8" : "mt-6"
+      }`}
     >
       <div className="sm:col-span-2">
         <p className="font-display text-2xl font-semibold text-navy-900">
@@ -727,13 +1025,23 @@ function KontaktFormular({
             ? "Vergleich gemeinsam besprechen"
             : modus === "verborgen"
               ? `Dein Vergleich ist bereit: ${daten.anzahl} Angebote`
-              : "Wohin dürfen wir deinen Vergleich senden?"}
+              : "Fast geschafft! Wohin dürfen wir deinen Vergleich senden?"}
         </p>
         <p className="mt-1 text-sm text-navy-900/60">
           {modus === "verborgen"
             ? "Wir melden uns persönlich mit deinen Ergebnissen und zeigen dir, wie viel du sparen kannst."
-            : "Wir melden uns persönlich, besprechen deine Situation und übernehmen auf Wunsch den Wechsel."}
+            : modus === "teaser"
+              ? "Nach dem Absenden siehst du sofort alle Kassen mit Namen. Wir melden uns persönlich, um deinen Wechsel zu besprechen."
+              : "Wir melden uns persönlich, besprechen deine Situation und übernehmen auf Wunsch den Wechsel."}
         </p>
+        {modus === "teaser" && ersparnis >= 1 && (
+          <p className="mt-4 inline-flex items-center gap-2 rounded-full bg-navy-900 px-4 py-2 text-sm font-semibold text-white">
+            <IconLock className="h-4 w-4" />
+            {daten.aktuell
+              ? `Deine Ersparnis: bis CHF ${fmt0.format(ersparnis)} pro Jahr`
+              : `Bis CHF ${fmt0.format(ersparnis)} pro Jahr Unterschied`}
+          </p>
+        )}
       </div>
 
       {/* Vergleichsangaben für den Server (wird dort neu berechnet) */}
@@ -828,6 +1136,9 @@ function KontaktFormular({
           <span className="flex flex-wrap items-center gap-2 font-display text-lg font-semibold text-navy-900">
             Ja, ich möchte den Wechselservice
             <span className="rounded-full bg-navy-900 px-2.5 py-0.5 text-xs font-semibold text-white">
+              Empfohlen
+            </span>
+            <span className="rounded-full border border-navy-900 px-2.5 py-0.5 text-xs font-semibold text-navy-900">
               kostenlos
             </span>
           </span>
@@ -881,9 +1192,21 @@ function KontaktFormular({
           ? "Wird gesendet …"
           : modus === "offen"
             ? "Beratung anfragen"
-            : "Vergleich anfordern"}
+            : modus === "teaser"
+              ? "Vergleich jetzt freischalten"
+              : "Vergleich anfordern"}
         {!pending && <IconArrowRight className="h-5 w-5" />}
       </button>
+      <p className="flex items-start justify-center gap-2 text-center text-xs leading-relaxed text-navy-900/55 sm:col-span-2">
+        <IconShield className="mt-0.5 h-4 w-4 shrink-0" />
+        Kostenlos und unverbindlich. Deine Daten bleiben bei uns und werden ohne
+        deine Zustimmung nicht weitergegeben.
+      </p>
+      {onZurueck && (
+        <div className="sm:col-span-2">
+          <ZurueckLink onClick={onZurueck} label="Zurück zum Ergebnis" />
+        </div>
+      )}
     </form>
   );
 }
@@ -909,17 +1232,20 @@ function Danke({
 }) {
   return (
     <div role="status">
+      <Fortschritt schritt={3} />
       <div className="flex items-start gap-4">
         <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-navy-900 text-white">
           <IconCheck className="h-6 w-6" />
         </span>
-        <div>
+        <div className="min-w-0">
           <p className="font-display text-2xl font-semibold text-navy-900">
-            Danke{vorname ? `, ${vorname}` : ""}!
+            {daten
+              ? `Geschafft${vorname ? `, ${vorname}` : ""}! Deine Kassen sind freigeschaltet.`
+              : `Danke${vorname ? `, ${vorname}` : ""}!`}
           </p>
           <p className="mt-1 text-navy-900/70">
-            Wir melden uns persönlich bei dir, um deinen Vergleich zu besprechen
-            und dir zu zeigen, wie du am meisten sparst.
+            Wir melden uns persönlich bei dir, besprechen deinen Vergleich und
+            erledigen auf Wunsch den ganzen Wechsel.
           </p>
           {wechselservice && (
             <p className="mt-3 flex items-start gap-2 rounded-2xl bg-sky-100 px-3 py-2 text-sm font-semibold text-navy-900">
@@ -930,14 +1256,43 @@ function Danke({
           )}
         </div>
       </div>
+
       {daten && (
         <>
           <p className="mt-8 font-display text-xl font-semibold text-navy-900">
-            Dein vollständiger Vergleich
+            Deine günstigsten Angebote
           </p>
           <Ergebnisliste daten={daten} />
         </>
       )}
+
+      <div className="mt-8 rounded-3xl bg-mist-50 p-5">
+        <p className="font-display text-lg font-semibold text-navy-900">
+          So geht es weiter
+        </p>
+        <ol className="mt-3 grid gap-2 text-sm text-navy-900/75">
+          {[
+            "Wir melden uns persönlich per Telefon oder E-Mail.",
+            "Wir prüfen mit dir Modell, Franchise und Zusatzversicherungen.",
+            "Wir erledigen Kündigung und Anmeldung, du musst nichts tun.",
+          ].map((t, i) => (
+            <li key={t} className="flex items-start gap-3">
+              <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-navy-900 text-xs font-semibold text-white">
+                {i + 1}
+              </span>
+              {t}
+            </li>
+          ))}
+        </ol>
+        <FristHinweis kontext="danke" />
+        <a
+          href={PHONE_HREF}
+          className="mt-4 inline-flex h-12 w-full items-center justify-center gap-2 rounded-full bg-navy-900 px-6 font-semibold text-white sm:w-auto"
+        >
+          <IconPhone className="h-4 w-4" />
+          Direkt anrufen: {COMPANY.phone}
+        </a>
+      </div>
       <ZurueckLink onClick={onNeu} label="Neuen Vergleich starten" />
     </div>
   );

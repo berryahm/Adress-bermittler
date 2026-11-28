@@ -118,7 +118,7 @@ gleiche JSON-Format erzeugen.
 
 - Rechner: PLZ, Geburtsjahr, Franchise, Unfall, optional heutige Kasse/Modell
 - Anzeige-Modus in `src/lib/site.ts` → `PRAEMIENRECHNER_MODUS`:
-  `teaser` (Sparpotenzial + Top 3 mit verdeckten Namen, voller Vergleich nach
+  `teaser` (Sparpotenzial + Top 10 mit verdeckten Namen, voller Vergleich nach
   Kontaktangaben), `verborgen` (keine Zahlen, wir melden uns) oder `offen`
 - Lead geht ans ecore CRM (`src/app/(website)/praemien-actions.ts`), inkl.
   serverseitig neu berechnetem Vergleich, Ersparnis und Flag

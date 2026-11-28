@@ -105,7 +105,7 @@ export const TOOLS = [
 
 /**
  * Prämienrechner auf /krankenkasse:
- *  "teaser"    Sparpotenzial + Top 3 mit verdeckten Namen, voller Vergleich nach Kontaktangaben
+ *  "teaser"    Sparpotenzial + Top 10 mit verdeckten Namen, voller Vergleich nach Kontaktangaben
  *  "verborgen" keine Ergebnisse, wir melden uns mit dem Vergleich
  *  "offen"     voller Vergleich sofort sichtbar, Kontakt + Wechselservice darunter
  */
