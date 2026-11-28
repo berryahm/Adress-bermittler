@@ -39,6 +39,7 @@ const fmt = (n: number) =>
     .replace(/’/g, "'");
 const chf = (n: number) => `CHF ${fmt(n)}`;
 const pct = (r: number) => `${(r * 100).toFixed(1)} %`;
+const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
 
 const NAME_RE = /^\p{L}[\p{L}\p{M}' .-]*$/u;
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i;
@@ -1008,16 +1009,28 @@ function Ergebnis({
         ))}
       </ul>
 
-      <div className="mt-5 grid grid-cols-[minmax(0,1fr)] gap-3 sm:grid-cols-2">
+      <div className="mt-5 grid grid-cols-[minmax(0,1fr)] gap-3">
         <div className="rounded-3xl bg-navy-900 p-5 text-white">
           <p className="text-sm text-white/70">Mögliches Kapital mit {KONFIG.rentenalter}</p>
           <p className="mt-1 font-display text-4xl font-semibold tabular-nums">{chf(r.kapital)}</p>
-          <p className="mt-1 text-xs text-white/60">Deine Strategie: {r.strategieName}</p>
+          <p className="mt-1 text-xs text-white/60">Mittleres Szenario · {r.strategieName}</p>
+          <p className="mt-3 flex flex-wrap gap-x-4 gap-y-1 border-t border-white/15 pt-3 text-xs text-white/70">
+            <span>
+              Tief <b className="tabular-nums text-white">{chf(r.kapitalTief)}</b>
+            </span>
+            <span>
+              Hoch <b className="tabular-nums text-white">{chf(r.kapitalHoch)}</b>
+            </span>
+          </p>
         </div>
-        <div className="rounded-3xl border border-mist-200 p-5">
-          <p className="text-sm text-navy-900/60">Nur mit 3a-Sparkonto</p>
-          <p className="mt-1 font-display text-4xl font-semibold tabular-nums text-navy-900">{chf(r.kapitalKonto)}</p>
-          <p className="mt-1 text-xs text-navy-900/50">bei {pct(KONFIG.kontoZins)} Zins p.a.</p>
+        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 rounded-2xl border border-mist-200 px-5 py-3.5">
+          <div className="min-w-0">
+            <p className="text-sm font-semibold text-navy-900">Nur mit 3a-Sparkonto</p>
+            <p className="text-xs text-navy-900/50">bei {pct(KONFIG.kontoZins)} Zins p.a.</p>
+          </div>
+          <p className="whitespace-nowrap font-display text-2xl font-semibold tabular-nums text-navy-900">
+            {chf(r.kapitalKonto)}
+          </p>
         </div>
       </div>
 
@@ -1025,12 +1038,13 @@ function Ergebnis({
         <p className="mt-3 flex items-center gap-2.5 rounded-2xl bg-sky-50 px-4 py-3 text-navy-900">
           <IconSpark className="h-5 w-5 shrink-0" />
           <span>
-            Dein Potenzial: <strong>+ {chf(r.mehr)}</strong> mehr Vorsorgekapital
+            Dein Potenzial im mittleren Szenario:{" "}
+            <strong className="whitespace-nowrap">+ {chf(r.mehr)}</strong> mehr Vorsorgekapital
           </span>
         </p>
       )}
 
-      <Chart strategie={r.verlaufStrategie} konto={r.verlaufKonto} alter={alter} />
+      <VerlaufChart r={r} alter={alter} />
 
       <div className="mt-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 rounded-2xl border border-mist-200 px-4 py-3">
         <div className="min-w-0">
@@ -1151,7 +1165,10 @@ function Ergebnis({
 
       <p className="mt-6 text-[11px] leading-relaxed text-navy-900/45">
         Beispielrechnung: Einzahlung {chf(werte.sparbetrag)} pro Monat ({chf(r.jahr)} pro Jahr) bis
-        Alter {KONFIG.rentenalter}. Angenommene Rendite nach Kosten p.a.: {renditen}.
+        Alter {KONFIG.rentenalter}. Angenommene Rendite nach Kosten p.a. im mittleren Szenario:{" "}
+        {renditen}. Szenarien vor Kosten wie in Versicherungsofferten: tief{" "}
+        {pct(r.szenarien.tief.markt)}, mittel {pct(r.szenarien.mittel.markt)}, hoch{" "}
+        {pct(r.szenarien.hoch.markt)} p.a.
         {r.split.versicherung > 0 &&
           "Die 3a-Versicherung kostet je nach Laufzeit rund 1 bis 2 % pro Jahr. Wird sie vorzeitig aufgelöst, liegt der Rückkaufswert in den ersten Jahren unter den einbezahlten Prämien. "}
         Steuerersparnis geschätzt mit einem Grenzsteuersatz von 15 bis 35 %. Leistungen der
@@ -1202,48 +1219,193 @@ function Karte({
   );
 }
 
-function Chart({ strategie, konto, alter }: { strategie: number[]; konto: number[]; alter: number }) {
-  const W = 320, H = 120, T = 6, B = 1;
-  const n = strategie.length - 1;
-  const max = Math.max(strategie[n], konto[n]) || 1;
-  const x = (t: number) => 2 + (W - 4) * (t / n);
-  const y = (v: number) => H - B - (H - T - B) * (v / max);
-  const linie = (arr: number[]) => arr.map((v, t) => `${t ? "L" : "M"}${x(t).toFixed(1)},${y(v).toFixed(1)}`).join("");
-  const flaeche = `${linie(strategie)}L${x(n).toFixed(1)},${H - B}L${x(0)},${H - B}Z`;
+/** Rundung für Zwischenwerte in der Grafik */
+const rundWert = (v: number) =>
+  v < 10_000 ? Math.round(v / 100) * 100 : Math.round(v / 1000) * 1000;
+
+/**
+ * Kapitalverlauf mit Szenario-Band. Mit Finger oder Maus darüberstreichen
+ * (oder Pfeiltasten) zeigt die Werte für jedes Jahr.
+ */
+function VerlaufChart({ r, alter }: { r: ReturnType<typeof berechne3a>; alter: number }) {
+  const n = r.jahre;
+  const [t, setT] = useState(n);
+  const flaecheRef = useRef<HTMLDivElement>(null);
+  const tief = r.szenarien.tief.verlauf;
+  const mittel = r.szenarien.mittel.verlauf;
+  const hoch = r.szenarien.hoch.verlauf;
+  const konto = r.verlaufKonto;
+
+  // Koordinaten: SVG skaliert frei, Punkte und Marker liegen als HTML darüber (in %)
+  const W = 320, H = 150, OBEN = 30, UNTEN = 2;
+  const max = Math.max(hoch[n], mittel[n], konto[n]) || 1;
+  const xp = (i: number) => (n ? (i / n) * 100 : 100);
+  const yp = (v: number) => ((H - UNTEN - (H - OBEN - UNTEN) * (Math.max(0, v) / max)) / H) * 100;
+  const pt = (i: number, v: number) => `${((xp(i) / 100) * W).toFixed(1)},${((yp(v) / 100) * H).toFixed(1)}`;
+  const linie = (arr: number[]) => arr.map((v, i) => `${i ? "L" : "M"}${pt(i, v)}`).join("");
+  const band =
+    linie(hoch) +
+    tief
+      .map((v, i) => `L${pt(i, v)}`)
+      .reverse()
+      .join("") +
+    "Z";
+
+  const waehle = (clientX: number) => {
+    const box = flaecheRef.current?.getBoundingClientRect();
+    if (!box?.width) return;
+    setT(clamp(Math.round(((clientX - box.left) / box.width) * n), 1, n));
+  };
+
+  const titel =
+    t >= n
+      ? `Mit ${KONFIG.rentenalter}, in ${n} ${n === 1 ? "Jahr" : "Jahren"}`
+      : `In ${t} ${t === 1 ? "Jahr" : "Jahren"}, mit ${alter + t}`;
+  const marken = [10, 15, 20, 25, 30].filter((j) => j < n);
+  const xMarke = xp(t);
+  const bubbleShift = xMarke > 85 ? "-100%" : xMarke < 15 ? "0%" : "-50%";
+
   return (
     <figure className="mt-4 rounded-2xl border border-mist-200 p-4">
-      <div className="flex flex-wrap gap-4 text-xs font-medium text-navy-900/65">
+      <div className="min-h-[96px]">
+        <p className="text-xs font-semibold uppercase tracking-[0.12em] text-navy-900/50">{titel}</p>
+        <p className="mt-1 flex flex-wrap items-baseline gap-x-2">
+          <strong className="font-display text-3xl font-semibold tabular-nums text-navy-900">
+            {chf(rundWert(mittel[t]))}
+          </strong>
+          <span className="text-sm text-navy-900/60">mittleres Szenario</span>
+        </p>
+        <ul className="mt-1.5 flex flex-wrap gap-x-4 gap-y-1 text-[13px] text-navy-900/65">
+          <li>
+            Spanne{" "}
+            <b className="tabular-nums text-navy-900">
+              {chf(rundWert(tief[t]))} bis {fmt(rundWert(hoch[t]))}
+            </b>
+          </li>
+          <li>
+            Nur Sparkonto <b className="tabular-nums text-navy-900">{chf(rundWert(konto[t]))}</b>
+          </li>
+          <li>
+            Einbezahlt <b className="tabular-nums text-navy-900">{chf(r.eingezahlt[t])}</b>
+          </li>
+        </ul>
+      </div>
+
+      <div
+        ref={flaecheRef}
+        role="slider"
+        tabIndex={0}
+        aria-label="Zeitpunkt in der Grafik wählen"
+        aria-valuemin={1}
+        aria-valuemax={n}
+        aria-valuenow={t}
+        aria-valuetext={`${titel}: ${chf(rundWert(mittel[t]))} im mittleren Szenario`}
+        onPointerDown={(e) => {
+          e.currentTarget.setPointerCapture?.(e.pointerId);
+          waehle(e.clientX);
+        }}
+        onPointerMove={(e) => {
+          if (e.pointerType === "mouse" || e.buttons) waehle(e.clientX);
+        }}
+        onKeyDown={(e) => {
+          const neu =
+            e.key === "ArrowLeft" || e.key === "ArrowDown"
+              ? t - 1
+              : e.key === "ArrowRight" || e.key === "ArrowUp"
+                ? t + 1
+                : e.key === "Home"
+                  ? 1
+                  : e.key === "End"
+                    ? n
+                    : null;
+          if (neu === null) return;
+          e.preventDefault();
+          setT(clamp(neu, 1, n));
+        }}
+        className="relative mt-3 h-44 cursor-crosshair touch-pan-y select-none rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-sky-300 focus-visible:ring-offset-4"
+      >
+        <svg
+          viewBox={`0 0 ${W} ${H}`}
+          preserveAspectRatio="none"
+          className="absolute inset-0 h-full w-full"
+          aria-hidden
+        >
+          <path d={band} fill="var(--color-sky-200)" fillOpacity=".55" />
+          <line x1="0" y1={H - UNTEN} x2={W} y2={H - UNTEN} stroke="var(--color-mist-200)" vectorEffect="non-scaling-stroke" />
+          <path d={linie(konto)} fill="none" stroke="var(--color-mist-400)" strokeWidth="2" strokeDasharray="5 4" vectorEffect="non-scaling-stroke" />
+          <path d={linie(mittel)} fill="none" stroke="var(--color-navy-900)" strokeWidth="2.6" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
+        </svg>
+
+        {/* Markierung des gewählten Jahres */}
+        <span
+          aria-hidden
+          className="pointer-events-none absolute bottom-0 w-px bg-navy-900/35"
+          style={{ left: `${xMarke}%`, top: `${(OBEN / H) * 100 - 4}%` }}
+        />
+        <span
+          aria-hidden
+          className="pointer-events-none absolute top-0 whitespace-nowrap rounded-md bg-navy-900 px-2 py-0.5 text-[11px] font-semibold text-white"
+          style={{ left: `${xMarke}%`, transform: `translateX(${bubbleShift})` }}
+        >
+          Alter {alter + t}
+        </span>
+        {[
+          { v: hoch[t], cls: "h-2 w-2 bg-sky-300" },
+          { v: tief[t], cls: "h-2 w-2 bg-sky-300" },
+          { v: konto[t], cls: "h-2.5 w-2.5 bg-mist-400" },
+          { v: mittel[t], cls: "h-3.5 w-3.5 bg-navy-900" },
+        ].map((d, i) => (
+          <span
+            key={i}
+            aria-hidden
+            className={`pointer-events-none absolute -translate-x-1/2 -translate-y-1/2 rounded-full ring-2 ring-white ${d.cls}`}
+            style={{ left: `${xMarke}%`, top: `${yp(d.v)}%` }}
+          />
+        ))}
+      </div>
+
+      <div className="mt-1.5 flex justify-between text-xs text-navy-900/50">
+        <span>Heute ({alter})</span>
+        <span>Alter {KONFIG.rentenalter}</span>
+      </div>
+
+      <div className="mt-3 flex flex-wrap gap-1.5" role="group" aria-label="Zeitpunkt wählen">
+        {[...marken, n].map((j) => (
+          <button
+            key={j}
+            type="button"
+            aria-pressed={t === j}
+            onClick={() => setT(j)}
+            className={`h-8 rounded-full border px-3 text-[13px] font-semibold transition ${
+              t === j
+                ? "border-navy-900 bg-navy-900 text-white"
+                : "border-mist-300 text-navy-900/75 hover:border-navy-900/50"
+            }`}
+          >
+            {j === n ? `Mit ${KONFIG.rentenalter}` : `${j} Jahre`}
+          </button>
+        ))}
+      </div>
+
+      <div className="mt-4 flex flex-wrap gap-x-4 gap-y-1.5 text-xs font-medium text-navy-900/65">
         <span className="flex items-center gap-1.5">
           <span className="h-0.5 w-4 rounded bg-navy-900" />
-          Deine Strategie
+          Mittleres Szenario
+        </span>
+        <span className="flex items-center gap-1.5">
+          <span className="h-2.5 w-4 rounded-sm bg-sky-200" />
+          Spanne tief bis hoch
         </span>
         <span className="flex items-center gap-1.5">
           <span className="h-0.5 w-4 border-t-2 border-dashed border-mist-400" />
           Nur 3a-Sparkonto
         </span>
       </div>
-      <svg
-        viewBox={`0 0 ${W} ${H}`}
-        preserveAspectRatio="none"
-        className="mt-3 h-32 w-full"
-        role="img"
-        aria-label={`Kapitalentwicklung bis Alter ${KONFIG.rentenalter}: deine Strategie im Vergleich zum 3a-Sparkonto`}
-      >
-        <defs>
-          <linearGradient id="g3a" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stopColor="#172540" stopOpacity=".18" />
-            <stop offset="1" stopColor="#172540" stopOpacity="0" />
-          </linearGradient>
-        </defs>
-        <path d={flaeche} fill="url(#g3a)" />
-        <line x1="0" y1={H - B} x2={W} y2={H - B} stroke="#E2E4E8" vectorEffect="non-scaling-stroke" />
-        <path d={linie(konto)} fill="none" stroke="#B7BAC3" strokeWidth="2" strokeDasharray="5 4" vectorEffect="non-scaling-stroke" />
-        <path d={linie(strategie)} fill="none" stroke="#172540" strokeWidth="2.6" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
-      </svg>
-      <div className="mt-1 flex justify-between text-xs text-navy-900/50">
-        <span>Heute ({alter})</span>
-        <span>Alter {KONFIG.rentenalter}</span>
-      </div>
+      <figcaption className="mt-2 text-xs leading-relaxed text-navy-900/50">
+        Fahr mit dem Finger oder der Maus über die Grafik.
+        {r.split.versicherung > 0 &&
+          " Werte bei Einzahlung bis 65. Wird die 3a-Versicherung vorzeitig aufgelöst, ist der Rückkaufswert in den ersten Jahren tiefer."}
+      </figcaption>
     </figure>
   );
 }

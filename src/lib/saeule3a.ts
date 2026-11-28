@@ -64,6 +64,17 @@ export const KONFIG = {
    * höchstens rund 2 %. Dazwischen linear.
    */
   versicherungKosten: { lang: 0.01, abJahren: 30, kurz: 0.02, bisJahren: 10 },
+  /**
+   * Szenarien tief und hoch wie in der Swiss-Life-Offerte: Bruttorendite p.a.
+   * vor Kosten für Defensivanlagen und Aktien. Das mittlere Szenario
+   * (Defensiv 1.1 %, Aktien 6.0 %) steckt gerundet in strategieRendite.
+   */
+  szenarien: {
+    tief: { defensiv: 0.004, aktien: -0.001 },
+    hoch: { defensiv: 0.013, aktien: 0.078 },
+  },
+  /** Höchster Aktienanteil je Risikoprofil (wie in der Auswahl im Rechner) */
+  aktienanteil: { sicherheit: 0.25, ausgewogen: 0.5, wachstum: 0.75, dynamisch: 1 },
 };
 
 export type Bestand = "keine" | "konto" | "wertschriften" | "versicherung";
@@ -113,16 +124,40 @@ export function kapitalVerlauf(rate: number, jahre: number, einzahlung: number) 
   return s;
 }
 
+export type Szenario = "tief" | "mittel" | "hoch";
+export const SZENARIEN: readonly Szenario[] = ["tief", "mittel", "hoch"];
+
+const rund4 = (x: number) => Math.round(x * 10_000) / 10_000;
+
+/**
+ * Marktrendite vor Kosten je Profil und Szenario. Mittel: strategieRendite
+ * plus bankKosten. Tief und hoch: Szenario-Renditen der Offerte, gewichtet mit
+ * dem höchsten Aktienanteil des Profils, auf 0.1 % gerundet.
+ */
+export function marktRendite(risiko: Risiko, szenario: Szenario = "mittel") {
+  if (szenario === "mittel") return rund4(KONFIG.strategieRendite[risiko] + KONFIG.bankKosten);
+  const s = KONFIG.szenarien[szenario];
+  const a = KONFIG.aktienanteil[risiko];
+  return Math.round((a * s.aktien + (1 - a) * s.defensiv) * 1000) / 1000;
+}
+
+/** Rendite Bank-3a nach Kosten */
+export const bankRendite = (risiko: Risiko, szenario: Szenario = "mittel") =>
+  rund4(marktRendite(risiko, szenario) - KONFIG.bankKosten);
+
 /**
  * Rendite 3a-Versicherung nach Kosten: gleiche Anlage (Marktrendite) wie der
  * Bank-Teil des Profils, aber Versicherungskosten statt Bankkosten.
  */
-export function versicherungRendite(risiko: Risiko, jahre: number) {
+export function versicherungRendite(
+  risiko: Risiko,
+  jahre: number,
+  szenario: Szenario = "mittel",
+) {
   const k = KONFIG.versicherungKosten;
   const anteilLang = clamp((jahre - k.bisJahren) / (k.abJahren - k.bisJahren), 0, 1);
   const kosten = k.kurz + (k.lang - k.kurz) * anteilLang;
-  const markt = KONFIG.strategieRendite[risiko] + KONFIG.bankKosten;
-  return Math.round((markt - kosten) * 10_000) / 10_000;
+  return rund4(marktRendite(risiko, szenario) - kosten);
 }
 
 /** Monatsbetrag auf 3a-Versicherung (ab Mindestprämie) und Bank-3a aufteilen */
@@ -159,13 +194,23 @@ export function berechne3a({
   const split = aufteilung(sparbetrag, risiko);
   const versicherungJahr = split.versicherung * 12;
   const bankJahr = Math.max(0, jahr - versicherungJahr);
-  const renditeBank = KONFIG.strategieRendite[risiko];
 
-  const renditeVersicherung = versicherungRendite(risiko, jahre);
-
-  const bank = kapitalVerlauf(renditeBank, jahre, bankJahr);
-  const vers = kapitalVerlauf(renditeVersicherung, jahre, versicherungJahr);
-  const strategie = bank.map((v, t) => v + vers[t]);
+  /** Verlauf Bank + Versicherung in einem Szenario */
+  const szenario = (sz: Szenario) => {
+    const renditeBank = bankRendite(risiko, sz);
+    const renditeVersicherung = versicherungRendite(risiko, jahre, sz);
+    const bank = kapitalVerlauf(renditeBank, jahre, bankJahr);
+    const vers = kapitalVerlauf(renditeVersicherung, jahre, versicherungJahr);
+    return {
+      markt: marktRendite(risiko, sz),
+      renditeBank,
+      renditeVersicherung,
+      verlauf: bank.map((v, t) => v + vers[t]),
+    };
+  };
+  const szenarien = { tief: szenario("tief"), mittel: szenario("mittel"), hoch: szenario("hoch") };
+  const { renditeBank, renditeVersicherung } = szenarien.mittel;
+  const strategie = szenarien.mittel.verlauf;
   const konto = kapitalVerlauf(KONFIG.kontoZins, jahre, jahr);
 
   const kapital = auf1000(strategie[jahre]);
@@ -185,7 +230,12 @@ export function berechne3a({
     renditeVersicherung,
     verlaufStrategie: strategie,
     verlaufKonto: konto,
+    /** Einbezahlte Beiträge, Index = Jahre ab heute */
+    eingezahlt: konto.map((_, t) => t * jahr),
+    szenarien,
     kapital,
+    kapitalTief: auf1000(szenarien.tief.verlauf[jahre]),
+    kapitalHoch: auf1000(szenarien.hoch.verlauf[jahre]),
     kapitalKonto,
     mehr: kapital - kapitalKonto,
     steuern: steuerSpanne(jahr),
