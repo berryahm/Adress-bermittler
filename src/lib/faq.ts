@@ -4,6 +4,8 @@
  * Bewusst auf häufige Suchanfragen ausgerichtet (Krankenkasse wechseln,
  * Säule 3a Maximalbetrag, obligatorische Versicherungen …).
  */
+import { LIMITS, limitsFuer } from "@/lib/saeule3a";
+
 export type Faq = { q: string; a: string };
 
 export const HOME_FAQ: Faq[] = [
@@ -72,3 +74,61 @@ export const KRANKENKASSE_FAQ: Faq[] = [
     a: "Die Prämien stammen aus dem offiziellen Gesamtverzeichnis des Bundesamts für Gesundheit (BAG), das auch Priminfo verwendet. Sie gelten für das Jahr 2027 und sind auf 10 Rappen gerundet.",
   },
 ];
+
+const chf = (n: number) =>
+  `CHF ${new Intl.NumberFormat("de-CH").format(n).replace(/\u2019/g, "'")}`;
+
+/**
+ * Häufige Fragen der Vorsorge-Seite (Säule 3a). Abhängig vom Steuerjahr,
+ * damit Höchstbeträge und Fristen nach dem Jahreswechsel automatisch stimmen.
+ */
+export function vorsorgeFaq(jahr: number): Faq[] {
+  const akt = limitsFuer(jahr);
+  const neu = LIMITS[jahr + 1];
+  return [
+    {
+      q: "Was ist die Säule 3a?",
+      a: "Die Säule 3a ist die gebundene private Vorsorge in der Schweiz. Einzahlungen kannst du vom steuerbaren Einkommen abziehen. Das Guthaben ist bis frühestens fünf Jahre vor dem AHV-Referenzalter gebunden. Ausnahmen gelten zum Beispiel für selbstbewohntes Wohneigentum, den Start in die Selbständigkeit oder die definitive Auswanderung.",
+    },
+    {
+      q: `Wie viel kann ich ${jahr} in die Säule 3a einzahlen?`,
+      a: `Angestellte mit Pensionskasse maximal ${chf(akt.max)} pro Jahr. Ohne Pensionskasse, zum Beispiel als Selbständige, bis 20 % des Nettoerwerbseinkommens, höchstens ${chf(akt.noPK)}.`,
+    },
+    ...(neu
+      ? [
+          {
+            q: `Wie hoch ist der 3a-Maximalbetrag ${jahr + 1}?`,
+            a: `Ab dem 1. Januar ${jahr + 1} ${neu.max > akt.max ? "steigen die Maximalbeträge" : "gelten folgende Maximalbeträge"}: Angestellte mit Pensionskasse können bis ${chf(neu.max)} pro Jahr einzahlen (${jahr}: ${chf(akt.max)}). Ohne Pensionskasse sind es bis 20 % des Erwerbseinkommens, höchstens ${chf(neu.noPK)} (${jahr}: ${chf(akt.noPK)}). Einzahlungen bis 31. Dezember ${jahr} zählen noch für das Steuerjahr ${jahr}.`,
+          },
+        ]
+      : []),
+    {
+      q: "Warum Bank und Versicherung kombinieren?",
+      a: "Eine 3a-Versicherung sichert deinen Sparplan ab: Wirst du erwerbsunfähig, übernimmt die Versicherung je nach Produkt die weiteren Prämien, und im Todesfall erhält deine Familie ein Kapital. Ein Bank-3a ist dafür flexibel: Du zahlst ein, wann und wie viel du möchtest, und kannst den Bezug über mehrere Konten staffeln. Mit der Kombination nutzt du beide Vorteile und den vollen Steuerabzug.",
+    },
+    {
+      q: "Ab welchem Betrag ist eine 3a-Versicherung möglich?",
+      a: "Bei unseren Partnern ab CHF 150 pro Monat. Den restlichen Betrag zahlst du flexibel auf ein Bank-3a ein. So schöpfst du den Steuerabzug voll aus.",
+    },
+    {
+      q: "Kostet der Vergleich etwas?",
+      a: "Nein. Vergleich und Beratung sind für dich kostenlos und unverbindlich. Schliesst du über uns eine 3a-Versicherung ab, werden wir dafür von der Versicherungsgesellschaft entschädigt. Darüber informieren wir dich transparent. Den Bank-Teil eröffnest du direkt bei einer Bank deiner Wahl.",
+    },
+    {
+      q: "Was passiert mit meinen Angaben?",
+      a: "Deine Angaben werden verschlüsselt übertragen und ausschliesslich verwendet, um deinen persönlichen 3a-Vergleich zu erstellen und mit dir zu besprechen. Details findest du in der Datenschutzerklärung.",
+    },
+    {
+      q: "Kann ich meine bestehende Säule 3a wechseln?",
+      a: "Ja. 3a-Konten und Wertschriftenlösungen lassen sich meist einfach zu einem anderen Anbieter übertragen. Bei 3a-Versicherungen kann ein vorzeitiger Rückkauf Kosten verursachen. Deshalb lohnt sich eine Prüfung vor dem Wechsel.",
+    },
+    {
+      q: `Bis wann muss ich einzahlen, um für ${jahr} Steuern zu sparen?`,
+      a: "Die Einzahlung muss bis am 31. Dezember auf deinem 3a-Konto gutgeschrieben sein. Viele Anbieter haben interne Fristen Mitte bis Ende Dezember. Plane also etwas Vorlauf ein.",
+    },
+    {
+      q: "Lohnt es sich, mehrere 3a-Konten zu haben?",
+      a: "Oft ja: Mit mehreren 3a-Konten kannst du den Bezug über mehrere Jahre staffeln und so die Steuerprogression bei der Auszahlung brechen.",
+    },
+  ];
+}

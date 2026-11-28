@@ -36,6 +36,8 @@ export const COMPANY = {
     city: "Dietikon",
   },
   uid: "CHE-177.002.514",
+  /** Ungebundene Versicherungsvermittlerin, Register der FINMA */
+  finmaNr: "F01548905",
 } as const;
 
 /** Maximale Reaktionszeit gemäss Vereinbarung Ziff. 4.1 */

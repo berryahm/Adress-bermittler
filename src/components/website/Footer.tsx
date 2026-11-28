@@ -85,10 +85,16 @@ export function Footer() {
         </div>
 
         <div className="mt-14 flex flex-col gap-4 border-t border-white/10 py-6 text-xs text-white/50 md:flex-row md:items-center md:justify-between">
-          <p>
-            © {year} {COMPANY.name} · Sitz: {COMPANY.legalSeat.street},{" "}
-            {COMPANY.legalSeat.zip} {COMPANY.legalSeat.city} · UID {COMPANY.uid}
-          </p>
+          <div className="space-y-1">
+            <p>
+              © {year} {COMPANY.name} · Sitz: {COMPANY.legalSeat.street},{" "}
+              {COMPANY.legalSeat.zip} {COMPANY.legalSeat.city} · UID {COMPANY.uid}
+            </p>
+            <p>
+              Ungebundene Versicherungsvermittlerin, im Register der FINMA
+              eingetragen (Registernummer {COMPANY.finmaNr})
+            </p>
+          </div>
           <ul className="flex gap-5">
             <li>
               <Link href="/impressum" className="hover:text-white">

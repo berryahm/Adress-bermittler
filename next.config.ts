@@ -7,6 +7,9 @@ const nextConfig: NextConfig = {
     "/api/praemien": ["./src/data/praemien/**/*.json"],
     // Server Action des Prämienrechners rechnet den Vergleich serverseitig nach
     "/krankenkasse": ["./src/data/praemien/**/*.json"],
+    // PLZ-Erkennung und 3a-Lead (Ort zur PLZ)
+    "/api/ort": ["./src/data/praemien/**/plz.json"],
+    "/vorsorge": ["./src/data/praemien/**/plz.json"],
   },
 };
 

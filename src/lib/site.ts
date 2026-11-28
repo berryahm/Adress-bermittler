@@ -99,7 +99,7 @@ export const CALLBACK_TOPICS: { id: string; label: string }[] = [
 export const TOOLS = [
   { href: `${HOME_PATH}#finanz-check`, title: "Finanz-Check (60 Sek.)" },
   { href: `${HOME_PATH}#saeule-3a-rechner`, title: "Säule-3a-Rechner" },
-  { href: "/vorsorgevergleich", title: "Vorsorgevergleich" },
+  { href: "/vorsorge#rechner", title: "Säule-3a-Vergleich" },
   { href: "/hypothekenrechner", title: "Hypothekenrechner" },
 ] as const;
 

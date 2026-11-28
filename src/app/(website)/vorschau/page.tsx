@@ -435,9 +435,9 @@ function PillarSection() {
         <div className="mt-6 grid gap-5 md:grid-cols-2">
           {[
             {
-              href: "/vorsorgevergleich",
-              title: "Vorsorgevergleich",
-              text: "Welche Vorsorgelösung bringt dir am meisten? Vergleiche Anbieter und Varianten in wenigen Minuten.",
+              href: "/vorsorge#rechner",
+              title: "Säule-3a-Vergleich",
+              text: "Konto, Wertschriften oder Versicherung? Dein persönlicher 3a-Vergleich mit Kapital bis 65 und Steuerersparnis, in 2 Minuten.",
               icon: <IconCompare className="h-6 w-6" />,
             },
             {
