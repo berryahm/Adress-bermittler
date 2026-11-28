@@ -549,15 +549,15 @@ function Teaser({ daten }: { daten: ApiOk }) {
       <div className="rounded-3xl bg-navy-900 p-6 text-white">
         <p className="text-sm text-white/65">
           {akt
-            ? `Deine mögliche Ersparnis gegenüber ${akt.versicherer}`
-            : "Sparpotenzial in deiner Region"}
+            ? `Deine mögliche Ersparnis pro Jahr gegenüber ${akt.versicherer}`
+            : "Sparpotenzial pro Jahr in deiner Region"}
         </p>
         {ersparnis > 0 ? (
-          <p className="mt-1 font-display text-4xl font-semibold tabular-nums sm:text-5xl">
-            {akt ? "ca. " : "bis "}
-            <span className="text-2xl font-medium text-white/70">CHF</span>{" "}
+          <p className="mt-1 whitespace-nowrap font-display text-4xl font-semibold tabular-nums sm:text-5xl">
+            <span className="text-2xl font-medium text-white/70">
+              {akt ? "ca." : "bis"} CHF
+            </span>{" "}
             {fmt0.format(ersparnis)}
-            <span className="text-xl font-medium text-white/70"> / Jahr</span>
           </p>
         ) : (
           <p className="mt-1 font-display text-2xl font-semibold">
@@ -575,11 +575,11 @@ function Teaser({ daten }: { daten: ApiOk }) {
       <p className="mt-6 text-sm font-semibold text-navy-900">
         Deine drei günstigsten Angebote
       </p>
-      <ol className="mt-3 grid gap-2">
+      <ol className="mt-3 grid grid-cols-[minmax(0,1fr)] gap-2">
         {daten.resultate.slice(0, 3).map((r) => (
           <li
             key={r.rang}
-            className="flex items-center gap-4 rounded-2xl border border-mist-200 bg-white px-4 py-3"
+            className="flex items-center gap-3 rounded-2xl border border-mist-200 bg-white px-4 py-3"
           >
             <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-sky-100 font-display font-semibold text-navy-900">
               {r.rang}
@@ -593,10 +593,10 @@ function Teaser({ daten }: { daten: ApiOk }) {
               </span>
               <span className="sr-only">Name nach Anfrage sichtbar</span>
               <span className="block truncate text-xs text-navy-900/55">
-                {r.modellName}
+                {MODELL_KURZ[r.modell] ?? r.modellName}
               </span>
             </span>
-            <span className="text-right">
+            <span className="shrink-0 text-right">
               <span className="block font-display text-lg font-semibold tabular-nums text-navy-900">
                 {fmt2.format(r.praemieMonat)}
               </span>
