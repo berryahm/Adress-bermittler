@@ -1,7 +1,11 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
+  // Prämiendaten (BAG) werden in /api/praemien zur Laufzeit gelesen und
+  // müssen deshalb ins Serverless-Bundle (Vercel) mitgenommen werden.
+  outputFileTracingIncludes: {
+    "/api/praemien": ["./src/data/praemien/**/*.json"],
+  },
 };
 
 export default nextConfig;

@@ -71,3 +71,45 @@ Adressübermittler-Landingpage unter `/` bleibt dadurch unverändert.
 **Go-live:** `HOME_PATH` in `src/lib/site.ts` auf `"/"` setzen, die Seite nach
 `/` verschieben, `robots: noindex` in der Page-Metadata entfernen und
 `sitemap.ts` / `robots.ts` ergänzen.
+
+---
+
+# Prämien-API (Grundversicherung, offizielle BAG-Daten)
+
+`GET /api/praemien` vergleicht die Monatsprämien der Grundversicherung aller
+Krankenkassen und Modelle für einen Wohnort, auf Basis der offiziellen Daten des
+Bundesamts für Gesundheit (Priminfo). Die Quelle muss bei jeder Anzeige
+genannt werden (Feld `quelle` in der Antwort).
+
+| Parameter | Pflicht | Beschreibung |
+|---|---|---|
+| `plz` | ja | 4-stellige PLZ, z. B. `8600` |
+| `geburtsjahr` | ja | bestimmt Kinder / junge Erwachsene / Erwachsene |
+| `franchise` | nein | Standard 300 (Kinder 0) |
+| `unfall` | nein | `ja` (Standard) oder `nein` |
+| `modell` | nein | `alle` (Standard) oder kommagetrennt: `standard`, `hausarzt`, `hmo`, `telmed`, `flex` |
+| `bfs` | nein | BFS-Gemeindenummer, falls die PLZ in mehreren Prämienregionen liegt |
+
+Beispiel: `/api/praemien?plz=8600&geburtsjahr=1990&franchise=2500&unfall=nein`
+
+Liegt eine PLZ in mehreren Prämienregionen (z. B. 8953), antwortet die API mit
+`status: "gemeinde_waehlen"` und einer Liste von Gemeinden. Die Anfrage wird dann
+mit `bfs=<Nummer>` wiederholt.
+
+## Daten jährlich aktualisieren (Ende September / Oktober)
+
+1. Von https://www.priminfo.admin.ch/de/downloads/aktuell herunterladen:
+   `gesamtbericht_ch-<JAHR>.pdf` und `praemienregionen-<JAHR>.xlsx`
+2. Importieren und prüfen (benötigt `pdftotext` aus poppler-utils und `openpyxl`):
+   ```bash
+   python3 scripts/praemien/import_bag.py --jahr 2028 \
+     --pdf gesamtbericht_ch-2028.pdf --regionen praemienregionen-2028.xlsx \
+     --stand "Release <Datum>"
+   python3 scripts/praemien/validate.py 2028
+   ```
+   In `validate.py` die Stichproben-Werte auf das neue Jahr anpassen.
+3. `PRAEMIEN_JAHR` in `src/lib/praemien.ts` anpassen, committen, deployen.
+
+Die gedruckte Übersicht rundet auf 10 Rappen. Die rappengenaue CSV gibt es auf
+opendata.swiss («Krankenversicherungsprämien»); ein Import daraus kann das
+gleiche JSON-Format erzeugen.
