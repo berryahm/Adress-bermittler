@@ -27,12 +27,18 @@ export const KONFIG = {
   rentenalter: 65,
   /** Annahme Zins 3a-Sparkonto */
   kontoZins: 0.005,
-  /** Annahmen Rendite Bank-3a nach Kosten, je Risikoprofil */
+  /**
+   * Rendite Bank-3a nach Kosten je Risikoprofil = Marktrendite minus bankKosten.
+   * Marktrendite vor Kosten wie im mittleren Szenario der Swiss-Life-Offerte
+   * (Aktien 6.0 %, Defensivanlagen 1.1 % p.a.), gewichtet mit dem höchsten
+   * Aktienanteil des Profils und auf 0.5 % gerundet: Sicherheit 2.5 %,
+   * Ausgewogen 3.5 %, Wachstum 5.0 %, Dynamisch 6.0 %.
+   */
   strategieRendite: {
     sicherheit: 0.015,
     ausgewogen: 0.025,
-    wachstum: 0.035,
-    dynamisch: 0.045,
+    wachstum: 0.04,
+    dynamisch: 0.05,
   },
   /** Grenzsteuersatz-Spanne für die Steuerersparnis */
   steuersatz: [0.15, 0.35] as const,
@@ -47,7 +53,7 @@ export const KONFIG = {
   },
   /**
    * Kosten Bank-3a p.a. (Fonds der Banken im Schnitt rund 1 %). Die Marktrendite
-   * vor Kosten ist damit strategieRendite + bankKosten (Dynamisch: 5.5 %).
+   * vor Kosten ist damit strategieRendite + bankKosten (Dynamisch: 6.0 %).
    */
   bankKosten: 0.01,
   /**
