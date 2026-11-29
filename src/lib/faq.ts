@@ -299,7 +299,7 @@ export function kmuFaq(jahr: number): Faq[] {
     },
     {
       q: "Was kostet die Pensionskasse für ein KMU?",
-      a: "Als Faustregel 12 bis 18 % der versicherten Löhne, je nach Alter der Mitarbeitenden und gewählter Lösung. Der Arbeitgeber zahlt mindestens die Hälfte. Kosten und Leistungen der Pensionskassen unterscheiden sich stark, ein Vergleich lohnt sich.",
+      a: "Als Faustregel 12 bis 18 % der versicherten Löhne, je nach Alter der Mitarbeitenden und gewählter Lösung. Der Arbeitgeber zahlt mindestens die Hälfte. Kosten und Leistungen der Pensionskassen unterscheiden sich stark, deshalb vergleichen wir über 50 Pensionskassen für dich.",
     },
     {
       q: "Ist die Unfallversicherung UVG Pflicht?",
@@ -323,7 +323,7 @@ export function kmuFaq(jahr: number): Faq[] {
     },
     {
       q: "Kann ich die Pensionskasse wechseln?",
-      a: "Ja, meist auf Ende Jahr mit einer Kündigungsfrist von mehreren Monaten. Wir holen Offerten verschiedener Pensionskassen ein, vergleichen Kosten und Leistungen und begleiten den Wechsel.",
+      a: "Ja, meist auf Ende Jahr mit einer Kündigungsfrist von mehreren Monaten. Wir vergleichen über 50 Pensionskassen, prüfen Kosten und Leistungen und begleiten den Wechsel.",
     },
     {
       q: "Unterstützt ihr bei der Firmengründung?",
@@ -335,7 +335,7 @@ export function kmuFaq(jahr: number): Faq[] {
     },
     {
       q: "Seid ihr an eine Versicherung gebunden?",
-      a: `Nein. ${COMPANY.name} ist als ungebundene Versicherungsvermittlerin im Register der FINMA eingetragen (Nr. ${COMPANY.finmaNr}). Wir vergleichen Angebote verschiedener Versicherer und Pensionskassen.`,
+      a: `Nein. ${COMPANY.name} ist als ungebundene Versicherungsvermittlerin im Register der FINMA eingetragen (Nr. ${COMPANY.finmaNr}). Wir vergleichen Angebote verschiedener Versicherer und über 50 Pensionskassen.`,
     },
   ];
 }

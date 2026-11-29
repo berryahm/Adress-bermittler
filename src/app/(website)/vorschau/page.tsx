@@ -163,7 +163,7 @@ function Hero() {
           {[
             ["15+", "Jahre Erfahrung im Team"],
             ["6", "Themen, eine Ansprechperson"],
-            ["100 %", "ungebunden & unabhängig"],
+            ["93 %", "würden uns weiterempfehlen"],
             ["30 Min.", "Erstgespräch gratis"],
           ].map(([n, l]) => (
             <div key={l} className="flex flex-col gap-1 border-l-2 border-navy-900 pl-4">

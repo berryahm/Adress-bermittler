@@ -728,7 +728,7 @@ function Ergebnis({
           <p className="mt-1 text-sm leading-relaxed text-navy-900/70">
             Pflicht für Mitarbeitende ab einem Jahreslohn über {chf(r.bvg.eintritt)} ({r.bvg.jahr}). Als
             Faustregel kostet die Pensionskasse 12 bis 18 % der versicherten Löhne. Der Arbeitgeber
-            zahlt mindestens die Hälfte. Wir vergleichen Offerten verschiedener Pensionskassen, bei
+            zahlt mindestens die Hälfte. Wir vergleichen über 50 Pensionskassen, bei
             gleichen Leistungen oft günstiger.
           </p>
         </Karte>

@@ -97,9 +97,9 @@ export const LEISTUNGEN: { id: Thema; titel: string; text: string; punkte: strin
   {
     id: "bvg",
     titel: "BVG und Personalvorsorge",
-    text: "Wir finden die passende Pensionskasse und optimieren die Kosten für dich und deine Mitarbeitenden.",
+    text: "Wir vergleichen über 50 Pensionskassen und optimieren die Kosten für dich und deine Mitarbeitenden.",
     punkte: [
-      "BVG-Offertenvergleich",
+      "BVG-Offertenvergleich mit über 50 Pensionskassen",
       "Kostenoptimierung bei gleichen Leistungen",
       "Überobligatorische Lösungen",
       "Kaderlösungen und 1e-Pläne",
@@ -263,8 +263,8 @@ export function kmuCheck(p: Profil, jahr: number) {
       "pflicht",
       hat("bvg"),
       hat("bvg")
-        ? "Wir vergleichen Kosten und Leistungen mit Offerten anderer Pensionskassen, bei gleichen Leistungen oft günstiger."
-        : `Pflicht für Mitarbeitende ab einem Jahreslohn über ${chf(bvg.eintritt)} (${bvg.jahr}). Wir vergleichen Offerten verschiedener Pensionskassen.`,
+        ? "Wir vergleichen Kosten und Leistungen mit über 50 Pensionskassen, bei gleichen Leistungen oft günstiger."
+        : `Pflicht für Mitarbeitende ab einem Jahreslohn über ${chf(bvg.eintritt)} (${bvg.jahr}). Wir vergleichen über 50 Pensionskassen.`,
     );
   else
     add(

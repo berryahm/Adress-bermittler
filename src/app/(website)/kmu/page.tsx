@@ -148,7 +148,7 @@ function HeroFakten({ className }: { className: string }) {
         {[
           "Kostenlose Erstanalyse, auch bei dir im Betrieb",
           "Vom Start-up bis zum etablierten KMU",
-          "Angebote verschiedener Versicherer und Pensionskassen",
+          "Über 50 Pensionskassen im Vergleich",
         ].map((t) => (
           <li key={t} className="flex items-center gap-3">
             <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-navy-900 text-white">
@@ -159,14 +159,17 @@ function HeroFakten({ className }: { className: string }) {
         ))}
       </ul>
       <dl className="mt-10 grid max-w-md grid-cols-2 gap-6">
-        <div className="flex flex-col-reverse border-l-2 border-navy-900 pl-4">
-          <dt className="mt-1 text-sm text-navy-900/60">Leistungsbereiche für Unternehmen</dt>
-          <dd className="font-display text-3xl font-semibold text-navy-900">{LEISTUNGEN.length}</dd>
-        </div>
-        <div className="flex flex-col-reverse border-l-2 border-navy-900 pl-4">
-          <dt className="mt-1 text-sm text-navy-900/60">Branchen mit eigenen Lösungen</dt>
-          <dd className="font-display text-3xl font-semibold text-navy-900">{Object.keys(BRANCHEN).length}</dd>
-        </div>
+        {[
+          ["15+", "Jahre Erfahrung im Team"],
+          ["93 %", "würden uns weiterempfehlen"],
+          ["50+", "Pensionskassen im Vergleich"],
+          [String(Object.keys(BRANCHEN).length), "Branchen mit eigenen Lösungen"],
+        ].map(([zahl, text]) => (
+          <div key={text} className="flex flex-col-reverse border-l-2 border-navy-900 pl-4">
+            <dt className="mt-1 text-sm text-navy-900/60">{text}</dt>
+            <dd className="font-display text-3xl font-semibold text-navy-900">{zahl}</dd>
+          </div>
+        ))}
       </dl>
     </div>
   );
@@ -181,7 +184,7 @@ function Leistungen() {
           id="leistungen-title"
           eyebrow="Unsere KMU-Leistungen"
           title="Gründen. Absichern. Vorsorgen. Beraten."
-          lead="Lösungen für jede Unternehmensgrösse und Branche, vom Start-up bis zum etablierten KMU."
+          lead="Lösungen für jede Unternehmensgrösse und Branche, vom Start-up bis zum etablierten KMU, mit über 15 Jahren Erfahrung im Team."
         />
         <ul className="mt-12 grid grid-cols-[minmax(0,1fr)] gap-5 md:grid-cols-2 lg:grid-cols-3">
           {LEISTUNGEN.map((l) => {
