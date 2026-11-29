@@ -10,6 +10,7 @@ const nextConfig: NextConfig = {
     // PLZ-Erkennung und 3a-Lead (Ort zur PLZ)
     "/api/ort": ["./src/data/praemien/**/plz.json"],
     "/vorsorge": ["./src/data/praemien/**/plz.json"],
+    "/steuererklaerung": ["./src/data/praemien/**/plz.json"],
   },
 };
 

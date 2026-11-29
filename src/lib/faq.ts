@@ -5,13 +5,14 @@
  * Säule 3a Maximalbetrag, obligatorische Versicherungen …).
  */
 import { LIMITS, limitsFuer } from "@/lib/saeule3a";
+import { ABZUG_JAHR, PREISE } from "@/lib/steuern";
 
 export type Faq = { q: string; a: string };
 
 export const HOME_FAQ: Faq[] = [
   {
     q: "Was kostet die Beratung bei Finsion?",
-    a: "Das Erstgespräch ist kostenlos und unverbindlich. Vermitteln wir dir eine Versicherungs- oder Vorsorgelösung, werden wir in der Regel vom Anbieter entschädigt (Courtage). Darüber informieren wir dich transparent. Für Dienstleistungen wie die Steuererklärung erhältst du vorab eine klare Offerte.",
+    a: "Das Erstgespräch ist kostenlos und unverbindlich. Vermitteln wir dir eine Versicherungs- oder Vorsorgelösung, werden wir in der Regel vom Anbieter entschädigt (Courtage). Darüber informieren wir dich transparent. Die Steuererklärung erstellen wir zum Fixpreis ab CHF 49.",
   },
   {
     q: "Was bedeutet «unabhängig» bei Finsion?",
@@ -35,7 +36,7 @@ export const HOME_FAQ: Faq[] = [
   },
   {
     q: "Könnt ihr meine Steuererklärung ausfüllen?",
-    a: "Ja. Wir füllen deine Steuererklärung professionell aus, prüfen alle möglichen Abzüge wie Säule 3a, Berufsauslagen oder Weiterbildungskosten und reichen sie fristgerecht ein. Du erhältst vorab eine transparente Offerte.",
+    a: "Ja. Wir füllen deine Steuererklärung selbst aus, prüfen alle möglichen Abzüge wie Säule 3a, Berufsauslagen oder Weiterbildungskosten und reichen sie fristgerecht ein. Zum Fixpreis ab CHF 49, bei dir zu Hause, in Dübendorf oder digital.",
   },
   {
     q: "Wo findet die Beratung statt?",
@@ -129,6 +130,45 @@ export function vorsorgeFaq(jahr: number): Faq[] {
     {
       q: "Lohnt es sich, mehrere 3a-Konten zu haben?",
       a: "Oft ja: Mit mehreren 3a-Konten kannst du den Bezug über mehrere Jahre staffeln und so die Steuerprogression bei der Auszahlung brechen.",
+    },
+  ];
+}
+
+/** Häufige Fragen der Seite Steuererklärung (sichtbar + FAQPage-JSON-LD). */
+export function steuerFaq(steuerjahr: number): Faq[] {
+  const max3a = limitsFuer(ABZUG_JAHR).max;
+  return [
+    {
+      q: "Was kostet die Steuererklärung bei Finsion?",
+      a: `Wir arbeiten mit Fixpreisen: ${chf(PREISE.ausbildung)} für Lernende und Studierende, ${chf(PREISE.einzelperson)} für Einzelpersonen und Pensionierte, ${chf(PREISE.familie)} für Ehepaare und Familien. Pro Liegenschaft kommen ${chf(PREISE.liegenschaft)} dazu. Für Selbständige erstellen wir eine Offerte nach Aufwand.`,
+    },
+    {
+      q: `Bis wann muss ich die Steuererklärung ${steuerjahr} einreichen?`,
+      a: `In den meisten Kantonen der Deutschschweiz bis 31. März ${steuerjahr + 1}, in Bern bis 15. März, in Obwalden, Zug und Appenzell Innerrhoden bis 30. April. Massgebend ist die Frist auf deinem Formular. Eine Verlängerung ist in allen Kantonen möglich, oft kostenlos online. Wir beantragen sie für dich.`,
+    },
+    {
+      q: "Kommt ihr auch zu mir nach Hause?",
+      a: "Ja. Wir treffen dich bei dir zu Hause, bei uns in Dübendorf oder digital per Video. Die Unterlagen übergibst du uns beim Termin persönlich, auf Papier oder digital.",
+    },
+    {
+      q: "Welche Unterlagen brauche ich für die Steuererklärung?",
+      a: "Lohnausweis oder Rentenbescheinigungen, den Steuerauszug oder die Kontoauszüge per 31. Dezember, die Säule-3a-Bescheinigung und Belege für Abzüge wie Weiterbildung, Kinderbetreuung, Krankheitskosten oder Spenden. Bei Wohneigentum zudem den Hypothekarzinsausweis und die Rechnungen für den Unterhalt. Im Steuer-Check erhältst du deine persönliche Checkliste.",
+    },
+    {
+      q: "In welchen Kantonen füllt ihr Steuererklärungen aus?",
+      a: "In allen Kantonen der Deutschschweiz, zum Beispiel Zürich, Bern, Luzern, Aargau, St. Gallen oder Graubünden. Für Freiburg und das Wallis klären wir die Betreuung gerne mit dir ab.",
+    },
+    {
+      q: "Welche Abzüge werden oft vergessen?",
+      a: `Häufig vergessen werden Weiterbildungskosten (bis ${chf(13000)}), die Kinderbetreuung (bis ${chf(25800)} pro Kind), Krankheits- und Zahnarztkosten über 5 % des Nettoeinkommens, Spenden ab CHF 100 und die Rückforderung der Verrechnungssteuer auf Wertschriften. Die Beträge gelten für die direkte Bundessteuer ${ABZUG_JAHR}, die Kantone haben eigene.`,
+    },
+    {
+      q: "Lohnt sich die Säule 3a für die Steuern?",
+      a: `Ja. Einzahlungen bis ${chf(max3a)} (${ABZUG_JAHR}, mit Pensionskasse) kannst du vollständig vom Einkommen abziehen. Je nach Einkommen und Wohnort senkt das deine Steuern um mehrere hundert bis über tausend Franken pro Jahr.`,
+    },
+    {
+      q: "Wer erstellt meine Steuererklärung?",
+      a: "Wir selbst. Deine Steuererklärung wird von Finsion erstellt, ohne Auslagerung an Dritte. Du prüfst sie vor dem Einreichen und unterschreibst sie.",
     },
   ];
 }
