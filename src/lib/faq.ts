@@ -36,7 +36,7 @@ export const HOME_FAQ: Faq[] = [
   },
   {
     q: "Könnt ihr meine Steuererklärung ausfüllen?",
-    a: "Ja. Wir füllen deine Steuererklärung selbst aus, prüfen alle möglichen Abzüge wie Säule 3a, Berufsauslagen oder Weiterbildungskosten und reichen sie fristgerecht ein. Zum Fixpreis ab CHF 49, bei dir zu Hause, in Dübendorf oder digital.",
+    a: "Ja. Wir füllen deine Steuererklärung selbst aus, prüfen alle möglichen Abzüge wie Säule 3a, Berufsauslagen oder Weiterbildungskosten und reichen sie fristgerecht ein. Zum Fixpreis ab CHF 49, und auf Wunsch kommen wir zu dir nach Hause, im Preis inbegriffen.",
   },
   {
     q: "Wo findet die Beratung statt?",
@@ -148,7 +148,7 @@ export function steuerFaq(steuerjahr: number): Faq[] {
     },
     {
       q: "Kommt ihr auch zu mir nach Hause?",
-      a: "Ja. Wir treffen dich bei dir zu Hause, bei uns in Dübendorf oder digital per Video. Die Unterlagen übergibst du uns beim Termin persönlich, auf Papier oder digital.",
+      a: "Ja, und das ist im Preis inbegriffen. Wir kommen zu dir nach Hause, oder du besuchst uns in Dübendorf oder digital per Video. Die Unterlagen übergibst du uns beim Termin persönlich, auf Papier oder digital.",
     },
     {
       q: "Welche Unterlagen brauche ich für die Steuererklärung?",

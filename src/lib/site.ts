@@ -76,7 +76,7 @@ export const SERVICES: Service[] = [
     href: "/steuererklaerung",
     title: "Steuererklärung",
     claim: "Professionell, pünktlich, alle Abzüge genutzt.",
-    text: "Wir füllen deine Steuererklärung aus, prüfen jeden möglichen Abzug und reichen sie fristgerecht ein. Kein Belegchaos mehr.",
+    text: "Wir füllen deine Steuererklärung aus, prüfen jeden möglichen Abzug und reichen sie fristgerecht ein. Auf Wunsch kommen wir zu dir nach Hause.",
     topics: ["Steuererklärung ausfüllen", "Abzüge", "Fristen"],
   },
   {

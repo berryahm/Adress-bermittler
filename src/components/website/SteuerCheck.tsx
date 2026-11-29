@@ -703,7 +703,7 @@ function Schrittinhalt({
             wert={werte.treffpunkt}
             onWahl={(v) => waehle("treffpunkt", v)}
             optionen={[
-              { v: "zuhause", titel: "Bei dir zu Hause", text: "Wir kommen zu dir", icon: <IconPin className="h-5 w-5" /> },
+              { v: "zuhause", titel: "Bei dir zu Hause", text: "Wir kommen zu dir, im Preis inbegriffen", icon: <IconPin className="h-5 w-5" /> },
               { v: "buero", titel: "Bei uns in Dübendorf", text: `${COMPANY.street}, ${COMPANY.zip} ${COMPANY.city}`, icon: <IconHandshake className="h-5 w-5" /> },
               { v: "digital", titel: "Digital per Video", text: "Unterlagen digital übergeben", icon: <IconVideo className="h-5 w-5" /> },
             ]}
@@ -989,7 +989,12 @@ function Ergebnis({
           </>
         )}
         <ul className="mt-4 grid gap-1.5 border-t border-white/15 pt-4 text-sm text-white/80">
-          {[`Termin: ${treffpunkt}`, "Alle Abzüge geprüft", "Fristverlängerung, wenn nötig", "Einreichung beim Steueramt"].map((t) => (
+          {[
+            werte.treffpunkt === "zuhause" ? "Hausbesuch bei dir zu Hause, im Preis inbegriffen" : `Termin: ${treffpunkt}`,
+            "Alle Abzüge geprüft",
+            "Fristverlängerung, wenn nötig",
+            "Einreichung beim Steueramt",
+          ].map((t) => (
             <li key={t} className="flex items-center gap-2">
               <IconCheck className="h-4 w-4 shrink-0 text-sky-300" />
               {t}

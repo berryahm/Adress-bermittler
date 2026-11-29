@@ -29,7 +29,7 @@ export const revalidate = 3600;
 
 const PAGE_URL = `${SITE_URL}/steuererklaerung`;
 const DESCRIPTION =
-  "Wir füllen deine Steuererklärung aus, nutzen alle Abzüge und reichen sie ein. Fixpreis ab CHF 49, bei dir zu Hause, in Dübendorf oder digital. Ganze Deutschschweiz.";
+  "Wir füllen deine Steuererklärung aus, nutzen alle Abzüge und reichen sie ein. Fixpreis ab CHF 49, wir kommen zu dir nach Hause, im Preis inbegriffen. Ganze Deutschschweiz.";
 
 const fmt = (n: number) => new Intl.NumberFormat("de-CH").format(n).replace(/’/g, "'");
 const chf = (n: number) => `CHF ${fmt(n)}`;
@@ -106,8 +106,8 @@ function Hero({ steuerjahr }: { steuerjahr: number }) {
 
           <p className="mt-6 max-w-xl text-lg leading-relaxed text-navy-900/70">
             Wir füllen deine Steuererklärung {steuerjahr} aus, prüfen jeden Abzug und reichen sie
-            für dich ein. Ab {chf(PREISE.ausbildung)}, bei dir zu Hause, bei uns in Dübendorf
-            oder digital.
+            für dich ein. Ab {chf(PREISE.ausbildung)}, und wir kommen zu dir nach Hause, im
+            Preis inbegriffen. Oder du besuchst uns in Dübendorf oder per Video.
           </p>
 
           <div className="mt-6">
@@ -142,7 +142,7 @@ function HeroFakten({ className }: { className: string }) {
       <ul className="mt-8 grid gap-3 text-[15px] text-navy-900/75">
         {[
           `Fixpreis ab ${chf(PREISE.ausbildung)}, ohne Überraschungen`,
-          "Wir kommen auch zu dir nach Hause",
+          "Wir kommen zu dir nach Hause, im Preis inbegriffen",
           "Für alle Kantone der Deutschschweiz",
         ].map((t) => (
           <li key={t} className="flex items-center gap-3">
@@ -204,7 +204,7 @@ function Preise() {
             <p className="font-semibold text-navy-900">Immer inklusive</p>
             <ul className="mt-3 grid gap-2 text-[15px] text-navy-900/75 sm:grid-cols-2">
               {[
-                "Persönlicher Termin",
+                "Hausbesuch bei dir zu Hause",
                 "Alle Abzüge geprüft",
                 "Fristverlängerung, wenn nötig",
                 "Einreichung beim Steueramt",
@@ -236,7 +236,7 @@ function Preise() {
 /* ------------------------------------------------------------------ */
 function Ablauf() {
   const orte = [
-    { icon: <IconPin className="h-6 w-6" />, titel: "Bei dir zu Hause", text: "Wir kommen zu dir, du musst nichts herumtragen." },
+    { icon: <IconPin className="h-6 w-6" />, titel: "Bei dir zu Hause", text: "Wir kommen zu dir, im Preis inbegriffen. Du musst nichts herumtragen." },
     { icon: <IconHandshake className="h-6 w-6" />, titel: "Bei uns in Dübendorf", text: `${COMPANY.street}, ${COMPANY.zip} ${COMPANY.city}` },
     { icon: <IconVideo className="h-6 w-6" />, titel: "Digital per Video", text: "Unterlagen digital übergeben, Termin am Bildschirm." },
   ];
@@ -252,7 +252,7 @@ function Ablauf() {
       <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <Eyebrow tone="light">So funktioniert&apos;s</Eyebrow>
         <h2 id="ablauf-title" className="mt-4 max-w-3xl font-display text-[34px] font-semibold leading-[1.08] tracking-tight sm:text-5xl">
-          Persönlich statt Belegchaos. Wir kommen auch zu dir.
+          Persönlich statt Belegchaos. Wir kommen zu dir nach Hause.
         </h2>
         <ul className="mt-12 grid gap-4 md:grid-cols-3">
           {orte.map((o) => (
@@ -417,7 +417,8 @@ function Schluss() {
         <div className="relative">
           <p className="font-display text-3xl font-semibold sm:text-4xl">Steuererklärung abgeben, Kopf frei.</p>
           <p className="mt-2 max-w-xl text-white/70">
-            Fixpreis ab {chf(PREISE.ausbildung)}. Mach den Steuer-Check oder ruf uns direkt an.
+            Fixpreis ab {chf(PREISE.ausbildung)}, Hausbesuch inbegriffen. Mach den Steuer-Check
+            oder ruf uns direkt an.
           </p>
         </div>
         <div className="relative mt-6 flex shrink-0 flex-col gap-3 whitespace-nowrap sm:flex-row lg:mt-0">

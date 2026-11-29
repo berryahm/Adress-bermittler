@@ -6,7 +6,7 @@ export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
 export default async function OpengraphImage() {
-  const topics = ["Fixpreis ab CHF 49", "Alle Abzüge", "Wir kommen zu dir", "Deutschschweiz"];
+  const topics = ["Fixpreis ab CHF 49", "Alle Abzüge", "Hausbesuch inbegriffen", "Deutschschweiz"];
   return new ImageResponse(
     (
       <div
@@ -40,7 +40,7 @@ export default async function OpengraphImage() {
             Steuererklärung ausfüllen lassen.
           </div>
           <div style={{ marginTop: 24, fontSize: 32, color: "rgba(255,255,255,0.72)" }}>
-            Persönlich, zum Fixpreis, mit allen Abzügen
+            Wir kommen zu dir nach Hause, im Preis inbegriffen
           </div>
         </div>
         <div style={{ display: "flex", gap: 14 }}>
