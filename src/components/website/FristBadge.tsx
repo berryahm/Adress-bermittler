@@ -41,19 +41,19 @@ export function FristBadge() {
   const inhalt = (
     <>
       <span className="relative flex h-2.5 w-2.5 shrink-0">
-        <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-sun-400 opacity-70" />
-        <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-sun-400" />
+        <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-navy-500 opacity-60" />
+        <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-navy-700" />
       </span>
       <span className="min-w-0">
         {text}
-        {zusatz && <>, <b className="whitespace-nowrap font-semibold text-sun-400">{zusatz}</b></>}
+        {zusatz && <>, <b className="whitespace-nowrap font-semibold text-navy-900">{zusatz}</b></>}
       </span>
     </>
   );
   const cls =
-    "inline-flex max-w-full items-center gap-2.5 rounded-2xl border border-white/15 bg-white/[0.07] px-4 py-1.5 text-sm font-medium text-white/90 backdrop-blur sm:rounded-full";
+    "inline-flex max-w-full items-center gap-2.5 rounded-2xl border border-mist-200 bg-white/80 px-3.5 py-1.5 text-sm font-medium text-navy-900/80 shadow-sm backdrop-blur sm:rounded-full";
   return href ? (
-    <Link href={href} className={`${cls} transition hover:border-white/30 hover:bg-white/[0.12]`}>
+    <Link href={href} className={`${cls} transition hover:border-navy-900/30 hover:bg-white`}>
       {inhalt}
     </Link>
   ) : (
