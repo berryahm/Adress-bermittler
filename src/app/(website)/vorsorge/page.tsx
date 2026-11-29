@@ -679,8 +679,8 @@ function ratgeberArtikel(jahr: number): Artikel[] {
             Einzahlungen in die Säule 3a kannst du vollständig vom steuerbaren Einkommen abziehen.
             Wie viel Steuern du damit sparst, hängt von deinem Einkommen, deinem Wohnkanton und
             deiner Gemeinde ab. Ein Beispiel: Bei einem Grenzsteuersatz von 25 % bringt die volle
-            Einzahlung von {chf(akt.max)} rund {chf(Math.round((akt.max * 0.25) / 100) * 100)}{" "}
-            weniger Steuern, und das jedes Jahr.
+            Einzahlung von {chf(akt.max)} jedes Jahr rund{" "}
+            {chf(Math.round((akt.max * 0.25) / 100) * 100)} weniger Steuern.
           </p>
           <p className={p}>
             Bei der Auszahlung wird das 3a-Guthaben getrennt vom übrigen Einkommen und zu einem
@@ -697,11 +697,11 @@ function ratgeberArtikel(jahr: number): Artikel[] {
       inhalt: (
         <>
           <p className={p}>
-            Ein Bank-3a ist flexibel: Du entscheidest jedes Jahr selbst, wie viel du einzahlst,
-            und wählst zwischen Zinskonto und Wertschriften. Eine 3a-Versicherung verbindet das
-            Sparen mit Risikoschutz: Wirst du erwerbsunfähig, übernimmt die Versicherung je nach
-            Produkt die Prämien, und im Todesfall erhalten deine Angehörigen ein Kapital. Dafür
-            sind die Prämien meist fix, und ein vorzeitiger Ausstieg kann Kosten verursachen.
+            Ein Bank-3a ist flexibel: Du entscheidest jedes Jahr selbst, wie viel du einzahlst.
+            Dabei wählst du zwischen Zinskonto und Wertschriften. Eine 3a-Versicherung verbindet
+            das Sparen mit Risikoschutz: Wirst du erwerbsunfähig, übernimmt die Versicherung je
+            nach Produkt die Prämien. Im Todesfall erhalten deine Angehörigen ein Kapital. Dafür
+            sind die Prämien meist fix. Ein vorzeitiger Ausstieg kann Kosten verursachen.
           </p>
           <p className={p}>
             Deshalb ist die Kombination für viele ideal: ein fester Betrag in die 3a-Versicherung

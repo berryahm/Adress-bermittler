@@ -16,7 +16,7 @@ export const HOME_FAQ: Faq[] = [
   },
   {
     q: "Was bedeutet «unabhängig» bei Finsion?",
-    a: "Wir sind ungebundene Berater: Wir gehören zu keiner Bank und keiner Versicherung und vergleichen Angebote verschiedener Anbieter. Unser Ziel ist die Lösung, die zu deiner Situation passt, und nicht der Verkauf eines bestimmten Produkts.",
+    a: "Wir sind ungebundene Berater: Wir gehören zu keiner Bank und keiner Versicherung und vergleichen Angebote verschiedener Anbieter. Unser Ziel ist die Lösung, die zu deiner Situation passt. Es geht nicht um den Verkauf eines bestimmten Produkts.",
   },
   {
     q: "Bis wann kann ich meine Krankenkasse wechseln?",
@@ -36,7 +36,7 @@ export const HOME_FAQ: Faq[] = [
   },
   {
     q: "Könnt ihr meine Steuererklärung ausfüllen?",
-    a: "Ja. Wir füllen deine Steuererklärung selbst aus, prüfen alle möglichen Abzüge wie Säule 3a, Berufsauslagen oder Weiterbildungskosten und reichen sie fristgerecht ein. Zum Fixpreis ab CHF 49, und auf Wunsch kommen wir zu dir nach Hause, im Preis inbegriffen.",
+    a: "Ja. Wir füllen deine Steuererklärung selbst aus, prüfen alle möglichen Abzüge wie Säule 3a, Berufsauslagen oder Weiterbildungskosten und reichen sie fristgerecht ein. Der Fixpreis beginnt bei CHF 49. Auf Wunsch kommen wir zu dir nach Hause, im Preis inbegriffen.",
   },
   {
     q: "Wo findet die Beratung statt?",
@@ -105,7 +105,7 @@ export function vorsorgeFaq(jahr: number): Faq[] {
       : []),
     {
       q: "Warum Bank und Versicherung kombinieren?",
-      a: "Eine 3a-Versicherung sichert deinen Sparplan ab: Wirst du erwerbsunfähig, übernimmt die Versicherung je nach Produkt die weiteren Prämien, und im Todesfall erhält deine Familie ein Kapital. Ein Bank-3a ist dafür flexibel: Du zahlst ein, wann und wie viel du möchtest, und kannst den Bezug über mehrere Konten staffeln. Mit der Kombination nutzt du beide Vorteile und den vollen Steuerabzug.",
+      a: "Eine 3a-Versicherung sichert deinen Sparplan ab: Wirst du erwerbsunfähig, übernimmt die Versicherung je nach Produkt die weiteren Prämien. Im Todesfall erhält deine Familie ein Kapital. Ein Bank-3a ist dafür flexibel: Du zahlst ein, wann und wie viel du möchtest. Den Bezug kannst du über mehrere Konten staffeln. Mit der Kombination nutzt du beide Vorteile und den vollen Steuerabzug.",
     },
     {
       q: "Ab welchem Betrag ist eine 3a-Versicherung möglich?",
@@ -148,7 +148,7 @@ export function steuerFaq(steuerjahr: number): Faq[] {
     },
     {
       q: "Kommt ihr auch zu mir nach Hause?",
-      a: "Ja, und das ist im Preis inbegriffen. Wir kommen zu dir nach Hause, oder du besuchst uns in Dübendorf oder digital per Video. Die Unterlagen übergibst du uns beim Termin persönlich, auf Papier oder digital.",
+      a: "Ja. Der Hausbesuch ist im Preis inbegriffen. Du kannst uns auch in Dübendorf besuchen oder den Termin digital per Video machen. Die Unterlagen übergibst du uns beim Termin persönlich, auf Papier oder digital.",
     },
     {
       q: "Welche Unterlagen brauche ich für die Steuererklärung?",

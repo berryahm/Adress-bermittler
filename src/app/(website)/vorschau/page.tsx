@@ -581,8 +581,8 @@ function WhyFinsion() {
           </h2>
           <p className="mt-6 max-w-lg text-lg leading-relaxed text-white/70">
             Schluss mit Fachwörtern und Verkaufsdruck. Wir nehmen uns Zeit,
-            deine Situation zu verstehen, und finden die Lösung, die wirklich
-            zu dir passt. Deine Sicherheit, deine Zukunft, deine Entscheidung.
+            deine Situation zu verstehen. So finden wir die Lösung, die
+            wirklich zu dir passt. Deine Sicherheit, deine Zukunft, deine Entscheidung.
           </p>
           <Link
             href={`${HOME_PATH}#kontakt`}

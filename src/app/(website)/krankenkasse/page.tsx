@@ -282,8 +282,9 @@ function Wechselservice() {
             Jedes Jahr steigen die Prämien, {PRAEMIEN_JAHR} im Schnitt um 5,0 %.
             Und jedes Jahr ist eine andere Kasse am günstigsten. Mit dem
             kostenlosen Wechselservice prüfen wir jedes Jahr für dich, welche
-            Grundversicherung am günstigsten ist, und melden uns rechtzeitig vor
-            der Kündigungsfrist. So dämpfst du den Prämienanstieg Jahr für Jahr.
+            Grundversicherung am günstigsten ist. Rechtzeitig vor der
+            Kündigungsfrist melden wir uns bei dir. So dämpfst du den
+            Prämienanstieg Jahr für Jahr.
           </p>
           <ul className="mt-6 grid gap-2.5 text-white/80">
             {[

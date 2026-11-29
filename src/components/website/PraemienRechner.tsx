@@ -1315,8 +1315,8 @@ function KontaktFormular({
           </span>
           <span className="mt-1 block text-sm leading-relaxed text-navy-900/70">
             Jedes Jahr, sobald die neuen Prämien bekannt sind, prüfen wir für
-            dich, welche Grundversicherung am günstigsten ist, und melden uns
-            rechtzeitig vor der Kündigungsfrist am 30. November. So dämpfst du
+            dich, welche Grundversicherung am günstigsten ist. Rechtzeitig vor
+            der Kündigungsfrist am 30. November melden wir uns bei dir. So dämpfst du
             den Prämienanstieg Jahr für Jahr. Jederzeit kündbar.
           </span>
         </span>

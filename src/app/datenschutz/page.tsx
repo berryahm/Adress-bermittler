@@ -76,7 +76,8 @@ export default function DatenschutzPage() {
               Eine Weitergabe an Dritte erfolgt grundsätzlich nicht. Eine
               Weitergabe an Versicherungs­gesell­schaften erfolgt erst dann,
               wenn Sie im Rahmen der Beratung den Abschluss eines konkreten
-              Vertrags wünschen, und nur im hierfür erforderlichen Umfang.
+              Vertrags wünschen. Dabei geben wir nur die hierfür
+              erforderlichen Daten weiter.
             </p>
             <p className="mt-3">
               Adressübermittler oder Partner, über deren Empfehlung Sie zu uns
@@ -88,7 +89,7 @@ export default function DatenschutzPage() {
           <Section title="5. Aufbewahrungsdauer">
             <p>
               Wir bewahren Ihre Daten so lange auf, wie es für die
-              beschriebenen Zwecke erforderlich ist, und solange gesetzliche
+              beschriebenen Zwecke erforderlich ist oder gesetzliche
               Aufbewahrungs­pflichten dies verlangen. Anschliessend werden Ihre
               Daten gelöscht oder anonymisiert.
             </p>

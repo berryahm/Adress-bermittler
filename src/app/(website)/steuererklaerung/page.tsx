@@ -106,7 +106,7 @@ function Hero({ steuerjahr }: { steuerjahr: number }) {
 
           <p className="mt-6 max-w-xl text-lg leading-relaxed text-navy-900/70">
             Wir füllen deine Steuererklärung {steuerjahr} aus, prüfen jeden Abzug und reichen sie
-            für dich ein. Ab {chf(PREISE.ausbildung)}, und wir kommen zu dir nach Hause, im
+            für dich ein. Fixpreis ab {chf(PREISE.ausbildung)}. Wir kommen zu dir nach Hause, im
             Preis inbegriffen. Oder du besuchst uns in Dübendorf oder per Video.
           </p>
 
