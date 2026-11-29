@@ -3,6 +3,7 @@ import Link from "next/link";
 import { CallbackForm } from "@/components/website/CallbackForm";
 import { DeadlineRadar } from "@/components/website/DeadlineRadar";
 import { FinanzCheck } from "@/components/website/FinanzCheck";
+import { FristBadge } from "@/components/website/FristBadge";
 import {
   IconArrowRight,
   IconChat,
@@ -30,6 +31,10 @@ import { Eyebrow, SectionHeading } from "@/components/website/Section";
 import { Saeule3aRechner } from "@/components/website/Saeule3aRechner";
 import { COMPANY } from "@/lib/constants";
 import { HOME_FAQ } from "@/lib/faq";
+import { HYPO } from "@/lib/hypothek";
+import { PRAEMIEN_JAHR } from "@/lib/praemien";
+import { limitsFuer, schweizerJahr } from "@/lib/saeule3a";
+import { PREISE } from "@/lib/steuern";
 import {
   HOME_PATH,
   MAIL_HREF,
@@ -37,8 +42,12 @@ import {
   PHONE_HREF,
   SERVICES,
   SITE_URL,
+  type ServiceId,
 } from "@/lib/site";
 import { homeJsonLd, JsonLd } from "@/lib/structured-data";
+
+/** Jahresabhängige Werte (3a-Höchstbetrag) stündlich neu rechnen. */
+export const revalidate = 3600;
 
 const TITLE = "Unabhängige Versicherungs- & Finanzberatung in Zürich | Finsion";
 const DESCRIPTION =
@@ -88,78 +97,111 @@ export default function HomePage() {
 /* Hero                                                                */
 /* ------------------------------------------------------------------ */
 function Hero() {
+  const jahr = schweizerJahr();
+  const richtzins = `${(HYPO.richtzins.fest * 100).toFixed(1)}\u00a0%`;
+  const kacheln: { id: ServiceId; href: string; titel: string; hook: React.ReactNode }[] = [
+    { id: "krankenkasse", href: "/krankenkasse#rechner", titel: "Krankenkasse", hook: <>Prämien <Zahl>{PRAEMIEN_JAHR}</Zahl> vergleichen</> },
+    { id: "versicherungen", href: "/versicherungen#rechner", titel: "Versicherungen", hook: <>Lücken finden in <Zahl>2 Min.</Zahl></> },
+    { id: "vorsorge", href: "/vorsorge#rechner", titel: "Säule 3a", hook: <>Bis <Zahl>CHF {fmtChf(limitsFuer(jahr).max)}</Zahl> abziehen</> },
+    { id: "hypothek", href: "/hypothek#rechner", titel: "Hypothek", hook: <>Festhypothek ab <Zahl>{richtzins}</Zahl></> },
+    { id: "steuern", href: "/steuererklaerung#rechner", titel: "Steuern", hook: <>Erklärung ab <Zahl>CHF {PREISE.ausbildung}</Zahl></> },
+    { id: "kmu", href: "/kmu#rechner", titel: "KMU", hook: <><Zahl>50+</Zahl> Pensionskassen im Vergleich</> },
+  ];
   return (
-    <section className="relative overflow-hidden bg-gradient-to-b from-sky-50 via-white to-white">
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-0 [background-image:radial-gradient(var(--color-mist-300)_1px,transparent_1px)] [background-size:22px_22px] [mask-image:radial-gradient(ellipse_70%_60%_at_70%_30%,black,transparent)] opacity-70"
-      />
-      <div className="relative mx-auto grid max-w-7xl items-center gap-12 px-4 pb-16 pt-10 sm:px-6 sm:pt-14 lg:grid-cols-[1.05fr_1fr] lg:gap-8 lg:px-8 lg:pb-24 lg:pt-20">
-        <div>
-          <p className="inline-flex items-center gap-2 rounded-full border border-mist-200 bg-white/80 px-3.5 py-1.5 text-sm font-medium text-navy-900/80 shadow-sm backdrop-blur">
-            <span className="relative flex h-2 w-2">
-              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-navy-500 opacity-60" />
-              <span className="relative inline-flex h-2 w-2 rounded-full bg-navy-700" />
-            </span>
-            Unabhängige Finanzberatung · Region Zürich
-          </p>
+    <section className="relative">
+      <div className="relative overflow-hidden bg-navy-900 text-white">
+        <div aria-hidden className="pointer-events-none absolute -left-40 -top-48 h-[520px] w-[520px] rounded-full bg-sky-300/25 blur-3xl" />
+        <div aria-hidden className="pointer-events-none absolute -right-48 bottom-[-12rem] h-[560px] w-[560px] rounded-full bg-sun-400/15 blur-3xl" />
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-0 [background-image:radial-gradient(rgb(255_255_255/0.1)_1px,transparent_1px)] [background-size:22px_22px] [mask-image:radial-gradient(ellipse_70%_60%_at_25%_15%,black,transparent)]"
+        />
+        <div className="relative mx-auto grid max-w-7xl grid-cols-[minmax(0,1fr)] items-center gap-10 px-4 pb-28 pt-10 sm:px-6 sm:pt-14 md:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] md:gap-6 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] lg:gap-8 lg:px-8 lg:pb-32 lg:pt-14">
+          <div>
+            <FristBadge />
 
-          <h1 className="mt-6 font-display text-[44px] font-semibold leading-[1.02] tracking-tight text-navy-900 sm:text-6xl lg:text-[72px]">
-            Klarheit für deine{" "}
-            <span className="relative inline-block whitespace-nowrap">
-              <span className="relative z-10">Finanzen.</span>
-              <span
-                aria-hidden
-                className="slant absolute -inset-x-1 bottom-[0.08em] z-0 h-[0.34em] bg-sky-200"
-              />
-            </span>
-          </h1>
+            <h1 className="mt-6 font-display text-[44px] font-semibold leading-[1.02] tracking-tight sm:text-6xl md:text-[52px] lg:text-[68px]">
+              Klarheit für deine{" "}
+              <span className="relative inline-block whitespace-nowrap text-sky-200">
+                <span className="relative z-10">Finanzen.</span>
+                <span aria-hidden className="absolute -inset-x-1 bottom-[0.02em] z-0 h-[0.14em] origin-left motion-safe:animate-grow-x">
+                  <span className="slant block h-full w-full bg-sun-400" />
+                </span>
+              </span>
+            </h1>
 
-          <p className="mt-6 max-w-xl text-lg leading-relaxed text-navy-900/70 sm:text-xl">
-            Krankenkasse, Versicherungen, Vorsorge, Hypothek und Steuern: Wir
-            vergleichen den Markt unabhängig, erklären dir alles ohne
-            Fachchinesisch und erledigen den Papierkram. Persönlich in
-            Dübendorf oder per Video.
-          </p>
+            <p className="mt-6 max-w-xl text-lg leading-relaxed text-white/75 sm:text-xl">
+              Krankenkasse, Versicherungen, Vorsorge, Hypothek, Steuern und KMU: Wir vergleichen
+              Angebote für dich, erklären alles ohne Fachchinesisch und erledigen den Papierkram.
+              Persönlich bei dir zu Hause, in Dübendorf oder per Video.
+            </p>
 
-          <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-            <Link
-              href={`${HOME_PATH}#kontakt`}
-              className="inline-flex h-14 items-center justify-center gap-2 rounded-full bg-navy-900 px-7 text-base font-semibold text-white shadow-xl shadow-navy-900/20 transition hover:-translate-y-0.5 hover:bg-navy-800"
-            >
-              Kostenloses Erstgespräch
-              <IconArrowRight className="h-5 w-5" />
-            </Link>
-            <Link
-              href={`${HOME_PATH}#finanz-check`}
-              className="inline-flex h-14 items-center justify-center gap-2 rounded-full border border-mist-300 bg-white px-7 text-base font-semibold text-navy-900 transition hover:border-navy-900"
-            >
-              60-Sekunden-Check starten
-            </Link>
+            <div className="mt-8 flex flex-col gap-3 sm:flex-row md:flex-col lg:flex-row">
+              <Link
+                href={`${HOME_PATH}#kontakt`}
+                className="inline-flex h-14 items-center justify-center gap-2 rounded-full bg-white px-7 text-base font-semibold text-navy-900 shadow-xl shadow-black/20 transition hover:-translate-y-0.5 hover:bg-sky-100"
+              >
+                Kostenloses Erstgespräch
+                <IconArrowRight className="h-5 w-5" />
+              </Link>
+              <Link
+                href={`${HOME_PATH}#finanz-check`}
+                className="inline-flex h-14 items-center justify-center gap-2 rounded-full border border-white/25 px-7 text-base font-semibold text-white transition hover:border-white hover:bg-white/[0.06]"
+              >
+                60-Sekunden-Check starten
+              </Link>
+            </div>
+
+            <ul className="mt-8 flex flex-wrap gap-x-6 gap-y-2.5 text-[15px] text-white/80">
+              {["Kostenlos und unverbindlich", "Wir kommen zu dir nach Hause", "Ungebunden, keiner Bank verpflichtet"].map((t) => (
+                <li key={t} className="flex items-center gap-2">
+                  <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-sun-400 text-navy-900">
+                    <IconCheck className="h-3 w-3" />
+                  </span>
+                  {t}
+                </li>
+              ))}
+            </ul>
           </div>
 
-          <ul className="mt-8 grid gap-2.5 text-[15px] text-navy-900/75 sm:grid-cols-2">
-            {[
-              "Erstgespräch kostenlos & unverbindlich",
-              "Ungebunden und keiner Bank verpflichtet",
-              "Eine Ansprechperson für alles",
-              "Wechsel & Papierkram erledigen wir",
-            ].map((t) => (
-              <li key={t} className="flex items-center gap-2.5">
-                <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-navy-900 text-white">
-                  <IconCheck className="h-3 w-3" />
-                </span>
-                {t}
-              </li>
-            ))}
-          </ul>
+          <div className="hidden md:block">
+            <HeroVisual />
+          </div>
         </div>
-
-        <HeroVisual />
       </div>
 
-      <div className="relative border-y border-mist-200 bg-white/70 backdrop-blur">
-        <dl className="mx-auto grid max-w-7xl grid-cols-2 gap-y-6 px-4 py-8 sm:px-6 lg:grid-cols-4 lg:px-8">
+      {/* Bereiche als Kacheln, ragen in den dunklen Bereich hinein */}
+      <div className="relative z-10 mx-auto -mt-20 max-w-7xl px-4 sm:px-6 lg:-mt-24 lg:px-8">
+        <p className="mb-3 text-sm font-semibold text-white/75">Was möchtest du heute erledigen?</p>
+        <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6 lg:gap-4">
+          {kacheln.map((k, i) => (
+            <li key={k.id} className="motion-safe:animate-rise" style={{ animationDelay: `${150 + i * 70}ms` }}>
+              <Link
+                href={k.href}
+                className="group relative flex h-full flex-col rounded-3xl border border-mist-200 bg-white p-3.5 shadow-xl shadow-navy-900/10 transition duration-300 hover:-translate-y-1 hover:border-navy-900/20 hover:shadow-2xl hover:shadow-navy-900/15 sm:p-4"
+              >
+                <span className="flex h-16 items-center justify-center overflow-hidden rounded-2xl bg-sky-50">
+                  <ServiceIllustration id={k.id} className="h-14 w-auto transition duration-500 group-hover:scale-110" />
+                </span>
+                <span
+                  aria-hidden
+                  className="absolute right-2.5 top-2.5 flex h-7 w-7 items-center justify-center rounded-full bg-navy-900 text-white shadow-md transition group-hover:translate-x-0.5"
+                >
+                  <IconArrowRight className="h-3.5 w-3.5" />
+                </span>
+                <span className="mt-3 block min-w-0 hyphens-auto font-display text-base font-semibold text-navy-900 [overflow-wrap:anywhere] sm:text-lg lg:text-base xl:text-lg">
+                  {k.titel}
+                </span>
+                <span className="mt-1 text-sm leading-snug text-navy-900/65">{k.hook}</span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      {/* Kennzahlen */}
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <dl className="grid grid-cols-2 gap-y-6 border-b border-mist-200 py-10 lg:grid-cols-4">
           {[
             ["15+", "Jahre Erfahrung im Team"],
             ["6", "Themen, eine Ansprechperson"],
@@ -179,9 +221,16 @@ function Hero() {
   );
 }
 
+/** Hervorgehobene Zahl in den Kacheln */
+function Zahl({ children }: { children: React.ReactNode }) {
+  return <b className="whitespace-nowrap rounded-md bg-sun-400/30 px-1 font-semibold text-navy-900">{children}</b>;
+}
+
+const fmtChf = (n: number) => new Intl.NumberFormat("de-CH").format(n).replace(/\u2019/g, "'");
+
 function HeroVisual() {
   return (
-    <div className="mx-auto w-full max-w-[560px]">
+    <div className="mx-auto w-full max-w-[560px] lg:max-w-[500px]">
       <div className="relative">
         <HeroScene className="h-auto w-full" />
 
@@ -238,7 +287,7 @@ function HeroVisual() {
 function ConsultChip({ className }: { className: string }) {
   return (
     <div
-      className={`items-center gap-2 rounded-full bg-navy-900 px-4 py-2 text-xs font-semibold text-white shadow-lg ${className}`}
+      className={`items-center gap-2 rounded-full bg-sun-400 px-4 py-2 text-xs font-semibold text-navy-900 shadow-lg shadow-black/20 ${className}`}
     >
       <IconVideo className="h-4 w-4" />
       Erstgespräch · 30 Min. · kostenlos

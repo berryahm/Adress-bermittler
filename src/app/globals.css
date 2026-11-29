@@ -45,6 +45,28 @@
   --animate-bob: bob 5s ease-in-out infinite;
   --animate-glow: glow 6s ease-in-out infinite;
   --animate-slide: slide 9s ease-in-out infinite;
+  /* Einstieg: Kacheln steigen gestaffelt auf, Unterstrich wächst */
+  --animate-rise: rise 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  --animate-grow-x: grow-x 0.9s 0.35s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(18px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  @keyframes grow-x {
+    from {
+      transform: scaleX(0);
+    }
+    to {
+      transform: scaleX(1);
+    }
+  }
 
   @keyframes float-a {
     0%,
