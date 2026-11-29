@@ -867,7 +867,7 @@ function Schluss() {
             Dein persönlicher 3a-Vergleich in 2 Minuten.
           </p>
           <p className="mt-2 max-w-xl text-white/70">
-            Kostenlos, unverbindlich und passend zu deinem Profil. Oder ruf uns direkt an.
+            Kostenlos, unverbindlich und passend zu deinem Profil. Du kannst uns auch direkt anrufen.
           </p>
         </div>
         <div className="relative mt-6 flex shrink-0 flex-col gap-3 whitespace-nowrap sm:flex-row lg:mt-0">

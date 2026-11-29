@@ -573,7 +573,7 @@ function Schrittinhalt({
             onWahl={(v) => setze("haushalt", v)}
             optionen={[
               { v: "allein", titel: "Alleinstehend", text: "Ledig, geschieden oder verwitwet" },
-              { v: "verheiratet", titel: "Verheiratet", text: "Oder eingetragene Partnerschaft" },
+              { v: "verheiratet", titel: "Verheiratet", text: "Auch eingetragene Partnerschaft" },
               { v: "konkubinat", titel: "Im Konkubinat", text: "Unverheiratet zusammen, je eine Steuererklärung" },
             ]}
           />
