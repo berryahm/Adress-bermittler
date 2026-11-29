@@ -441,7 +441,7 @@ function PillarSection() {
               icon: <IconCompare className="h-6 w-6" />,
             },
             {
-              href: "/hypothekenrechner",
+              href: "/hypothek#rechner",
               title: "Hypothekenrechner",
               text: "Wie viel Eigenheim kannst du dir leisten? Tragbarkeit und Eigenmittel auf einen Blick.",
               icon: <IconLayers className="h-6 w-6" />,

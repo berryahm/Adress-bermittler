@@ -68,7 +68,7 @@ export const SERVICES: Service[] = [
     href: "/hypothek",
     title: "Hypothek",
     claim: "Vom Vergleich bis zum Abschluss.",
-    text: "Ob Kauf, Verlängerung oder Ablösung: Wir holen Offerten bei Banken, Versicherern und Pensionskassen ein und verhandeln für dich.",
+    text: "Ob Kauf, Verlängerung oder Erhöhung: Wir vergleichen Angebote von über 15 Banken und verhandeln für dich.",
     topics: ["Hypothekenvergleich", "Tragbarkeit", "Verlängerung"],
   },
   {
@@ -100,7 +100,7 @@ export const TOOLS = [
   { href: `${HOME_PATH}#finanz-check`, title: "Finanz-Check (60 Sek.)" },
   { href: `${HOME_PATH}#saeule-3a-rechner`, title: "Säule-3a-Rechner" },
   { href: "/vorsorge#rechner", title: "Säule-3a-Vergleich" },
-  { href: "/hypothekenrechner", title: "Hypothekenrechner" },
+  { href: "/hypothek#rechner", title: "Hypothekenrechner" },
 ] as const;
 
 /**

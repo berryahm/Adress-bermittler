@@ -237,3 +237,18 @@ export const IconBike = (p: IconProps) => (
     <path d="M5.5 16.5 9.5 9h6l3 7.5M5.5 16.5H12l3.5-7.5M9.5 9l2.5 7.5M9.5 9V6.5M8 6.5h3M15.5 9 15 6h2" />
   </Base>
 );
+
+export const IconKey = (p: IconProps) => (
+  <Base {...p}>
+    <circle cx="8" cy="15" r="4.5" />
+    <path d="m11.2 11.8 8.3-8.3M16.5 6.5l2.5 2.5M14 9l2 2" />
+  </Base>
+);
+
+export const IconPercent = (p: IconProps) => (
+  <Base {...p}>
+    <path d="M19 5 5 19" />
+    <circle cx="7" cy="7" r="2.5" />
+    <circle cx="17" cy="17" r="2.5" />
+  </Base>
+);

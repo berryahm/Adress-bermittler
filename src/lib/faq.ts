@@ -7,6 +7,7 @@
 import { COMPANY } from "@/lib/constants";
 import { LIMITS, limitsFuer } from "@/lib/saeule3a";
 import { ABZUG_JAHR, PREISE } from "@/lib/steuern";
+import { HYPO, tragbarkeit } from "@/lib/hypothek";
 
 export type Faq = { q: string; a: string };
 
@@ -33,7 +34,7 @@ export const HOME_FAQ: Faq[] = [
   },
   {
     q: "Wann sollte ich meine Hypothek verlängern?",
-    a: "Am besten beginnst du 12 bis 18 Monate vor Ablauf mit dem Vergleich. Mit einer Forward-Hypothek kannst du dir den Zins schon heute für später sichern. Wir holen Offerten bei Banken, Versicherungen und Pensionskassen ein und verhandeln für dich.",
+    a: "Am besten beginnst du 12 bis 18 Monate vor Ablauf mit dem Vergleich. Mit einer Forward-Hypothek kannst du dir den Zins schon heute für später sichern. Wir vergleichen Angebote von über 15 Banken und verhandeln für dich.",
   },
   {
     q: "Könnt ihr meine Steuererklärung ausfüllen?",
@@ -221,3 +222,59 @@ export const VERSICHERUNG_FAQ: Faq[] = [
     a: `Nein. ${COMPANY.name} ist als ungebundene Versicherungsvermittlerin im Register der FINMA eingetragen (Nr. ${COMPANY.finmaNr}). Wir vergleichen Angebote verschiedener Versicherungsgesellschaften und zeigen dir, was zu dir passt.`,
   },
 ];
+
+/** Häufige Fragen der Seite Hypothek (sichtbar + FAQPage-JSON-LD). */
+export function hypothekFaq(): Faq[] {
+  const richtzins = `${(HYPO.richtzins.fest * 100).toFixed(1)} %`;
+  const beispiel = tragbarkeit({ hypothek: 800_000, wert: 1_000_000, einkommen: 1, verpflichtungenMonat: 0, alter: 40 });
+  return [
+    {
+      q: "Was kostet die Hypothekenberatung?",
+      a: "Nichts. Die Beratung ist für dich kostenlos und unverbindlich. Kommt eine Hypothek über uns zustande, werden wir von der Bank entschädigt. Darüber informieren wir dich transparent.",
+    },
+    {
+      q: "Wie viel Eigenkapital brauche ich für ein Eigenheim?",
+      a: "In der Regel mindestens 20 % des Kaufpreises. Davon müssen mindestens 10 % aus eigenem Geld stammen, nicht aus der Pensionskasse, zum Beispiel Erspartes, Säule 3a, Schenkung oder Erbvorbezug. Dazu kommen Kaufnebenkosten von etwa 1 bis 5 % des Kaufpreises, je nach Kanton.",
+    },
+    {
+      q: "Wie berechnen Banken die Tragbarkeit?",
+      a: `Banken rechnen mit einem kalkulatorischen Zins von meist 5 %, dazu Amortisation und Unterhalt von 1 % des Liegenschaftswerts. Zusammen dürfen diese Kosten höchstens einen Drittel deines Bruttoeinkommens ausmachen. Beispiel: Für eine Liegenschaft von CHF 1 Mio. mit 20 % Eigenmitteln braucht es ein Bruttoeinkommen von rund ${chf(Math.round(beispiel.noetigesEinkommen / 1000) * 1000)}.`,
+    },
+    {
+      q: "Wie lange muss ich meine Hypothek amortisieren?",
+      a: "Der Teil über zwei Drittel des Belehnungswerts, die sogenannte zweite Hypothek, muss innert höchstens 15 Jahren abbezahlt werden, meist spätestens bis zur Pensionierung. Das geht direkt oder indirekt über die Säule 3a.",
+    },
+    {
+      q: "Wann sollte ich meine Hypothek verlängern?",
+      a: "Am besten beginnst du 12 bis 18 Monate vor Ablauf mit dem Vergleich. Mit einer Forward-Hypothek kannst du dir den Zins schon vorher sichern, gegen einen Aufschlag. Läuft eine Festhypothek aus, kannst du ohne Vorfälligkeitsentschädigung zu einer anderen Bank wechseln.",
+    },
+    {
+      q: "Festhypothek oder SARON-Hypothek?",
+      a: "Die Festhypothek bietet einen festen Zins für mehrere Jahre und planbare Kosten. Bei der SARON-Hypothek folgt der Zins dem Referenzzinssatz SARON. Sie ist oft günstiger, die Kosten können aber steigen. Viele kombinieren beide. Wir zeigen dir, was zu deiner Situation passt.",
+    },
+    {
+      q: "Kann ich Geld aus der Pensionskasse oder der Säule 3a einsetzen?",
+      a: `Ja, für selbst bewohntes Wohneigentum. Aus der Pensionskasse kannst du ab ${chf(HYPO.pkVorbezugMin)} vorbeziehen oder das Guthaben verpfänden. Der Vorbezug wird besteuert und senkt die Rente, ab 50 ist er begrenzt. Guthaben der Säule 3a zählen als eigenes Geld. Für Ferienwohnungen und Renditeobjekte ist beides nicht möglich.`,
+    },
+    {
+      q: "Was gilt bei einer Ferienwohnung oder einem Renditeobjekt?",
+      a: "Banken verlangen meist mindestens 25 % Eigenmittel, oft mehr. Geld aus Pensionskasse und Säule 3a darfst du dafür nicht einsetzen. Die Tragbarkeit rechnen Banken bei einer Ferienwohnung zusammen mit deiner heutigen Wohnung, bei einem Renditeobjekt mit den Mieteinnahmen.",
+    },
+    {
+      q: "Mit welchen Banken arbeitet ihr zusammen?",
+      a: "Wir vergleichen Angebote von über 15 Banken und verhandeln für dich die Konditionen. So siehst du auf einen Blick, welches Angebot zu dir passt.",
+    },
+    {
+      q: "Welche Unterlagen brauche ich für eine Hypothek?",
+      a: "Für einen Kauf brauchst du Lohnausweis, Steuererklärung, Betreibungsauszug, Pensionskassenausweis, einen Nachweis der Eigenmittel und die Verkaufsdokumentation. Für eine Verlängerung zusätzlich den heutigen Hypothekarvertrag. Wir sagen dir genau, was es braucht.",
+    },
+    {
+      q: "Kommt ihr für die Beratung zu mir nach Hause?",
+      a: "Ja, kostenlos. Du kannst uns auch in Dübendorf besuchen oder die Beratung per Video machen.",
+    },
+    {
+      q: "Was bedeutet der Richtzins?",
+      a: `Der Richtzins zeigt, ab welchem Zins Festhypotheken heute erhältlich sind: aktuell ab ${richtzins} (Stand ${HYPO.richtzins.stand}). Dein persönlicher Zins hängt von Laufzeit, Belehnung und Bonität ab. Wir holen dir konkrete Offerten ein.`,
+    },
+  ];
+}
