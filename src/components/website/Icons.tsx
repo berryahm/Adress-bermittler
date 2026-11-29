@@ -172,3 +172,68 @@ export const IconLock = (p: IconProps) => (
     <path d="M8 11V8a4 4 0 0 1 8 0v3" />
   </Base>
 );
+
+/* Sparten-Icons (Versicherungen) */
+export const IconSofa = (p: IconProps) => (
+  <Base {...p}>
+    <path d="M5 11V8a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v3" />
+    <path d="M3 13a2 2 0 0 1 4 0v2h10v-2a2 2 0 0 1 4 0v4a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1Z" />
+    <path d="M6 18v2M18 18v2" />
+  </Base>
+);
+
+export const IconUsers = (p: IconProps) => (
+  <Base {...p}>
+    <circle cx="9" cy="8" r="3.5" />
+    <path d="M2.5 20a6.5 6.5 0 0 1 13 0" />
+    <path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6.5 6.5 0 0 1 3.5 6" />
+  </Base>
+);
+
+export const IconCar = (p: IconProps) => (
+  <Base {...p}>
+    <path d="M5 10.5 6.6 6.3A2 2 0 0 1 8.5 5h7a2 2 0 0 1 1.9 1.3l1.6 4.2" />
+    <rect x="3" y="10.5" width="18" height="7" rx="2" />
+    <path d="M6 17.5v2M18 17.5v2M7 14h1.5M15.5 14H17" />
+  </Base>
+);
+
+export const IconScale = (p: IconProps) => (
+  <Base {...p}>
+    <path d="M12 4v16M8 20h8M5 7h14" />
+    <path d="m5 7-2.5 6a2.5 2.5 0 0 0 5 0Z" />
+    <path d="m19 7-2.5 6a2.5 2.5 0 0 0 5 0Z" />
+  </Base>
+);
+
+export const IconPlane = (p: IconProps) => (
+  <Base {...p}>
+    <path d="M12 3c.8 0 1.5.9 1.5 2v4.5l7 4V15l-7-2v4.5l2.5 2V21L12 20l-4 1v-1.5l2.5-2V13l-7 2v-1.5l7-4V5c0-1.1.7-2 1.5-2Z" />
+  </Base>
+);
+
+export const IconHouse = (p: IconProps) => (
+  <Base {...p}>
+    <path d="M3.5 11 12 4l8.5 7" />
+    <path d="M5.5 9.5V20h13V9.5" />
+    <path d="M10 20v-5h4v5" />
+  </Base>
+);
+
+export const IconPaw = (p: IconProps) => (
+  <Base {...p}>
+    <circle cx="8.5" cy="7.5" r="1.8" />
+    <circle cx="15.5" cy="7.5" r="1.8" />
+    <circle cx="5" cy="12" r="1.6" />
+    <circle cx="19" cy="12" r="1.6" />
+    <path d="M12 12c-2.5 0-5 3.2-5 5.5 0 1.6 1.2 2.5 2.6 2.5.9 0 1.6-.5 2.4-.5s1.5.5 2.4.5c1.4 0 2.6-.9 2.6-2.5 0-2.3-2.5-5.5-5-5.5Z" />
+  </Base>
+);
+
+export const IconBike = (p: IconProps) => (
+  <Base {...p}>
+    <circle cx="5.5" cy="16.5" r="3.5" />
+    <circle cx="18.5" cy="16.5" r="3.5" />
+    <path d="M5.5 16.5 9.5 9h6l3 7.5M5.5 16.5H12l3.5-7.5M9.5 9l2.5 7.5M9.5 9V6.5M8 6.5h3M15.5 9 15 6h2" />
+  </Base>
+);

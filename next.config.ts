@@ -11,6 +11,7 @@ const nextConfig: NextConfig = {
     "/api/ort": ["./src/data/praemien/**/plz.json"],
     "/vorsorge": ["./src/data/praemien/**/plz.json"],
     "/steuererklaerung": ["./src/data/praemien/**/plz.json"],
+    "/versicherungen": ["./src/data/praemien/**/plz.json"],
   },
 };
 

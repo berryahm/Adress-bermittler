@@ -4,6 +4,7 @@
  * Bewusst auf häufige Suchanfragen ausgerichtet (Krankenkasse wechseln,
  * Säule 3a Maximalbetrag, obligatorische Versicherungen …).
  */
+import { COMPANY } from "@/lib/constants";
 import { LIMITS, limitsFuer } from "@/lib/saeule3a";
 import { ABZUG_JAHR, PREISE } from "@/lib/steuern";
 
@@ -172,3 +173,51 @@ export function steuerFaq(steuerjahr: number): Faq[] {
     },
   ];
 }
+
+/** Häufige Fragen der Seite Versicherungen (sichtbar + FAQPage-JSON-LD). */
+export const VERSICHERUNG_FAQ: Faq[] = [
+  {
+    q: "Was kostet der Policen-Check?",
+    a: "Nichts. Der Policen-Check ist für dich kostenlos und unverbindlich. Schliesst du über uns eine Versicherung ab, werden wir von der Versicherungsgesellschaft entschädigt (Courtage). Darüber informieren wir dich transparent.",
+  },
+  {
+    q: "Welche Versicherungen sind für Privatpersonen Pflicht?",
+    a: "Pflicht sind die Krankengrundversicherung, die Motorfahrzeughaftpflicht für jedes Auto und Motorrad sowie für Eigentümer in den meisten Kantonen die Gebäudeversicherung. In Nidwalden, Freiburg, Waadt und Jura sind zudem Feuer- und Elementarschäden am Hausrat obligatorisch versichert. Für Hunde verlangen viele Kantone eine Haftpflicht. Angestellte sind über den Arbeitgeber gegen Unfall versichert.",
+  },
+  {
+    q: "Brauche ich als Mieterin oder Mieter eine Gebäudeversicherung?",
+    a: "Nein. Das Gebäude versichert die Eigentümerin oder der Eigentümer. Du brauchst eine Hausratversicherung für deine Einrichtung und eine Privathaftpflicht. Sie deckt auch Schäden, die du an der Mietwohnung verursachst.",
+  },
+  {
+    q: "Wie hoch sollte meine Hausratversicherung sein?",
+    a: "So hoch, dass du deine ganze Einrichtung zum Neuwert ersetzen könntest: Möbel, Kleider, Elektronik, Sportgeräte und Vorräte. Ist die Summe zu tief, bist du unterversichert. Unser Versicherungs-Check gibt dir einen ersten Richtwert nach Zimmern, Personen und Einrichtung.",
+  },
+  {
+    q: "Was bedeutet Unterversicherung?",
+    a: `Ist deine Versicherungssumme tiefer als der Wert deiner Einrichtung, kürzt die Versicherung im Schadenfall anteilig. Beispiel: Ist dein Hausrat ${chf(100000)} wert und du hast nur ${chf(80000)} versichert, erhältst du bei einem Schaden von ${chf(10000)} nur ${chf(8000)}.`,
+  },
+  {
+    q: "Ist die Privathaftpflicht obligatorisch?",
+    a: "Nein, sie ist freiwillig. Viele Vermieter verlangen sie aber im Mietvertrag. Sie gehört zu den wichtigsten Versicherungen, denn Schäden an Personen können sehr teuer werden. Wir empfehlen eine Deckungssumme von mindestens CHF 5 Millionen.",
+  },
+  {
+    q: "Lohnt sich eine Vollkasko für mein Auto?",
+    a: "Für neue oder geleaste Autos meist ja, bei Leasing ist sie in der Regel vorgeschrieben. Bei älteren Autos lohnt sich oft der Wechsel auf Teilkasko. Sie deckt Diebstahl, Glasbruch, Elementar- und Marderschäden, aber keine selbst verursachten Schäden am eigenen Auto.",
+  },
+  {
+    q: "Brauche ich eine Reiseversicherung, wenn meine Kreditkarte Reiseschutz hat?",
+    a: "Nicht unbedingt. Viele Kreditkarten haben einen Reiseschutz, oft gilt er aber nur, wenn du die Reise mit der Karte bezahlt hast. Zudem decken manche Zusatzversicherungen der Krankenkasse Kosten im Ausland. Wir prüfen, wo du doppelt versichert bist.",
+  },
+  {
+    q: "Wie kann ich eine Versicherung kündigen?",
+    a: "Die meisten Verträge kannst du auf den Ablauf kündigen, meist mit drei Monaten Frist. Verträge, die du ab 2022 abgeschlossen hast, kannst du zudem nach drei Jahren kündigen, auch wenn sie länger laufen. Nach einem Schadenfall hast du ein ausserordentliches Kündigungsrecht, oft auch bei einer Prämienerhöhung. Wir prüfen die Fristen und übernehmen die Kündigung für dich.",
+  },
+  {
+    q: "Kommt ihr für den Policen-Check zu mir nach Hause?",
+    a: "Ja, kostenlos. Du kannst uns auch in Dübendorf besuchen oder den Termin per Video machen. Deine Policen zeigst du uns beim Termin, auf Papier oder digital.",
+  },
+  {
+    q: "Seid ihr an eine Versicherung gebunden?",
+    a: `Nein. ${COMPANY.name} ist als ungebundene Versicherungsvermittlerin im Register der FINMA eingetragen (Nr. ${COMPANY.finmaNr}). Wir vergleichen Angebote verschiedener Versicherungsgesellschaften und zeigen dir, was zu dir passt.`,
+  },
+];
