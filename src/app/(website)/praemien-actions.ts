@@ -18,8 +18,7 @@ export type PraemienLeadField =
   | "firstName"
   | "lastName"
   | "phone"
-  | "email"
-  | "consent";
+  | "email";
 
 export type PraemienLeadState = {
   ok: boolean;
@@ -34,7 +33,6 @@ export type PraemienLeadState = {
     phone: string;
     email: string;
     wechselservice: boolean;
-    consent: boolean;
   };
 };
 
@@ -59,7 +57,6 @@ export async function submitPraemienLead(
   const phone = asString(formData.get("phone")).slice(0, 30);
   const email = asString(formData.get("email")).slice(0, 120);
   const wechselservice = formData.get("wechselservice") === "on";
-  const consent = formData.get("consent") === "on";
   const values = {
     gender,
     firstName,
@@ -67,7 +64,6 @@ export async function submitPraemienLead(
     phone,
     email,
     wechselservice,
-    consent,
   };
 
   const fieldErrors: PraemienLeadState["fieldErrors"] = {};
@@ -79,8 +75,6 @@ export async function submitPraemienLead(
     fieldErrors.phone = "Bitte gültige Telefonnummer angeben.";
   if (!isValidEmail(email))
     fieldErrors.email = "Bitte gültige E-Mail-Adresse angeben.";
-  if (!consent)
-    fieldErrors.consent = "Bitte bestätige, dass wir dich kontaktieren dürfen.";
   if (Object.keys(fieldErrors).length)
     return { ok: false, fieldErrors, values };
 
@@ -92,6 +86,8 @@ export async function submitPraemienLead(
   const unfall = asString(formData.get("unfall")) !== "nein";
   const modellParam = asString(formData.get("modell")) || "alle";
   const kasse = asString(formData.get("kasse")) || undefined;
+  const kassenTarif = asString(formData.get("kassentarif")).slice(0, 120) || undefined;
+  const hinweisText = asString(formData.get("hinweisText")).slice(0, 400);
   const kassenModell: Modell =
     MODELL_PARAMETER[asString(formData.get("kassenmodell")) || "standard"] ??
     "STANDARD";
@@ -119,7 +115,7 @@ export async function submitPraemienLead(
     franchise,
     unfall,
     modelle: modellParam === "standard" ? ["STANDARD"] : undefined,
-    aktuell: kasse ? { versicherer: kasse, modell: kassenModell } : undefined,
+    aktuell: kasse ? { versicherer: kasse, modell: kassenModell, tarif: kassenTarif } : undefined,
   });
 
   const top = vergleich.resultate
@@ -134,13 +130,14 @@ export async function submitPraemienLead(
     `Wohnort: ${ort.ort} (${plz}), Gemeinde ${ort.gemeinde}, ${ort.kanton} Region ${ort.region}`,
     `Jahrgang ${geburtsjahr}, Franchise CHF ${franchise}, ${unfall ? "mit" : "ohne"} Unfall, Modelle: ${modellParam === "standard" ? "nur freie Arztwahl" : "alle"}`,
     vergleich.aktuell
-      ? `Heute: ${vergleich.aktuell.versicherer}, ${MODELL_NAMEN[vergleich.aktuell.modell]} ca. CHF ${chf.format(vergleich.aktuell.praemieMonat)}/Mt. – Ersparnis ca. CHF ${chf.format(vergleich.aktuell.ersparnisJahr)}/Jahr`
+      ? `Heute: ${vergleich.aktuell.versicherer}${vergleich.aktuell.tarif ? ` (${vergleich.aktuell.tarif})` : ""}, ${MODELL_NAMEN[vergleich.aktuell.modell]} ca. CHF ${chf.format(vergleich.aktuell.praemieMonat)}/Mt.${kassenTarif ? " (Produkt vom Kunden gewählt)" : " (günstigstes Produkt des Modells angenommen)"} – Ersparnis ca. CHF ${chf.format(vergleich.aktuell.ersparnisJahr)}/Jahr`
       : "Heutige Kasse: nicht angegeben",
     vergleich.statistik
       ? `Spanne: CHF ${chf.format(vergleich.statistik.guenstigsteMonat)} bis ${chf.format(vergleich.statistik.teuersteMonat)}/Mt. (${vergleich.resultate.length} Angebote)`
       : null,
     "Günstigste Angebote:",
     ...top,
+    hinweisText ? `Hinweis beim Absenden: ${hinweisText}` : null,
   ]
     .filter(Boolean)
     .join("\n");

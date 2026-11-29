@@ -179,8 +179,11 @@ export type VergleichAnfrage = {
   franchise?: number;
   unfall: boolean;
   modelle?: Modell[];
-  /** Aktuelle Kasse für die persönliche Ersparnis (Modell unbekannt = Standard) */
-  aktuell?: { versicherer: string; modell?: Modell };
+  /**
+   * Aktuelle Kasse für die persönliche Ersparnis (Modell unbekannt = Standard).
+   * Mit Produktname (tarif) wird genau dieses Produkt verwendet.
+   */
+  aktuell?: { versicherer: string; modell?: Modell; tarif?: string | null };
 };
 
 export type VergleichResultat = {
@@ -229,16 +232,18 @@ export async function vergleichePraemien(anfrage: VergleichAnfrage) {
     mehrkostenJahr: runde((praemie - guenstigste) * 12),
   }));
 
-  // Heutige Kasse: günstigste Variante des angegebenen Modells (konservativ,
-  // damit die ausgewiesene Ersparnis eher zu tief als zu hoch ist)
+  // Heutige Kasse: das angegebene Produkt, sonst die günstigste Variante des
+  // Modells (konservativ, damit die Ersparnis eher zu tief als zu hoch ist)
   let aktuell = null;
   if (anfrage.aktuell) {
-    const passend = (m: Modell) =>
+    const { versicherer, tarif } = anfrage.aktuell;
+    const passend = (m: Modell, nurTarif?: string | null) =>
       daten.tarife
         .filter(
           (t) =>
-            t.v === anfrage.aktuell!.versicherer &&
+            t.v === versicherer &&
             t.m === m &&
+            (nurTarif === undefined || (t.t ?? null) === nurTarif) &&
             t.r === ort.region &&
             t.a === alter &&
             t.k === "einzeln" &&
@@ -247,8 +252,11 @@ export async function vergleichePraemien(anfrage: VergleichAnfrage) {
         .sort(
           (a, b) => a[seite][String(franchise)] - b[seite][String(franchise)],
         )[0];
+    const modell = anfrage.aktuell.modell ?? "STANDARD";
     const t =
-      passend(anfrage.aktuell.modell ?? "STANDARD") ?? passend("STANDARD");
+      (tarif !== undefined ? passend(modell, tarif) : undefined) ??
+      passend(modell) ??
+      passend("STANDARD");
     if (t) {
       const praemie = t[seite][String(franchise)];
       aktuell = {

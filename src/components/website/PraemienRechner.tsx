@@ -1,11 +1,12 @@
 "use client";
 
-import { useActionState, useId, useRef, useState } from "react";
+import { useActionState, useId, useMemo, useRef, useState } from "react";
 import {
   submitPraemienLead,
   type PraemienLeadState,
 } from "@/app/(website)/praemien-actions";
 import { COMPANY } from "@/lib/constants";
+import { gruppenMitglieder, kassenAuswahl, kassenName } from "@/lib/kassen";
 import { PHONE_HREF } from "@/lib/site";
 import {
   IconArrowRight,
@@ -85,8 +86,42 @@ type Eingaben = {
   modell: "alle" | "standard";
   kasse: string;
   kassenmodell: string;
+  /** Gewähltes Produkt der heutigen Kasse: «Versicherer|MODELL|Tarif» */
+  produkt: string;
   bfs: string;
 };
+
+/** Modell → Parameter für API und Server Action */
+const MODELL_PARAM: Record<string, string> = {
+  STANDARD: "standard",
+  PRAXIS: "hausarzt",
+  TELMED: "telmed",
+  FLEX: "flex",
+  APOTHEKE: "apotheke",
+};
+const produktKey = (r: {
+  versicherer: string;
+  modell: string;
+  tarif: string | null;
+  praemieMonat: number;
+}) => `${r.versicherer}|${r.modell}|${r.tarif ?? ""}|${r.praemieMonat}`;
+
+/** Gruppierte Auswahl der Krankenkassen (Visana-Gruppe, Groupe Mutuel, weitere) */
+function KassenOptionen({ versicherer }: { versicherer: string[] }) {
+  return (
+    <>
+      {kassenAuswahl(versicherer).map((g) => (
+        <optgroup key={g.label} label={g.label}>
+          {g.kassen.map((k) => (
+            <option key={k} value={k}>
+              {kassenName(k)}
+            </option>
+          ))}
+        </optgroup>
+      ))}
+    </>
+  );
+}
 
 /** Kurze Modellnamen für Listen (auch auf schmalen Bildschirmen lesbar) */
 const MODELL_KURZ: Record<string, string> = {
@@ -126,11 +161,12 @@ function Rechner({
   const [eingaben, setEingaben] = useState<Eingaben>({
     plz: "",
     geburtsjahr: "",
-    franchise: "300",
+    franchise: "",
     unfall: "ja",
     modell: "alle",
     kasse: "",
     kassenmodell: "standard",
+    produkt: "",
     bfs: "",
   });
   const [schritt, setSchritt] = useState<
@@ -155,10 +191,11 @@ function Rechner({
       const neu = { ...e, [k]: v };
       if (k === "geburtsjahr") {
         const liste = istKind(String(v)) ? FRANCHISEN_KIND : FRANCHISEN_ERW;
-        if (!liste.includes(Number(neu.franchise)))
-          neu.franchise = String(liste[0]);
+        if (neu.franchise && !liste.includes(Number(neu.franchise)))
+          neu.franchise = "";
       }
       if (k === "plz") neu.bfs = "";
+      if (k === "kasse" || k === "kassenmodell") neu.produkt = "";
       return neu;
     });
 
@@ -175,6 +212,8 @@ function Rechner({
       return setFehler("Bitte gib eine 4-stellige PLZ ein.");
     if (!(j >= 1900 && j <= JAHR))
       return setFehler("Bitte gib ein gültiges Geburtsjahr ein, z. B. 1988.");
+    if (!e.franchise)
+      return setFehler("Bitte wähle deine Franchise. Sie steht auf deiner Police.");
     setLaden(true);
     const params = new URLSearchParams({
       plz: e.plz,
@@ -212,6 +251,25 @@ function Rechner({
     }
   }
 
+  // Gewähltes Produkt der heutigen Kasse übersteuert die Annahme des Servers
+  const datenEff = useMemo(() => {
+    if (!daten?.aktuell || !daten.statistik || !eingaben.produkt) return daten;
+    const wahl = daten.resultate.find((r) => produktKey(r) === eingaben.produkt);
+    if (!wahl) return daten;
+    const g = daten.statistik.guenstigsteMonat;
+    return {
+      ...daten,
+      aktuell: {
+        versicherer: wahl.versicherer,
+        modell: wahl.modell,
+        modellName: wahl.modellName,
+        tarif: wahl.tarif,
+        praemieMonat: wahl.praemieMonat,
+        ersparnisJahr: Math.round(Math.max(0, wahl.praemieMonat - g) * 1200) / 100,
+      },
+    };
+  }, [daten, eingaben.produkt]);
+
   const neuStarten = () => {
     setSchritt("eingabe");
     setDaten(null);
@@ -224,7 +282,7 @@ function Rechner({
         <Danke
           vorname={state.firstName}
           wechselservice={state.wechselservice}
-          daten={modus === "verborgen" ? null : daten}
+          daten={modus === "verborgen" ? null : datenEff}
           onNeu={onReset}
         />
       ) : schritt === "eingabe" ? (
@@ -271,8 +329,8 @@ function Rechner({
             htmlFor={`${ids}-fr`}
             hint={
               kind
-                ? "Kinder: CHF 0 bis 600"
-                : "Je höher, desto tiefer die Prämie"
+                ? "Steht auf der Police. Kinder: CHF 0 bis 600"
+                : "Steht auf deiner Police. Je höher, desto tiefer die Prämie"
             }
           >
             <select
@@ -281,6 +339,9 @@ function Rechner({
               onChange={(e) => setze("franchise", e.target.value)}
               className={inputCls}
             >
+              <option value="" disabled>
+                Franchise wählen …
+              </option>
               {franchisen.map((f) => (
                 <option key={f} value={f}>
                   CHF {fmt0.format(f)}
@@ -334,11 +395,7 @@ function Rechner({
                   className={inputCls}
                 >
                   <option value="">Keine Angabe</option>
-                  {versicherer.map((v) => (
-                    <option key={v} value={v}>
-                      {v}
-                    </option>
-                  ))}
+                  <KassenOptionen versicherer={versicherer} />
                 </select>
               </Feld>
               <Feld label="Heutiges Modell" htmlFor={`${ids}-km`}>
@@ -417,20 +474,29 @@ function Rechner({
           <ZurueckLink onClick={neuStarten} />
         </div>
       ) : (
-        daten && (
+        datenEff && (
           <div aria-live="polite">
             {modus !== "offen" && (
               <Fortschritt schritt={schritt === "kontakt" ? 2 : 1} />
             )}
-            <Zusammenfassung daten={daten} onNeu={neuStarten} />
+            <Zusammenfassung daten={datenEff} onNeu={neuStarten} />
 
             {schritt === "ergebnis" && modus === "teaser" && (
               <Teaser
-                daten={daten}
+                daten={datenEff}
                 versicherer={versicherer}
                 kasse={eingaben.kasse}
+                produkt={eingaben.produkt}
                 laden={laden}
-                onKasse={(kasse) => vergleichen(undefined, { kasse })}
+                onKasse={(kasse) => vergleichen(undefined, { kasse, produkt: "" })}
+                onProdukt={(r) =>
+                  setEingaben((e) => ({
+                    ...e,
+                    kasse: r.versicherer,
+                    kassenmodell: MODELL_PARAM[r.modell] ?? "standard",
+                    produkt: produktKey(r),
+                  }))
+                }
                 onFreischalten={() => {
                   setSchritt("kontakt");
                   nachOben();
@@ -438,12 +504,12 @@ function Rechner({
               />
             )}
 
-            {modus === "offen" && <Ergebnisliste daten={daten} />}
+            {modus === "offen" && <Ergebnisliste daten={datenEff} />}
 
             {(schritt === "kontakt" || modus === "offen") && (
               <KontaktFormular
                 eingaben={eingaben}
-                daten={daten}
+                daten={datenEff}
                 modus={modus}
                 state={state}
                 formAction={formAction}
@@ -670,15 +736,19 @@ function Teaser({
   daten,
   versicherer,
   kasse,
+  produkt,
   laden,
   onKasse,
+  onProdukt,
   onFreischalten,
 }: {
   daten: ApiOk;
   versicherer: string[];
   kasse: string;
+  produkt: string;
   laden: boolean;
   onKasse: (kasse: string) => void;
+  onProdukt: (r: Resultat) => void;
   onFreischalten: () => void;
 }) {
   const s = daten.statistik;
@@ -722,7 +792,7 @@ function Teaser({
             </p>
             <Balken
               oben={{
-                label: `Heute: ${akt.versicherer}`,
+                label: `Heute: ${kassenName(akt.versicherer)}`,
                 wert: akt.praemieMonat,
               }}
               unten={{ label: "Günstigstes Angebot", wert: s.guenstigsteMonat }}
@@ -740,8 +810,8 @@ function Teaser({
         ) : akt ? (
           <>
             <p className="font-display text-2xl font-semibold">
-              Sehr gut: {akt.versicherer} gehört zu den günstigsten Angeboten in
-              deiner Region.
+              Sehr gut: {kassenName(akt.versicherer)} gehört zu den günstigsten
+              Angeboten in deiner Region.
             </p>
             <p className="mt-2 text-sm text-white/70">
               Bei Franchise und Zusatzversicherungen steckt oft trotzdem noch
@@ -768,6 +838,17 @@ function Teaser({
         )}
       </div>
 
+      {akt && (
+        <HeuteKasse
+          daten={daten}
+          versicherer={versicherer}
+          produkt={produkt}
+          laden={laden}
+          onKasse={onKasse}
+          onProdukt={onProdukt}
+        />
+      )}
+
       {!akt && (
         <div className="mt-4 rounded-2xl border-2 border-navy-900 bg-sky-50 p-4">
           <label
@@ -787,11 +868,7 @@ function Teaser({
             className={inputCls}
           >
             <option value="">Kasse wählen …</option>
-            {versicherer.map((v) => (
-              <option key={v} value={v}>
-                {v}
-              </option>
-            ))}
+            <KassenOptionen versicherer={versicherer} />
           </select>
           {kasse && !laden && (
             <p className="mt-2 text-xs text-navy-900/60">
@@ -890,9 +967,12 @@ function Ergebnisliste({ daten }: { daten: ApiOk }) {
         <div className="mb-4 rounded-2xl bg-sky-50 px-4 py-3 text-sm text-navy-900/80">
           Heute bei{" "}
           <strong className="font-semibold text-navy-900">
-            {akt.versicherer}
+            {kassenName(akt.versicherer)}
           </strong>
-          , {akt.modellName}: ca. CHF {fmt2.format(akt.praemieMonat)} pro Monat
+          , {akt.tarif ?? akt.modellName} (Franchise CHF{" "}
+          {fmt0.format(daten.anfrage.franchise)},{" "}
+          {daten.anfrage.unfall ? "mit" : "ohne"} Unfall): ca. CHF{" "}
+          {fmt2.format(akt.praemieMonat)} pro Monat
           {akt.ersparnisJahr > 0 && (
             <>
               {" "}
@@ -989,6 +1069,86 @@ function Quelle({ daten }: { daten: ApiOk }) {
   );
 }
 
+/** Heutige Kasse mit Produkt, Franchise und Unfall; Produkt genau wählbar */
+function HeuteKasse({
+  daten,
+  versicherer,
+  produkt,
+  laden,
+  onKasse,
+  onProdukt,
+}: {
+  daten: ApiOk;
+  versicherer: string[];
+  produkt: string;
+  laden: boolean;
+  onKasse: (kasse: string) => void;
+  onProdukt: (r: Resultat) => void;
+}) {
+  const ids = useId();
+  const akt = daten.aktuell!;
+  const gruppe = gruppenMitglieder(akt.versicherer);
+  const produkte = daten.resultate.filter((r) => gruppe.includes(r.versicherer));
+  const wert =
+    produkt ||
+    produktKey(
+      produkte.find(
+        (r) =>
+          r.versicherer === akt.versicherer &&
+          r.modell === akt.modell &&
+          (r.tarif ?? null) === (akt.tarif ?? null),
+      ) ?? { versicherer: "", modell: "", tarif: null, praemieMonat: 0 },
+    );
+  return (
+    <div className="mt-4 rounded-2xl border border-mist-200 bg-white p-4">
+      <p className="text-sm leading-relaxed text-navy-900/75">
+        Gerechnet mit{" "}
+        <strong className="font-semibold text-navy-900">{kassenName(akt.versicherer)}</strong>,{" "}
+        {akt.tarif ?? akt.modellName}:{" "}
+        <strong className="whitespace-nowrap font-semibold text-navy-900">
+          CHF {fmt2.format(akt.praemieMonat)}
+        </strong>{" "}
+        pro Monat (Franchise CHF {fmt0.format(daten.anfrage.franchise)},{" "}
+        {daten.anfrage.unfall ? "mit" : "ohne"} Unfall).
+      </p>
+      <p className="mt-1 text-xs text-navy-900/55">
+        Stimmt nicht mit deiner Police überein? Wähle deine Kasse und dein genaues Produkt.
+      </p>
+      <div className="mt-3 grid grid-cols-[minmax(0,1fr)] gap-2 sm:grid-cols-2">
+        <Feld label="Kasse" htmlFor={`${ids}-hk`}>
+          <select
+            id={`${ids}-hk`}
+            value={akt.versicherer}
+            disabled={laden}
+            onChange={(e) => onKasse(e.target.value)}
+            className={inputCls}
+          >
+            <KassenOptionen versicherer={versicherer} />
+          </select>
+        </Feld>
+        <Feld label="Produkt" htmlFor={`${ids}-hp`}>
+          <select
+            id={`${ids}-hp`}
+            value={wert}
+            onChange={(e) => {
+              const r = produkte.find((x) => produktKey(x) === e.target.value);
+              if (r) onProdukt(r);
+            }}
+            className={inputCls}
+          >
+            {produkte.map((r) => (
+              <option key={produktKey(r)} value={produktKey(r)}>
+                {gruppe.length > 1 ? `${r.versicherer} · ` : ""}
+                {r.tarif ?? MODELL_KURZ[r.modell] ?? r.modellName} · {fmt2.format(r.praemieMonat)}
+              </option>
+            ))}
+          </select>
+        </Feld>
+      </div>
+    </div>
+  );
+}
+
 function KontaktFormular({
   eingaben,
   daten,
@@ -1011,6 +1171,15 @@ function KontaktFormular({
   const ids = useId();
   const ersparnis =
     daten.aktuell?.ersparnisJahr ?? daten.statistik?.sparpotenzialJahr ?? 0;
+  const buttonText =
+    modus === "offen"
+      ? "Beratung anfragen"
+      : modus === "teaser"
+        ? "Vergleich jetzt freischalten"
+        : "Vergleich anfordern";
+  const hinweisText = `Mit Klick auf «${buttonText}» ${
+    modus === "teaser" ? "siehst du sofort alle Kassennamen und wir melden uns" : "melden wir uns"
+  } telefonisch oder per E-Mail, um deinen Vergleich mit dir zu besprechen. Mehr in der Datenschutzerklärung.`;
   return (
     <form
       action={formAction}
@@ -1059,6 +1228,8 @@ function KontaktFormular({
       ).map((k) => (
         <input key={k} type="hidden" name={k} value={eingaben[k]} />
       ))}
+      <input type="hidden" name="kassentarif" value={eingaben.produkt.split("|")[2] ?? ""} />
+      <input type="hidden" name="hinweisText" value={hinweisText} />
       <div
         aria-hidden
         className="absolute -left-[9999px] h-0 w-0 overflow-hidden"
@@ -1151,29 +1322,6 @@ function KontaktFormular({
         </span>
       </label>
 
-      <label className="flex items-start gap-3 text-sm leading-relaxed text-navy-900/80 sm:col-span-2">
-        <input
-          type="checkbox"
-          name="consent"
-          defaultChecked={v?.consent}
-          className="mt-1 h-4 w-4 shrink-0 accent-navy-900"
-        />
-        <span>
-          Ich möchte von der Finsion GmbH telefonisch oder per E-Mail
-          kontaktiert werden und akzeptiere die{" "}
-          <a
-            href="/datenschutz"
-            className="font-medium text-navy-900 underline underline-offset-2"
-          >
-            Datenschutzerklärung
-          </a>
-          .
-        </span>
-      </label>
-      <div className="sm:col-span-2">
-        <Fehler msg={errs.consent} />
-      </div>
-
       {state.formError && (
         <p
           className="rounded-xl bg-red-50 px-4 py-3 text-sm text-red-800 sm:col-span-2"
@@ -1188,15 +1336,16 @@ function KontaktFormular({
         disabled={pending}
         className={`${primaryBtn} sm:col-span-2`}
       >
-        {pending
-          ? "Wird gesendet …"
-          : modus === "offen"
-            ? "Beratung anfragen"
-            : modus === "teaser"
-              ? "Vergleich jetzt freischalten"
-              : "Vergleich anfordern"}
+        {pending ? "Wird gesendet …" : buttonText}
         {!pending && <IconArrowRight className="h-5 w-5" />}
       </button>
+      <p className="text-center text-xs leading-relaxed text-navy-900/60 sm:col-span-2">
+        {hinweisText.replace(" Mehr in der Datenschutzerklärung.", "")} Mehr in der{" "}
+        <a href="/datenschutz" target="_blank" className="font-medium underline underline-offset-2">
+          Datenschutzerklärung
+        </a>
+        .
+      </p>
       <p className="flex items-start justify-center gap-2 text-center text-xs leading-relaxed text-navy-900/55 sm:col-span-2">
         <IconShield className="mt-0.5 h-4 w-4 shrink-0" />
         Kostenlos und unverbindlich. Deine Daten bleiben bei uns und werden ohne

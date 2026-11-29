@@ -23,6 +23,7 @@ import {
  *                Prämienregionen liegt (die API liefert dann die Auswahl)
  *   kasse        optional, heutige Krankenkasse (z. B. «Helsana») -> persönliche Ersparnis
  *   kassenmodell optional, Modell der heutigen Kasse (standard, hausarzt, hmo, telmed, flex)
+ *   kassentarif  optional, Produktname der heutigen Kasse (z. B. «Managed Care»)
  */
 const CACHE = "public, s-maxage=86400, stale-while-revalidate=604800";
 
@@ -77,6 +78,7 @@ export async function GET(request: NextRequest) {
   if (!kassenModell)
     return fehler(`Unbekanntes Kassenmodell: ${kassenModellParam}.`);
   const kasse = q.get("kasse")?.trim();
+  const kassenTarif = q.get("kassentarif")?.trim() || undefined;
 
   // Gleiche PLZ kann in mehreren Prämienregionen oder Kantonen liegen
   const gefunden = await findeOrt(plz, q.get("bfs"));
@@ -106,7 +108,7 @@ export async function GET(request: NextRequest) {
     franchise,
     unfall: unfallParam === "ja",
     modelle,
-    aktuell: kasse ? { versicherer: kasse, modell: kassenModell } : undefined,
+    aktuell: kasse ? { versicherer: kasse, modell: kassenModell, tarif: kassenTarif } : undefined,
   });
 
   return Response.json(
