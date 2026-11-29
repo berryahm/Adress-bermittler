@@ -8,6 +8,7 @@ import { COMPANY } from "@/lib/constants";
 import { LIMITS, limitsFuer } from "@/lib/saeule3a";
 import { ABZUG_JAHR, PREISE } from "@/lib/steuern";
 import { HYPO, tragbarkeit } from "@/lib/hypothek";
+import { BVG_GRENZEN, bvgFuer } from "@/lib/kmu";
 
 export type Faq = { q: string; a: string };
 
@@ -275,6 +276,66 @@ export function hypothekFaq(): Faq[] {
     {
       q: "Was bedeutet der Richtzins?",
       a: `Der Richtzins zeigt, ab welchem Zins Festhypotheken heute erhältlich sind: aktuell ab ${richtzins} (Stand ${HYPO.richtzins.stand}). Dein persönlicher Zins hängt von Laufzeit, Belehnung und Bonität ab. Wir holen dir konkrete Offerten ein.`,
+    },
+  ];
+}
+
+/** Häufige Fragen der KMU-Seite (sichtbar + FAQPage-JSON-LD). */
+export function kmuFaq(jahr: number): Faq[] {
+  const bvg = bvgFuer(jahr);
+  const naechstes = BVG_GRENZEN[bvg.jahr + 1];
+  return [
+    {
+      q: "Was kostet die Beratung für KMU?",
+      a: "Die Erstanalyse und die Beratung zu Versicherungen und Vorsorge sind für dich kostenlos. Kommt über uns ein Vertrag zustande, werden wir vom Versicherer oder von der Pensionskasse entschädigt (Courtage). Darüber informieren wir dich transparent. Die Begleitung bei der Firmengründung mit Businessplan, Finanzplanung und steuerlicher Erstberatung ist kostenpflichtig, den Preis legen wir individuell fest.",
+    },
+    {
+      q: "Welche Versicherungen sind für Arbeitgeber Pflicht?",
+      a: `Pflicht sind AHV, IV, EO, ALV und Familienzulagen über die Ausgleichskasse, die Unfallversicherung UVG für alle Angestellten und die Pensionskasse BVG für Mitarbeitende ab einem Jahreslohn über ${chf(bvg.eintritt)}. Für Firmenfahrzeuge braucht es eine Motorfahrzeughaftpflicht, für eigene Gebäude in den meisten Kantonen eine Gebäudeversicherung. Eine Krankentaggeldversicherung schreiben viele Gesamtarbeitsverträge vor.`,
+    },
+    {
+      q: "Ab wann ist die Pensionskasse Pflicht?",
+      a: `Ab einem Jahreslohn über ${chf(bvg.eintritt)} (${bvg.jahr})${naechstes ? `, ab ${bvg.jahr + 1} über ${chf(naechstes.eintritt)}` : ""}. Versichert werden Mitarbeitende ab 17 Jahren, Altersgutschriften gibt es ab 25. Selbständige ohne Angestellte können sich freiwillig versichern.`,
+    },
+    {
+      q: "Was kostet die Pensionskasse für ein KMU?",
+      a: "Als Faustregel 12 bis 18 % der versicherten Löhne, je nach Alter der Mitarbeitenden und gewählter Lösung. Der Arbeitgeber zahlt mindestens die Hälfte. Kosten und Leistungen der Pensionskassen unterscheiden sich stark, ein Vergleich lohnt sich.",
+    },
+    {
+      q: "Ist die Unfallversicherung UVG Pflicht?",
+      a: "Ja, für alle Angestellten ab dem ersten Arbeitstag. Wer mindestens 8 Stunden pro Woche arbeitet, ist auch gegen Freizeitunfälle versichert. Inhaber einer Einzelfirma sind nicht automatisch versichert und können sich freiwillig versichern.",
+    },
+    {
+      q: "Brauche ich eine Krankentaggeldversicherung?",
+      a: "Gesetzlich ist sie nicht vorgeschrieben, aber bei Krankheit musst du den Lohn weiterzahlen. Die Krankentaggeldversicherung übernimmt meist 80 % des Lohns während bis zu 730 Tagen und schützt so dein Unternehmen. Viele Gesamtarbeitsverträge schreiben sie vor, zum Beispiel im Gastgewerbe.",
+    },
+    {
+      q: "Welche Versicherungen braucht ein Start-up?",
+      a: "Ab der ersten Anstellung die UVG und je nach Lohn das BVG. Dazu eine Betriebs- oder Berufshaftpflicht, eine Sachversicherung für Einrichtung und Geräte und je nach Geschäft eine Cyber-Versicherung. Mit unseren Start-up-Paketen startest du mit dem nötigen Schutz und passt ihn beim Wachstum an.",
+    },
+    {
+      q: "Wie hoch sollte die Betriebs- oder Berufshaftpflicht sein?",
+      a: "Wir empfehlen mindestens CHF 1 bis 5 Mio., je nach Branche, Kunden und Verträgen. Für manche Berufe ist eine Berufshaftpflicht gesetzlich vorgeschrieben, zum Beispiel im Gesundheitswesen.",
+    },
+    {
+      q: "Was ist eine Key-Person-Versicherung?",
+      a: "Sie sichert dein Unternehmen ab, wenn eine Schlüsselperson wie der Inhaber oder ein wichtiger Mitarbeiter stirbt oder invalid wird. Das Geld fliesst ins Unternehmen und überbrückt zum Beispiel einen Umsatzausfall oder die Suche nach einer Nachfolge.",
+    },
+    {
+      q: "Kann ich die Pensionskasse wechseln?",
+      a: "Ja, meist auf Ende Jahr mit einer Kündigungsfrist von mehreren Monaten. Wir holen Offerten verschiedener Pensionskassen ein, vergleichen Kosten und Leistungen und begleiten den Wechsel.",
+    },
+    {
+      q: "Unterstützt ihr bei der Firmengründung?",
+      a: "Ja. Wir beraten dich zur Rechtsform, unterstützen beim Businessplan, bei der Finanzplanung und beim Kapitalbedarf, vermitteln Kontakte zu Notaren und Behörden, begleiten Bankgespräche und bieten eine steuerliche Erstberatung. Diese Begleitung ist kostenpflichtig, den Preis besprechen wir vorab mit dir.",
+    },
+    {
+      q: "Kommt ihr zu uns in den Betrieb?",
+      a: "Ja, die Erstanalyse machen wir gerne bei dir im Betrieb, kostenlos. Du kannst uns auch in Dübendorf besuchen oder den Termin per Video machen.",
+    },
+    {
+      q: "Seid ihr an eine Versicherung gebunden?",
+      a: `Nein. ${COMPANY.name} ist als ungebundene Versicherungsvermittlerin im Register der FINMA eingetragen (Nr. ${COMPANY.finmaNr}). Wir vergleichen Angebote verschiedener Versicherer und Pensionskassen.`,
     },
   ];
 }

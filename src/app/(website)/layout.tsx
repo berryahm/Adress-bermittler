@@ -1,9 +1,7 @@
 import { Outfit } from "next/font/google";
-import Link from "next/link";
 import { Footer } from "@/components/website/Footer";
 import { Header } from "@/components/website/Header";
-import { IconChat, IconPhone } from "@/components/website/Icons";
-import { HOME_PATH, PHONE_HREF } from "@/lib/site";
+import { Kontaktleiste } from "@/components/website/Kontaktleiste";
 
 /** Display-Schrift: geometrisch wie die Finsion-Wortmarke (rundes O, offene Formen). */
 const outfit = Outfit({
@@ -31,24 +29,7 @@ export default function WebsiteLayout({
       <Footer />
 
       {/* Sticky Kontaktleiste auf dem Smartphone */}
-      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-mist-200 bg-white/95 p-3 backdrop-blur md:hidden">
-        <div className="grid grid-cols-2 gap-2">
-          <a
-            href={PHONE_HREF}
-            className="inline-flex h-12 items-center justify-center gap-2 rounded-full border border-mist-300 font-semibold text-navy-900"
-          >
-            <IconPhone className="h-4 w-4" />
-            Anrufen
-          </a>
-          <Link
-            href={`${HOME_PATH}#kontakt`}
-            className="inline-flex h-12 items-center justify-center gap-2 rounded-full bg-navy-900 font-semibold text-white"
-          >
-            <IconChat className="h-4 w-4" />
-            Beratung
-          </Link>
-        </div>
-      </div>
+      <Kontaktleiste />
     </div>
   );
 }

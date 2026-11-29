@@ -387,7 +387,7 @@ function Fristen({ steuerjahr }: { steuerjahr: number }) {
 function Faq({ faq }: { faq: FaqEintrag[] }) {
   return (
     <section id="faq" aria-labelledby="faq-title" className="scroll-mt-20 bg-mist-50 py-20 lg:py-28">
-      <div className="mx-auto grid max-w-7xl gap-12 px-4 sm:px-6 lg:grid-cols-[0.8fr_1.2fr] lg:px-8">
+      <div className="mx-auto grid max-w-7xl grid-cols-[minmax(0,1fr)] gap-12 px-4 sm:px-6 lg:grid-cols-[0.8fr_1.2fr] lg:px-8">
         <div className="lg:sticky lg:top-28 lg:self-start">
           <SectionHeading id="faq-title" eyebrow="Häufige Fragen" title="Häufige Fragen zur Steuererklärung." />
         </div>
@@ -395,7 +395,7 @@ function Faq({ faq }: { faq: FaqEintrag[] }) {
           {faq.map((f, i) => (
             <details key={f.q} className="group py-1" open={i === 0}>
               <summary className="flex cursor-pointer list-none items-center justify-between gap-6 py-5 font-display text-lg font-semibold text-navy-900 sm:text-xl [&::-webkit-details-marker]:hidden">
-                <h3>{f.q}</h3>
+                <h3 className="min-w-0 hyphens-auto [overflow-wrap:anywhere]">{f.q}</h3>
                 <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-mist-300 transition group-open:rotate-180 group-open:border-navy-900 group-open:bg-navy-900 group-open:text-white">
                   <IconChevronDown className="h-4 w-4" />
                 </span>

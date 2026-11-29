@@ -13,6 +13,7 @@ const nextConfig: NextConfig = {
     "/steuererklaerung": ["./src/data/praemien/**/plz.json"],
     "/versicherungen": ["./src/data/praemien/**/plz.json"],
     "/hypothek": ["./src/data/praemien/**/plz.json"],
+    "/kmu": ["./src/data/praemien/**/plz.json"],
   },
 };
 

@@ -432,7 +432,7 @@ function PillarSection() {
           <Saeule3aRechner />
         </div>
 
-        <div className="mt-6 grid gap-5 md:grid-cols-2">
+        <div className="mt-6 grid grid-cols-[minmax(0,1fr)] gap-5 md:grid-cols-2">
           {[
             {
               href: "/vorsorge#rechner",
@@ -450,13 +450,13 @@ function PillarSection() {
             <Link
               key={t.href}
               href={t.href}
-              className="group flex items-center gap-5 rounded-3xl border border-sky-200 bg-white/70 p-6 transition hover:border-navy-900/30 hover:bg-white"
+              className="group flex items-center gap-4 rounded-3xl border border-sky-200 bg-white/70 p-5 transition hover:border-navy-900/30 hover:bg-white sm:gap-5 sm:p-6"
             >
-              <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-navy-900 text-white">
+              <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-navy-900 text-white sm:h-14 sm:w-14">
                 {t.icon}
               </span>
-              <span className="flex-1">
-                <span className="block font-display text-xl font-semibold text-navy-900">
+              <span className="min-w-0 flex-1">
+                <span className="block hyphens-auto font-display text-xl font-semibold text-navy-900 [overflow-wrap:anywhere]">
                   {t.title}
                 </span>
                 <span className="mt-1 block text-sm leading-relaxed text-navy-900/65">
@@ -621,7 +621,7 @@ function FaqSection() {
       aria-labelledby="faq-title"
       className="scroll-mt-20 py-20 lg:py-28"
     >
-      <div className="mx-auto grid max-w-7xl gap-12 px-4 sm:px-6 lg:grid-cols-[0.8fr_1.2fr] lg:px-8">
+      <div className="mx-auto grid max-w-7xl grid-cols-[minmax(0,1fr)] gap-12 px-4 sm:px-6 lg:grid-cols-[0.8fr_1.2fr] lg:px-8">
         <div className="lg:sticky lg:top-28 lg:self-start">
           <SectionHeading
             id="faq-title"
@@ -659,7 +659,7 @@ function FaqSection() {
           {HOME_FAQ.map((f, i) => (
             <details key={f.q} className="group py-1" open={i === 0}>
               <summary className="flex cursor-pointer list-none items-center justify-between gap-6 py-5 font-display text-lg font-semibold text-navy-900 sm:text-xl [&::-webkit-details-marker]:hidden">
-                <h3>{f.q}</h3>
+                <h3 className="min-w-0 hyphens-auto [overflow-wrap:anywhere]">{f.q}</h3>
                 <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-mist-300 transition group-open:rotate-180 group-open:border-navy-900 group-open:bg-navy-900 group-open:text-white">
                   <IconChevronDown className="h-4 w-4" />
                 </span>

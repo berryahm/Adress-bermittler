@@ -203,6 +203,49 @@ export function Chips<T extends string | number>({
   );
 }
 
+export function Mehrfach<T extends string>({
+  name,
+  optionen,
+  gewaehlt,
+  onToggle,
+}: {
+  name: string;
+  optionen: { id: T; titel: string; text?: string }[];
+  gewaehlt: T[];
+  onToggle: (id: T) => void;
+}) {
+  return (
+    <div className="mt-5 grid grid-cols-[minmax(0,1fr)] gap-2 sm:grid-cols-2" role="group" aria-label={name}>
+      {optionen.map((o) => {
+        const aktiv = gewaehlt.includes(o.id);
+        return (
+          <button
+            key={o.id}
+            type="button"
+            aria-pressed={aktiv}
+            onClick={() => onToggle(o.id)}
+            className={`flex items-center gap-3 rounded-xl border px-3.5 py-3 text-left text-sm font-medium transition ${
+              aktiv ? "border-navy-900 bg-sky-50 text-navy-900 ring-1 ring-navy-900" : "border-mist-300 text-navy-900/80 hover:border-navy-900/50"
+            }`}
+          >
+            <span
+              className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-md border-2 ${
+                aktiv ? "border-navy-900 bg-navy-900 text-white" : "border-mist-400"
+              }`}
+            >
+              {aktiv && <IconCheck className="h-3.5 w-3.5" />}
+            </span>
+            <span className="min-w-0">
+              <span className="block">{o.titel}</span>
+              {o.text && <span className="block text-xs font-normal text-navy-900/55">{o.text}</span>}
+            </span>
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
 export function Hinweis({ icon, children }: { icon: React.ReactNode; children: React.ReactNode }) {
   return (
     <p className="mt-3 flex items-start gap-2.5 rounded-2xl bg-sky-50 px-4 py-3 text-sm leading-relaxed text-navy-900/80">
@@ -318,18 +361,24 @@ export function ProzentFeld({
 /* ------------------------------------------------------------------ */
 export function NameSchritt({
   titel,
+  sub = "Damit wir dich beim Termin richtig ansprechen.",
   k,
   setze,
   fehlerFeld,
+  children,
 }: {
   titel: string;
+  sub?: string;
   k: Kontakt;
   setze: <K extends keyof Kontakt>(f: K, v: Kontakt[K]) => void;
   fehlerFeld?: string;
+  /** Zusätzliche Felder zwischen Titel und Anrede, z. B. die Firma */
+  children?: React.ReactNode;
 }) {
   return (
     <>
-      <Titel titel={titel} sub="Damit wir dich beim Termin richtig ansprechen." />
+      <Titel titel={titel} sub={sub} />
+      {children}
       <div className="mt-5 flex gap-2" role="radiogroup" aria-label="Anrede">
         {(
           [
