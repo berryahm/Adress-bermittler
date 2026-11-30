@@ -27,9 +27,18 @@ export function RechtsSeite({
   );
 }
 
-export function Abschnitt({ titel, children }: { titel: string; children: React.ReactNode }) {
+export function Abschnitt({
+  titel,
+  id,
+  children,
+}: {
+  titel: string;
+  /** Sprungmarke, z. B. für den Link im Cookie-Banner */
+  id?: string;
+  children: React.ReactNode;
+}) {
   return (
-    <section>
+    <section id={id} className="scroll-mt-24">
       <h2 className="hyphens-auto font-display text-xl font-semibold text-navy-900 [overflow-wrap:anywhere] sm:text-2xl">
         {titel}
       </h2>

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Inter } from "next/font/google";
 import { Einwilligung } from "@/components/Einwilligung";
+import { GTM_KOPF_SCRIPT } from "@/lib/einwilligung";
 import "./globals.css";
 
 const inter = Inter({
@@ -37,6 +38,10 @@ export default function RootLayout({
       data-scroll-behavior="smooth"
       className={`${inter.variable} h-full antialiased`}
     >
+      <head>
+        {/* Google Tag Manager im Consent Mode, so früh wie möglich (siehe lib/einwilligung.ts) */}
+        <script id="gtm-consent" dangerouslySetInnerHTML={{ __html: GTM_KOPF_SCRIPT }} />
+      </head>
       <body className="min-h-full flex flex-col bg-white text-brand-900">
         {children}
         <Einwilligung />
