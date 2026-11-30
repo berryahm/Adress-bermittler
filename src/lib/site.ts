@@ -1,14 +1,13 @@
 import { COMPANY } from "@/lib/constants";
 
 /**
- * Konfiguration der Finsion-Webseite (Homepage + spätere Sparten-Landingpages).
+ * Konfiguration der Finsion-Webseite (Homepage + Sparten-Landingpages).
  *
- * Die neue Homepage liegt während der Abstimmung unter /vorschau, damit die
- * bestehende Adressübermittler-Landingpage unter / (QR-Codes, ?ref-Tracking)
- * unverändert weiterläuft. Für den Go-live nur HOME_PATH auf "/" setzen und
- * die Seite verschieben.
+ * Die Startseite liegt unter /. Die frühere Adressübermittler-Landingpage
+ * liegt unter /partner; QR-Codes mit /?ref=… leiten dorthin weiter
+ * (siehe next.config.ts).
  */
-export const HOME_PATH = "/vorschau";
+export const HOME_PATH = "/";
 
 export const SITE_URL = COMPANY.website;
 
@@ -104,8 +103,8 @@ export const CALLBACK_TOPICS: { id: string; label: string }[] = [
 ];
 
 export const TOOLS = [
-  { href: `${HOME_PATH}#finanz-check`, title: "Finanz-Check (60 Sek.)" },
-  { href: `${HOME_PATH}#saeule-3a-rechner`, title: "Säule-3a-Rechner" },
+  { href: "/finanzcheck", title: "Finanzcheck (60 Sek.)" },
+  { href: "/3a-rechner", title: "3a-Rechner" },
   { href: "/vorsorge#rechner", title: "Säule-3a-Vergleich" },
   { href: "/hypothek#rechner", title: "Hypothekenrechner" },
 ] as const;

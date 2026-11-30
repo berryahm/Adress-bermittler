@@ -56,8 +56,8 @@ export function Header() {
               </div>
             </div>
           </div>
-          <NavLink href={`${HOME_PATH}#finanz-check`}>Finanz-Check</NavLink>
-          <NavLink href={`${HOME_PATH}#saeule-3a-rechner`}>3a-Rechner</NavLink>
+          <NavLink href="/finanzcheck">Finanzcheck</NavLink>
+          <NavLink href="/3a-rechner">3a-Rechner</NavLink>
           <NavLink href={`${HOME_PATH}#warum-finsion`}>Über uns</NavLink>
           <NavLink href={`${HOME_PATH}#faq`}>FAQ</NavLink>
         </nav>

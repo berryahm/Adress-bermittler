@@ -1,10 +1,21 @@
+import type { Metadata } from "next";
 import { ContactForm } from "@/components/ContactForm";
 import { SiteFooter, SiteHeader } from "@/components/SiteChrome";
 import { RESPONSE_DAYS } from "@/lib/constants";
 
+/**
+ * Landingpage für Empfehlungen der Adressübermittler (Flyer-QR-Codes mit
+ * ?ref=…). Früher unter /, Aufrufe von /?ref=… leiten hierher weiter.
+ */
+export const metadata: Metadata = {
+  title: "Versicherungsberatung auf Empfehlung",
+  description: "Kontaktdaten hinterlegen, Finsion meldet sich für eine kostenlose Versicherungsberatung.",
+  robots: { index: false, follow: true },
+};
+
 type SearchParams = Promise<{ ref?: string | string[] }>;
 
-export default async function HomePage({
+export default async function PartnerPage({
   searchParams,
 }: {
   searchParams: SearchParams;
@@ -32,12 +43,12 @@ function Hero() {
   return (
     <section className="relative overflow-hidden bg-brand-900 text-white">
       <div className="absolute inset-0 -z-0 opacity-30 [background:radial-gradient(60%_60%_at_80%_0%,var(--color-brand-600)_0%,transparent_60%),radial-gradient(40%_40%_at_0%_100%,var(--color-brand-700)_0%,transparent_60%)]" />
-      <div className="relative mx-auto grid max-w-6xl gap-12 px-4 py-20 sm:px-6 md:grid-cols-2 md:py-28">
+      <div className="relative mx-auto grid max-w-6xl grid-cols-[minmax(0,1fr)] gap-12 px-5 py-20 sm:px-6 md:grid-cols-2 md:py-28">
         <div className="flex flex-col justify-center">
           <p className="mb-3 inline-flex w-fit items-center rounded-full bg-white/10 px-3 py-1 text-xs font-medium tracking-wide text-white/90 uppercase">
             Kostenlos & unverbindlich
           </p>
-          <h1 className="text-4xl font-bold leading-tight tracking-tight sm:text-5xl">
+          <h1 className="hyphens-auto text-[32px] font-bold leading-tight tracking-tight [overflow-wrap:anywhere] min-[380px]:text-4xl sm:text-5xl">
             Ihre persönliche
             <br />
             <span className="text-white/90">Versicherungsberatung</span>
@@ -119,8 +130,8 @@ function Benefits() {
   ];
 
   return (
-    <section className="mx-auto max-w-6xl px-4 py-20 sm:px-6">
-      <h2 className="text-3xl font-bold tracking-tight text-brand-900 sm:text-4xl">
+    <section className="mx-auto max-w-6xl px-5 py-20 sm:px-6">
+      <h2 className="hyphens-auto text-3xl font-bold tracking-tight text-brand-900 [overflow-wrap:anywhere] sm:text-4xl">
         Warum Finsion?
       </h2>
       <p className="mt-3 max-w-2xl text-base text-brand-900/70">
@@ -168,8 +179,8 @@ function Steps() {
       id="so-funktionierts"
       className="bg-brand-50/60 border-y border-brand-100"
     >
-      <div className="mx-auto max-w-6xl px-4 py-20 sm:px-6">
-        <h2 className="text-3xl font-bold tracking-tight text-brand-900 sm:text-4xl">
+      <div className="mx-auto max-w-6xl px-5 py-20 sm:px-6">
+        <h2 className="hyphens-auto text-3xl font-bold tracking-tight text-brand-900 [overflow-wrap:anywhere] sm:text-4xl">
           So funktionierts
         </h2>
         <p className="mt-3 max-w-2xl text-base text-brand-900/70">
@@ -208,8 +219,8 @@ function Coverage() {
     "Reiseversicherung",
   ];
   return (
-    <section className="mx-auto max-w-6xl px-4 py-20 sm:px-6">
-      <h2 className="text-3xl font-bold tracking-tight text-brand-900 sm:text-4xl">
+    <section className="mx-auto max-w-6xl px-5 py-20 sm:px-6">
+      <h2 className="hyphens-auto text-3xl font-bold tracking-tight text-brand-900 [overflow-wrap:anywhere] sm:text-4xl">
         Wir beraten Sie zu allen Versicherungsbereichen
       </h2>
       <p className="mt-3 max-w-2xl text-base text-brand-900/70">
@@ -236,7 +247,7 @@ function ContactSection({ referrer }: { referrer?: string }) {
     <section id="kontakt" className="bg-brand-50/60 border-t border-brand-100">
       <div className="mx-auto grid max-w-6xl gap-10 px-4 py-20 sm:px-6 lg:grid-cols-[1fr_1.3fr]">
         <div>
-          <h2 className="text-3xl font-bold tracking-tight text-brand-900 sm:text-4xl">
+          <h2 className="hyphens-auto text-3xl font-bold tracking-tight text-brand-900 [overflow-wrap:anywhere] sm:text-4xl">
             Beratung anfordern
           </h2>
           <p className="mt-3 text-base text-brand-900/70">

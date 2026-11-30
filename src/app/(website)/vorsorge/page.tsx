@@ -50,7 +50,7 @@ const pct = (r: number) => `${(r * 100).toFixed(1)} %`;
 export async function generateMetadata(): Promise<Metadata> {
   const jahr = schweizerJahr();
   return {
-    title: { absolute: `Säule 3a Vergleich ${jahr}: Bank oder Versicherung? | Finsion` },
+    title: { absolute: `Vorsorge und Vermögen: Säule 3a Vergleich ${jahr} | Finsion` },
     description: DESCRIPTION,
     alternates: { canonical: PAGE_URL },
     openGraph: {
@@ -61,8 +61,6 @@ export async function generateMetadata(): Promise<Metadata> {
       locale: "de_CH",
       type: "website",
     },
-    // Vorschau: nicht indexieren. Beim Go-live entfernen.
-    robots: { index: false, follow: false },
   };
 }
 

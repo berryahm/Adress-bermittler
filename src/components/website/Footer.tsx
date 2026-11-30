@@ -109,6 +109,11 @@ export function Footer() {
               </Link>
             </li>
             <li>
+              <Link href="/agb" className="hover:text-white">
+                AGB
+              </Link>
+            </li>
+            <li>
               <a
                 href={VAG_PDF}
                 target="_blank"

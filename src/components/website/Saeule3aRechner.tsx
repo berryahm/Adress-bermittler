@@ -3,11 +3,7 @@
 import Link from "next/link";
 import { useId, useMemo, useState } from "react";
 import type { PdfBericht } from "@/lib/pdf/bericht";
-import {
-  HOME_PATH,
-  PILLAR_3A_MAX_EMPLOYED,
-  PILLAR_3A_MAX_SELF_EMPLOYED,
-} from "@/lib/site";
+import { limitsFuer } from "@/lib/saeule3a";
 import { IconArrowRight } from "./Icons";
 import { PdfDownload } from "./PdfDownload";
 
@@ -38,14 +34,16 @@ function capitalPath(deposit: number, rate: number, years: number) {
   return path;
 }
 
-export function Saeule3aRechner() {
+/** `jahr` kommt vom Server (Schweizer Kalenderjahr), damit die Höchstbeträge stimmen. */
+export function Saeule3aRechner({ jahr }: { jahr: number }) {
+  const limit = limitsFuer(jahr);
   const [selfEmployed, setSelfEmployed] = useState(false);
-  const [deposit, setDeposit] = useState(PILLAR_3A_MAX_EMPLOYED);
+  const [deposit, setDeposit] = useState(limit.max);
   const [age, setAge] = useState(30);
   const [taxRate, setTaxRate] = useState(25);
   const ids = useId();
 
-  const max = selfEmployed ? PILLAR_3A_MAX_SELF_EMPLOYED : PILLAR_3A_MAX_EMPLOYED;
+  const max = selfEmployed ? limit.noPK : limit.max;
   const amount = Math.min(deposit, max);
   const years = Math.max(1, RETIREMENT_AGE - age);
 
@@ -110,11 +108,11 @@ export function Saeule3aRechner() {
 
   const switchStatus = (self: boolean) => {
     setSelfEmployed(self);
-    setDeposit(self ? 15000 : PILLAR_3A_MAX_EMPLOYED);
+    setDeposit(self ? 15000 : limit.max);
   };
 
   return (
-    <div className="grid gap-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-10">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-10">
       {/* Eingaben */}
       <div className="space-y-7">
         <div>
@@ -153,8 +151,8 @@ export function Saeule3aRechner() {
           onChange={setDeposit}
           hint={
             selfEmployed
-              ? `Max. 20 % des Erwerbseinkommens, höchstens ${fmt(max)} (2026)`
-              : `Maximum 2026: ${fmt(max)}`
+              ? `Max. 20 % des Erwerbseinkommens, höchstens ${fmt(max)} (${limit.jahr})`
+              : `Maximum ${limit.jahr}: ${fmt(max)}`
           }
         />
 
@@ -244,7 +242,7 @@ export function Saeule3aRechner() {
 
         <div className="mt-6 flex flex-col items-center gap-4 sm:flex-row sm:gap-6">
           <Link
-            href={`${HOME_PATH}#kontakt`}
+            href="#kontakt"
             className="inline-flex h-12 w-full items-center justify-center gap-2 whitespace-nowrap rounded-full bg-white px-4 text-[15px] font-semibold text-navy-900 transition hover:bg-sky-100 sm:w-auto sm:px-6 sm:text-base"
           >
             3a-Strategie besprechen
@@ -263,7 +261,7 @@ const plain = new Intl.NumberFormat("de-CH", { maximumFractionDigits: 0 });
 
 function BigMoney({ value }: { value: number }) {
   return (
-    <p className="mt-1 whitespace-nowrap font-display text-[34px] font-semibold leading-tight tabular-nums xl:text-[42px]">
+    <p className="mt-1 whitespace-nowrap font-display text-[28px] font-semibold leading-tight tabular-nums min-[380px]:text-[34px] xl:text-[42px]">
       <span className="mr-1.5 text-lg font-medium text-white/60">CHF</span>
       {plain.format(Math.round(value))}
     </p>

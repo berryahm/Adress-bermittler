@@ -42,8 +42,6 @@ export const metadata: Metadata = {
     locale: "de_CH",
     type: "website",
   },
-  // Vorschau: nicht indexieren. Beim Go-live entfernen.
-  robots: { index: false, follow: false },
 };
 
 export default async function KrankenkassePage() {

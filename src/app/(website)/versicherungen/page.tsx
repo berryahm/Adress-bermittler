@@ -44,8 +44,6 @@ export const metadata: Metadata = {
     locale: "de_CH",
     type: "website",
   },
-  // Vorschau: nicht indexieren. Beim Go-live entfernen.
-  robots: { index: false, follow: false },
 };
 
 type Icon = (p: { className?: string }) => React.ReactNode;

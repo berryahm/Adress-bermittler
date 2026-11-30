@@ -69,14 +69,14 @@ export function MobileNav() {
         </p>
         <ul className="mt-2 grid gap-1 text-base font-medium text-navy-900">
           {[
-            ["Finanz-Check (60 Sek.)", "#finanz-check"],
-            ["Säule-3a-Rechner", "#saeule-3a-rechner"],
-            ["Über uns", "#warum-finsion"],
-            ["Häufige Fragen", "#faq"],
-          ].map(([label, hash]) => (
-            <li key={hash}>
+            ["Finanzcheck (60 Sek.)", "/finanzcheck"],
+            ["3a-Rechner", "/3a-rechner"],
+            ["Über uns", `${HOME_PATH}#warum-finsion`],
+            ["Häufige Fragen", `${HOME_PATH}#faq`],
+          ].map(([label, href]) => (
+            <li key={href}>
               <Link
-                href={`${HOME_PATH}${hash}`}
+                href={href}
                 onClick={close}
                 className="block rounded-2xl px-3 py-2.5 hover:bg-sky-50"
               >

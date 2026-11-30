@@ -71,6 +71,7 @@ export function homeJsonLd({ faq, pageUrl }: { faq: Faq[]; pageUrl: string }) {
         "@id": WEBSITE_ID,
         url: SITE_URL,
         name: "Finsion",
+        alternateName: ["Finsion GmbH", "finsion.ch"],
         inLanguage: "de-CH",
         publisher: { "@id": ORG_ID },
       },
@@ -141,6 +142,42 @@ export function serviceJsonLd({
           name: f.q,
           acceptedAnswer: { "@type": "Answer", text: f.a },
         })),
+      },
+    ],
+  };
+}
+
+/** Schema.org für Seiten ohne eigene Dienstleistung, z. B. Rechner (Seite + Breadcrumb). */
+export function seiteJsonLd({
+  pageUrl,
+  name,
+  description,
+  breadcrumb,
+}: {
+  pageUrl: string;
+  name: string;
+  description: string;
+  breadcrumb: string;
+}) {
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebPage",
+        "@id": `${pageUrl}#webpage`,
+        url: pageUrl,
+        name,
+        description,
+        isPartOf: { "@id": WEBSITE_ID },
+        about: { "@id": ORG_ID },
+        inLanguage: "de-CH",
+      },
+      {
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: "Startseite", item: `${SITE_URL}/` },
+          { "@type": "ListItem", position: 2, name: breadcrumb, item: pageUrl },
+        ],
       },
     ],
   };

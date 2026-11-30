@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import type { PdfBericht, Ton } from "@/lib/pdf/bericht";
-import { HOME_PATH, SERVICES, type ServiceId } from "@/lib/site";
+import { SERVICES, type ServiceId } from "@/lib/site";
 import { PREFILL_EVENT, type PrefillDetail } from "./CallbackForm";
 import { IconArrowRight, IconRestart } from "./Icons";
 import { PdfDownload } from "./PdfDownload";
@@ -373,7 +373,7 @@ export function FinanzCheck() {
             Willst du wissen, wie viel du konkret sparen kannst?
           </p>
           <a
-            href={`${HOME_PATH}#kontakt`}
+            href="#kontakt"
             onClick={discuss}
             className="inline-flex h-12 shrink-0 items-center gap-2 rounded-full bg-white px-6 font-semibold text-navy-900 transition hover:bg-sky-100"
           >

@@ -11,15 +11,16 @@ const inter = Inter({
 export const metadata: Metadata = {
   metadataBase: new URL("https://finsion.ch"),
   title: {
-    default: "Finsion – Ihre persönliche Versicherungsberatung",
+    default: "Finsion: Versicherungen, Vorsorge, Hypotheken und Steuern",
     template: "%s | Finsion",
   },
   description:
-    "Unverbindliche und kostenlose Versicherungsberatung in der Schweiz. Hinterlassen Sie Ihre Kontaktdaten – wir melden uns innert 7 Tagen.",
+    "Unabhängige Beratung zu Krankenkasse, Versicherungen, Säule 3a, Hypothek, Steuererklärung und KMU. Erstgespräch kostenlos.",
   openGraph: {
-    title: "Finsion – Ihre persönliche Versicherungsberatung",
+    title: "Finsion: Klarheit für deine Finanzen",
     description:
-      "Unverbindliche und kostenlose Versicherungsberatung. Wir melden uns innert 7 Tagen.",
+      "Unabhängige Beratung zu Krankenkasse, Versicherungen, Säule 3a, Hypothek, Steuererklärung und KMU.",
+    siteName: "Finsion",
     locale: "de_CH",
     type: "website",
   },
