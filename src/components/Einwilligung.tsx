@@ -95,49 +95,47 @@ export function Einwilligung() {
       role="dialog"
       aria-labelledby="einwilligung-titel"
       aria-describedby="einwilligung-text"
-      className="fixed inset-x-0 bottom-0 z-50 px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:inset-x-auto sm:bottom-6 sm:left-6 sm:p-0"
+      className="fixed inset-x-0 bottom-0 z-50 px-2.5 pb-[max(0.625rem,env(safe-area-inset-bottom))] sm:inset-x-auto sm:bottom-6 sm:left-6 sm:p-0"
     >
-      <div className="relative overflow-hidden rounded-[28px] bg-navy-900 p-5 text-white shadow-2xl shadow-navy-950/40 ring-1 ring-white/10 motion-safe:animate-einblenden sm:w-[420px] sm:p-6">
+      <div className="relative overflow-hidden rounded-2xl bg-navy-900 p-3.5 text-white shadow-2xl shadow-navy-950/40 ring-1 ring-white/10 motion-safe:animate-einblenden sm:w-[380px] sm:rounded-3xl sm:p-5">
         {/* Lichtschein: kühl oben rechts, warm hinter dem Keks */}
         <div
           aria-hidden
-          className="pointer-events-none absolute -right-16 -top-24 h-56 w-56 rounded-full bg-sky-300/15 blur-3xl"
+          className="pointer-events-none absolute -right-12 -top-16 h-40 w-40 rounded-full bg-sky-300/15 blur-3xl"
         />
         <div
           aria-hidden
-          className="pointer-events-none absolute left-1 top-1 h-20 w-20 rounded-full bg-sun-400/25 blur-2xl"
+          className="pointer-events-none absolute -left-2 -top-2 h-16 w-16 rounded-full bg-sun-400/25 blur-2xl"
         />
 
-        <div className="relative flex items-center gap-3.5">
-          <Keks className="h-12 w-12 shrink-0 motion-safe:animate-wackeln sm:h-14 sm:w-14" />
-          <p id="einwilligung-titel" className="font-display text-xl font-semibold tracking-tight sm:text-[22px]">
-            Darf’s ein Cookie sein?
+        <div className="relative flex items-center gap-3">
+          <Keks className="h-10 w-10 shrink-0 motion-safe:animate-wackeln sm:h-12 sm:w-12" />
+          <p id="einwilligung-text" className="min-w-0 text-[13px] leading-snug text-white/70 sm:text-sm">
+            <span id="einwilligung-titel" className="font-semibold text-white">
+              Darf’s ein Cookie sein?
+            </span>{" "}
+            Für Statistik und Werbung. Ohne dein Ja gibt’s keine.{" "}
+            <Link
+              href="/datenschutz#cookies"
+              className="whitespace-nowrap font-medium text-white underline decoration-white/30 underline-offset-2 transition hover:decoration-white"
+            >
+              Mehr
+            </Link>
           </p>
         </div>
-        <p id="einwilligung-text" className="relative mt-3 text-sm leading-relaxed text-white/70">
-          Mit Cookies von Google sehen wir, welche Inhalte dir weiterhelfen und welche Werbung
-          ankommt. Sagst du nein, setzen wir keine Cookies. Google zählt dann nur grob mit, ohne dich
-          wiederzuerkennen.{" "}
-          <Link
-            href="/datenschutz#cookies"
-            className="whitespace-nowrap font-medium text-white underline decoration-white/30 underline-offset-4 transition hover:decoration-white"
-          >
-            Mehr erfahren
-          </Link>
-        </p>
 
-        <div className="relative mt-5 grid grid-cols-2 gap-2.5">
+        <div className="relative mt-3 grid grid-cols-2 gap-2 sm:mt-4">
           <button
             type="button"
             onClick={() => entscheiden("nein")}
-            className="h-12 rounded-full border border-white/25 text-sm font-semibold text-white transition hover:border-white/50 hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sun-400"
+            className="h-10 rounded-full border border-white/25 text-sm font-semibold text-white transition hover:border-white/50 hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sun-400"
           >
             Nein, danke
           </button>
           <button
             type="button"
             onClick={() => entscheiden("ja")}
-            className="h-12 rounded-full bg-white text-sm font-semibold text-navy-900 transition hover:bg-sky-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sun-400"
+            className="h-10 rounded-full bg-white text-sm font-semibold text-navy-900 transition hover:bg-sky-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sun-400"
           >
             Ja, gerne
           </button>
