@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { submitSteuerLead } from "@/app/(website)/steuer-actions";
 import { COMPANY } from "@/lib/constants";
 import { KANTONE } from "@/lib/saeule3a";
+import type { PdfBericht } from "@/lib/pdf/bericht";
 import { PHONE_HREF } from "@/lib/site";
 import {
   ABZUG_JAHR,
@@ -31,6 +32,8 @@ import {
   IconSpark,
   IconVideo,
 } from "./Icons";
+import { Fett } from "./Fett";
+import { PdfDownload } from "./PdfDownload";
 
 /* ------------------------------------------------------------------ */
 /* Helfer                                                              */
@@ -928,6 +931,87 @@ function Ergebnis({
       ? `Mit einer Einzahlung in die Säule 3a bis 31. Dezember ${steuerjahr}`
       : `Mit Einzahlungen in die Säule 3a ab dem Steuerjahr ${kalenderjahr}`;
   const treffpunkt = werte.treffpunkt ? LABELS.treffpunkt[werte.treffpunkt] : "";
+  const treffpunktKlein = treffpunkt.charAt(0).toLowerCase() + treffpunkt.slice(1);
+  const chips = [
+    LABELS.situation[profil.situation],
+    LABELS.haushalt[profil.haushalt] +
+      (profil.kinder ? `, ${profil.kinder === 4 ? "4+" : profil.kinder} ${profil.kinder === 1 ? "Kind" : "Kinder"}` : ""),
+    `${ort.ort} (${ort.kanton})`,
+    LABELS.einkommen[profil.einkommen],
+  ];
+  const leistungen = [
+    werte.treffpunkt === "zuhause" ? "Hausbesuch bei dir zu Hause, im Preis inbegriffen" : `Termin: ${treffpunkt}`,
+    "Alle Abzüge geprüft",
+    "Fristverlängerung, wenn nötig",
+    "Einreichung beim Steueramt",
+  ];
+  const zuschlagText =
+    r.preis.zuschlag > 0
+      ? ` · inkl. ${chf(r.preis.zuschlag)} für ${
+          profil.liegenschaften === 1
+            ? "eine Liegenschaft"
+            : `${profil.liegenschaften === 4 ? "4 oder mehr" : profil.liegenschaften} Liegenschaften`
+        }`
+      : "";
+  const fristText = `${r.abdeckung === "anfrage" ? `meist Ende März ${steuerjahr + 1}` : r.frist}. Massgebend ist die Frist auf deinem Formular. Brauchst du mehr Zeit, beantragen wir die Verlängerung.`;
+  const wirkung = `Bei deinem Einkommen senkt jeder Abzug von ${chf(1000)} deine Steuern um ca. **${chf(r.proTausend[0])} bis ${fmt(r.proTausend[1])}**.`;
+  const spanne3a = `**${chf(r.beispiel3a.spanne[0])} bis ${fmt(r.beispiel3a.spanne[1])}**`;
+  const wirkung3a = mit3a
+    ? `Beispiel: Die volle Säule 3a von ${chf(r.beispiel3a.betrag)} senkt deine Steuern um ca. ${spanne3a} pro Jahr.`
+    : zeige3aTipp
+      ? `Tipp: ${tipp3aText} von ${chf(r.beispiel3a.betrag)} senkst du deine Steuern um ca. ${spanne3a} pro Jahr.`
+      : null;
+  const schritte = [
+    `**Wir melden uns** für einen Termin, ${treffpunktKlein}.`,
+    "**Du übergibst die Unterlagen** persönlich, auf Papier oder digital.",
+    "**Wir erstellen deine Steuererklärung**, du prüfst und unterschreibst, wir reichen sie ein.",
+  ];
+  const fussnote = `Schätzung ohne Gewähr. Abzüge: Beträge der direkten Bundessteuer ${ABZUG_JAHR} gemäss ESTV, kantonale Beträge weichen ab. Steuerwirkung grob geschätzt mit einem Grenzsteuersatz von ${Math.round(r.proTausend[0] / 10)} bis ${Math.round(r.proTausend[1] / 10)} % für dein Einkommen, je nach Kanton und Gemeinde tiefer oder höher. Keine Steuerberatung im Einzelfall.`;
+
+  const bericht = (): PdfBericht => ({
+    dateiname: `finsion-steuer-checkliste-${steuerjahr}.pdf`,
+    art: `Steuer-Check ${steuerjahr}`,
+    titel: `Dein Steuer-Check, ${werte.vorname}`,
+    chips,
+    bloecke: [
+      {
+        art: "highlight",
+        label: `Deine Steuererklärung ${steuerjahr}`,
+        wert:
+          r.preis.betrag === null
+            ? "Offerte nach Aufwand"
+            : `${chf(r.preis.betrag)}${profil.haushalt === "konkubinat" ? " pro Person" : ""}`,
+        wertSub:
+          r.preis.betrag === null
+            ? "Für Selbständige richtet sich der Preis nach Buchhaltung und Umfang."
+            : `Fixpreis ${r.preis.kategorie}${zuschlagText}`,
+        punkte: leistungen,
+        fuss:
+          profil.haushalt === "konkubinat"
+            ? "Im Konkubinat füllt jede Person eine eigene Steuererklärung aus. Gerne machen wir beide."
+            : undefined,
+      },
+      { art: "hinweis", text: `**Abgabefrist im Kanton ${kantonName}:** ${fristText}` },
+      { art: "ueberschrift", text: "Deine Checkliste für den Termin" },
+      {
+        art: "text",
+        text: "Hake ab, was du schon bereitgelegt hast. Bring die Unterlagen zum Termin mit oder schick sie uns digital.",
+      },
+      { art: "checkliste", items: r.unterlagen.map((u) => ({ text: u, erledigt: erledigt.includes(u) })) },
+      { art: "ueberschrift", text: "Deine möglichen Abzüge" },
+      { art: "status", items: r.abzuege.map((a) => ({ titel: a.titel, text: a.text })) },
+      {
+        art: "text",
+        klein: true,
+        text: `Beträge der direkten Bundessteuer ${ABZUG_JAHR}. Der Kanton ${kantonName} hat eigene Beträge, wir rechnen beide für dich.`,
+      },
+      { art: "hinweis", text: `**So viel bringen Abzüge:** ${wirkung}${wirkung3a ? ` ${wirkung3a}` : ""}` },
+      { art: "ueberschrift", text: "So geht es weiter" },
+      { art: "schritte", items: schritte },
+    ],
+    rechtliches: [fussnote],
+    kontaktText: `Wir melden uns für deinen Termin, ${treffpunktKlein}. Du erreichst uns auch direkt:`,
+  });
 
   return (
     <div className="animate-[fadeIn_.4s_ease-out]">
@@ -952,17 +1036,13 @@ function Ergebnis({
       </div>
 
       <ul className="mt-4 flex flex-wrap gap-2 text-xs font-medium text-navy-900/75">
-        {[
-          LABELS.situation[profil.situation],
-          LABELS.haushalt[profil.haushalt] + (profil.kinder ? `, ${profil.kinder === 4 ? "4+" : profil.kinder} ${profil.kinder === 1 ? "Kind" : "Kinder"}` : ""),
-          `${ort.ort} (${ort.kanton})`,
-          LABELS.einkommen[profil.einkommen],
-        ].map((c) => (
+        {chips.map((c) => (
           <li key={c} className="rounded-full bg-mist-100 px-3 py-1">
             {c}
           </li>
         ))}
       </ul>
+      <PdfDownload bericht={bericht} label="Checkliste und Auswertung als PDF" className="mt-4" />
 
       <div className="mt-5 rounded-3xl bg-navy-900 p-5 text-white">
         <p className="text-sm text-white/70">Deine Steuererklärung {steuerjahr}</p>
@@ -979,22 +1059,12 @@ function Ergebnis({
             </p>
             <p className="mt-1 text-xs text-white/60">
               Fixpreis {r.preis.kategorie}
-              {r.preis.zuschlag > 0 &&
-                ` · inkl. ${chf(r.preis.zuschlag)} für ${
-                  profil.liegenschaften === 1
-                    ? "eine Liegenschaft"
-                    : `${profil.liegenschaften === 4 ? "4 oder mehr" : profil.liegenschaften} Liegenschaften`
-                }`}
+              {zuschlagText}
             </p>
           </>
         )}
         <ul className="mt-4 grid gap-1.5 border-t border-white/15 pt-4 text-sm text-white/80">
-          {[
-            werte.treffpunkt === "zuhause" ? "Hausbesuch bei dir zu Hause, im Preis inbegriffen" : `Termin: ${treffpunkt}`,
-            "Alle Abzüge geprüft",
-            "Fristverlängerung, wenn nötig",
-            "Einreichung beim Steueramt",
-          ].map((t) => (
+          {leistungen.map((t) => (
             <li key={t} className="flex items-center gap-2">
               <IconCheck className="h-4 w-4 shrink-0 text-sky-300" />
               {t}
@@ -1011,9 +1081,7 @@ function Ergebnis({
       <div className="mt-3 flex items-start gap-3 rounded-2xl border border-mist-200 px-4 py-3.5">
         <IconCalendar className="mt-0.5 h-5 w-5 shrink-0 text-navy-900" />
         <p className="text-sm leading-relaxed text-navy-900/75">
-          <strong className="text-navy-900">Abgabefrist im Kanton {kantonName}:</strong>{" "}
-          {r.abdeckung === "anfrage" ? `meist Ende März ${steuerjahr + 1}` : r.frist}. Massgebend ist die Frist auf
-          deinem Formular. Brauchst du mehr Zeit, beantragen wir die Verlängerung.
+          <strong className="text-navy-900">Abgabefrist im Kanton {kantonName}:</strong> {fristText}
         </p>
       </div>
 
@@ -1072,10 +1140,13 @@ function Ergebnis({
         )}
       </div>
 
-      <h4 className="mt-7 flex items-center gap-2 font-display text-lg font-semibold text-navy-900">
-        <IconDocCheck className="h-5 w-5" />
-        Deine Checkliste für den Termin
-      </h4>
+      <div className="mt-7 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+        <h4 className="flex items-center gap-2 font-display text-lg font-semibold text-navy-900">
+          <IconDocCheck className="h-5 w-5" />
+          Deine Checkliste für den Termin
+        </h4>
+        <PdfDownload bericht={bericht} label="Checkliste als PDF" variante="link" />
+      </div>
       <ul className="mt-3 grid gap-1.5">
         {r.unterlagen.map((u) => {
           const ok = erledigt.includes(u);
@@ -1103,34 +1174,19 @@ function Ergebnis({
 
       <h4 className="mt-7 font-display text-lg font-semibold text-navy-900">So geht es weiter</h4>
       <ol className="mt-3 grid gap-2.5 text-sm text-navy-900/75">
-        {[
-          <>
-            <b className="text-navy-900">Wir melden uns</b> für einen Termin,{" "}
-            {treffpunkt.charAt(0).toLowerCase() + treffpunkt.slice(1)}.
-          </>,
-          <>
-            <b className="text-navy-900">Du übergibst die Unterlagen</b> persönlich, auf Papier oder digital.
-          </>,
-          <>
-            <b className="text-navy-900">Wir erstellen deine Steuererklärung</b>, du prüfst und unterschreibst, wir reichen sie
-            ein.
-          </>,
-        ].map((t, i) => (
+        {schritte.map((t, i) => (
           <li key={i} className="flex items-start gap-3">
             <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-navy-900 text-xs font-semibold text-white">
               {i + 1}
             </span>
-            <span>{t}</span>
+            <span>
+              <Fett text={t} />
+            </span>
           </li>
         ))}
       </ol>
 
-      <p className="mt-6 text-[11px] leading-relaxed text-navy-900/45">
-        Schätzung ohne Gewähr. Abzüge: Beträge der direkten Bundessteuer {ABZUG_JAHR} gemäss ESTV, kantonale Beträge
-        weichen ab. Steuerwirkung grob geschätzt mit einem Grenzsteuersatz von {Math.round(r.proTausend[0] / 10)} bis{" "}
-        {Math.round(r.proTausend[1] / 10)} % für dein Einkommen, je nach Kanton und Gemeinde tiefer oder höher. Keine
-        Steuerberatung im Einzelfall.
-      </p>
+      <p className="mt-6 text-[11px] leading-relaxed text-navy-900/45">{fussnote}</p>
       <button
         type="button"
         onClick={onNeu}

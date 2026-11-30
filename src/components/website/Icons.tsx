@@ -166,6 +166,13 @@ export const IconRestart = (p: IconProps) => (
   </Base>
 );
 
+export const IconDownload = (p: IconProps) => (
+  <Base {...p}>
+    <path d="M12 4v11M7.5 10.5 12 15l4.5-4.5" />
+    <path d="M5 19.5h14" />
+  </Base>
+);
+
 export const IconLock = (p: IconProps) => (
   <Base {...p}>
     <rect x="5" y="11" width="14" height="10" rx="2" />

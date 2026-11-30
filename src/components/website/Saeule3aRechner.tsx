@@ -2,12 +2,17 @@
 
 import Link from "next/link";
 import { useId, useMemo, useState } from "react";
+import type { PdfBericht } from "@/lib/pdf/bericht";
 import {
   HOME_PATH,
   PILLAR_3A_MAX_EMPLOYED,
   PILLAR_3A_MAX_SELF_EMPLOYED,
 } from "@/lib/site";
 import { IconArrowRight } from "./Icons";
+import { PdfDownload } from "./PdfDownload";
+
+const HINWEIS =
+  "Vereinfachte Modellrechnung ohne Gewähr. Die effektive Steuerersparnis hängt von Wohnort, Einkommen und Zivilstand ab; die Kapitalauszahlungssteuer ist nicht berücksichtigt. Zins- und Renditeannahmen sind nicht garantiert. Wertschriften können auch an Wert verlieren.";
 
 /** Modellannahmen – bewusst sichtbar im UI ausgewiesen. */
 const RATE_ACCOUNT = 0.005; // 3a-Konto, 0.5 % p. a.
@@ -53,6 +58,55 @@ export function Saeule3aRechner() {
 
   const finalAccount = account[account.length - 1];
   const finalFunds = funds[funds.length - 1];
+
+  const bericht = (): PdfBericht => ({
+    dateiname: "finsion-3a-rechnung.pdf",
+    art: "Säule-3a-Rechner",
+    titel: "Deine 3a-Modellrechnung",
+    chips: [
+      selfEmployed ? "Selbständig ohne PK" : "Angestellt mit PK",
+      `${fmt(amount)} pro Jahr`,
+      `${age} Jahre`,
+      `Grenzsteuersatz ca. ${taxRate} %`,
+    ],
+    bloecke: [
+      {
+        art: "highlight",
+        label: `Modellrechnung bis ${RETIREMENT_AGE}`,
+        kpis: [
+          { wert: fmt(taxPerYear), label: "Steuerersparnis pro Jahr", sub: "ca., je nach Wohnort" },
+          { wert: fmt(taxTotal), label: `Steuerersparnis bis ${RETIREMENT_AGE}`, sub: `in ${years} Jahren` },
+        ],
+      },
+      { art: "ueberschrift", text: `Mögliches Vorsorgekapital mit ${RETIREMENT_AGE}` },
+      {
+        art: "verlauf",
+        linien: [
+          { werte: funds, label: `3a-Wertschriften (${RATE_FUNDS * 100} %)`, ton: "navy" },
+          { werte: account, label: `3a-Konto (${(RATE_ACCOUNT * 100).toLocaleString("de-CH")} %)`, ton: "grau", gestrichelt: true },
+        ],
+        xStart: `Heute, ${age} Jahre`,
+        xEnde: `Mit ${RETIREMENT_AGE}`,
+        yMax: fmt(finalFunds),
+      },
+      {
+        art: "karte",
+        titel: "Dein Kapital im Vergleich",
+        zeilen: [
+          { label: `3a-Konto (${(RATE_ACCOUNT * 100).toLocaleString("de-CH")} %)`, wert: fmt(finalAccount) },
+          { label: `3a-Wertschriften (${RATE_FUNDS * 100} %)`, wert: fmt(finalFunds) },
+          { label: "Mehr mit Wertschriften", wert: `+ ${fmt(finalFunds - finalAccount)}`, fett: true },
+        ],
+        schluss: ["Bei gleicher Einzahlung, ohne Kosten und Steuern beim Bezug gerechnet."],
+      },
+      {
+        art: "hinweis",
+        text: "**Tipp:** Im Säule-3a-Vergleich auf unserer Webseite rechnen wir mit deinem Profil, drei Szenarien und den Kosten der Anbieter.",
+      },
+    ],
+    rechtliches: [HINWEIS],
+    kontaktText: "Wir besprechen deine 3a-Strategie gerne persönlich. Das Erstgespräch ist kostenlos und unverbindlich.",
+  });
 
   const switchStatus = (self: boolean) => {
     setSelfEmployed(self);
@@ -188,21 +242,18 @@ export function Saeule3aRechner() {
           mehr Vorsorgekapital mit Wertschriften bei gleicher Einzahlung.
         </p>
 
-        <Link
-          href={`${HOME_PATH}#kontakt`}
-          className="mt-6 inline-flex h-12 w-full items-center justify-center gap-2 rounded-full bg-white px-6 font-semibold text-navy-900 transition hover:bg-sky-100 sm:w-auto"
-        >
-          3a-Strategie besprechen
-          <IconArrowRight className="h-4 w-4" />
-        </Link>
+        <div className="mt-6 flex flex-col items-center gap-4 sm:flex-row sm:gap-6">
+          <Link
+            href={`${HOME_PATH}#kontakt`}
+            className="inline-flex h-12 w-full items-center justify-center gap-2 whitespace-nowrap rounded-full bg-white px-4 text-[15px] font-semibold text-navy-900 transition hover:bg-sky-100 sm:w-auto sm:px-6 sm:text-base"
+          >
+            3a-Strategie besprechen
+            <IconArrowRight className="hidden h-4 w-4 shrink-0 min-[380px]:block" />
+          </Link>
+          <PdfDownload bericht={bericht} label="Rechnung als PDF" variante="link" aufDunkel />
+        </div>
 
-        <p className="mt-6 text-[11px] leading-relaxed text-white/45">
-          Vereinfachte Modellrechnung ohne Gewähr. Die effektive
-          Steuerersparnis hängt von Wohnort, Einkommen und Zivilstand ab; die
-          Kapitalauszahlungssteuer ist nicht berücksichtigt. Zins- und
-          Renditeannahmen sind nicht garantiert. Wertschriften können auch an
-          Wert verlieren.
-        </p>
+        <p className="mt-6 text-[11px] leading-relaxed text-white/45">{HINWEIS}</p>
       </div>
     </div>
   );

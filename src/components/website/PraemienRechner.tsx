@@ -7,6 +7,7 @@ import {
 } from "@/app/(website)/praemien-actions";
 import { COMPANY } from "@/lib/constants";
 import { gruppenMitglieder, kassenAuswahl, kassenName } from "@/lib/kassen";
+import type { PdfBericht } from "@/lib/pdf/bericht";
 import { PHONE_HREF } from "@/lib/site";
 import {
   IconArrowRight,
@@ -16,6 +17,7 @@ import {
   IconRestart,
   IconShield,
 } from "./Icons";
+import { PdfDownload } from "./PdfDownload";
 import { naechsterTermin, useTodayKey } from "./useToday";
 
 /**
@@ -1061,11 +1063,7 @@ function Ergebnisliste({ daten }: { daten: ApiOk }) {
 
 function Quelle({ daten }: { daten: ApiOk }) {
   return (
-    <p className="mt-3 text-[11px] leading-relaxed text-navy-900/45">
-      Quelle: {daten.quelle}. Monatsprämien Grundversicherung, auf 10 Rappen
-      gerundet. Hausarzt-, HMO- und Telmed-Modelle sind teilweise nur in
-      bestimmten Gemeinden erhältlich.
-    </p>
+    <p className="mt-3 text-[11px] leading-relaxed text-navy-900/45">{QUELLE_TEXT(daten.quelle)}</p>
   );
 }
 
@@ -1368,6 +1366,109 @@ function Fehler({ msg }: { msg?: string }) {
   ) : null;
 }
 
+const QUELLE_TEXT = (quelle: string) =>
+  `Quelle: ${quelle}. Monatsprämien Grundversicherung, auf 10 Rappen gerundet. Hausarzt-, HMO- und Telmed-Modelle sind teilweise nur in bestimmten Gemeinden erhältlich.`;
+
+const WEITER = [
+  "Wir melden uns persönlich per Telefon oder E-Mail.",
+  "Wir prüfen mit dir Modell, Franchise und Zusatzversicherungen.",
+  "Wir erledigen Kündigung und Anmeldung, du musst nichts tun.",
+];
+
+/** PDF mit dem Prämienvergleich (Top 25) */
+function praemienBericht(daten: ApiOk, vorname: string | undefined, heute: string | null): PdfBericht {
+  const a = daten.anfrage;
+  const alter =
+    a.altersgruppe === "kinder" ? "Kind" : a.altersgruppe === "junge_erwachsene" ? "Junge Erwachsene" : "Erwachsene";
+  const akt = daten.aktuell;
+  const best = daten.resultate[0];
+  const liste = daten.resultate.slice(0, 25);
+  const modell = (r: Resultat) => `${MODELL_KURZ[r.modell] ?? r.modellName}${r.tarif ? ` · ${r.tarif}` : ""}`;
+  const frist = heute ? naechsterTermin(heute, 11, 30) : null;
+  const fristText = !frist
+    ? null
+    : frist.tage === 0
+      ? "**Heute ist der letzte Tag:** Die Kündigung muss bis 30. November bei deiner Kasse eintreffen. Ruf uns am besten direkt an."
+      : frist.tage <= 45
+        ? `**Noch ${frist.tage} ${frist.tage === 1 ? "Tag" : "Tage"} bis zur Kündigungsfrist am 30. November.** Ruf uns am besten direkt an, damit die Kündigung rechtzeitig eintrifft.`
+        : `**Nächster Wechsel per 1. Januar ${frist.jahr + 1}:** Die Kündigung muss bis 30. November ${frist.jahr} bei deiner Kasse eintreffen.`;
+  return {
+    dateiname: `finsion-praemienvergleich-${JAHR}.pdf`,
+    art: `Prämienvergleich ${JAHR}`,
+    titel: vorname ? `Dein Prämienvergleich, ${vorname}` : "Dein Prämienvergleich",
+    chips: [
+      `${a.gemeinde ?? a.ort} (${a.kanton})`,
+      alter,
+      `Franchise CHF ${fmt0.format(a.franchise)}`,
+      `${a.unfall ? "mit" : "ohne"} Unfall`,
+    ],
+    bloecke: [
+      akt
+        ? {
+            art: "highlight",
+            label: akt.ersparnisJahr > 0 ? "Dein Sparpotenzial" : "Deine heutige Prämie",
+            wert:
+              akt.ersparnisJahr > 0
+                ? `ca. CHF ${fmt0.format(akt.ersparnisJahr)} pro Jahr`
+                : `CHF ${fmt2.format(akt.praemieMonat)} pro Monat`,
+            text: `Heute bei **${kassenName(akt.versicherer)}**, ${akt.tarif ?? akt.modellName}: ca. CHF ${fmt2.format(akt.praemieMonat)} pro Monat. ${
+              akt.ersparnisJahr > 0
+                ? `Mit dem günstigsten Angebot sparst du ca. CHF ${fmt0.format(akt.ersparnisJahr)} pro Jahr.`
+                : "Du bist bereits bei einem der günstigsten Angebote."
+            }`,
+          }
+        : {
+            art: "highlight",
+            label: "Günstigstes Angebot",
+            wert: best ? `CHF ${fmt2.format(best.praemieMonat)} pro Monat` : "Keine Angebote gefunden",
+            text: best ? `**${best.versicherer}**, ${modell(best)}.` : undefined,
+            zeilen:
+              daten.statistik && daten.statistik.sparpotenzialJahr > 0
+                ? [{ label: "Unterschied günstigste zu teuerster Kasse", wert: `CHF ${fmt0.format(daten.statistik.sparpotenzialJahr)} pro Jahr` }]
+                : undefined,
+          },
+      ...(fristText ? [{ art: "hinweis" as const, ton: "gelb" as const, text: fristText }] : []),
+      {
+        art: "ueberschrift",
+        text: liste.length < daten.resultate.length ? `Deine ${liste.length} günstigsten Angebote` : "Deine günstigsten Angebote",
+      },
+      {
+        art: "tabelle",
+        spalten: [
+          { titel: "#", anteil: 0.55, leise: true },
+          { titel: "Kasse und Modell", anteil: 5, fett: true },
+          { titel: "CHF pro Monat", anteil: 2.1, rechts: true },
+        ],
+        zeilen: liste.map((r) => {
+          const istHeute = !!akt && r.versicherer === akt.versicherer && r.praemieMonat === akt.praemieMonat;
+          const spart = akt ? (akt.praemieMonat - r.praemieMonat) * 12 : 0;
+          return {
+            zellen: [String(r.rang), r.versicherer, fmt2.format(r.praemieMonat)],
+            unter: [
+              "",
+              modell(r),
+              spart >= 1
+                ? `spart ${fmt0.format(spart)} / Jahr`
+                : r.mehrkostenJahr > 0
+                  ? `+ ${fmt0.format(r.mehrkostenJahr)} / Jahr`
+                  : "günstigstes",
+            ],
+            markiert: istHeute,
+            etikett: istHeute ? { text: "heute", spalte: 1 } : undefined,
+          };
+        }),
+      },
+      { art: "text", klein: true, text: QUELLE_TEXT(daten.quelle) },
+      { art: "ueberschrift", text: "So geht es weiter" },
+      { art: "schritte", items: WEITER },
+    ],
+    rechtliches: [
+      "Unverbindlicher Vergleich ohne Gewähr. Die Leistungen der Grundversicherung sind bei allen Krankenkassen gesetzlich gleich. Massgebend sind die Prämien und Bedingungen der jeweiligen Krankenkasse.",
+    ],
+    kontaktText: "Wir melden uns persönlich und erledigen auf Wunsch den ganzen Wechsel. Du erreichst uns auch direkt:",
+  };
+}
+
 function Danke({
   vorname,
   wechselservice,
@@ -1379,6 +1480,7 @@ function Danke({
   daten: ApiOk | null;
   onNeu: () => void;
 }) {
+  const heute = useTodayKey();
   return (
     <div role="status">
       <Fortschritt schritt={3} />
@@ -1408,6 +1510,7 @@ function Danke({
 
       {daten && (
         <>
+          <PdfDownload bericht={() => praemienBericht(daten, vorname, heute)} label="Vergleich als PDF" className="mt-5" />
           <p className="mt-8 font-display text-xl font-semibold text-navy-900">
             Deine günstigsten Angebote
           </p>
@@ -1420,11 +1523,7 @@ function Danke({
           So geht es weiter
         </p>
         <ol className="mt-3 grid gap-2 text-sm text-navy-900/75">
-          {[
-            "Wir melden uns persönlich per Telefon oder E-Mail.",
-            "Wir prüfen mit dir Modell, Franchise und Zusatzversicherungen.",
-            "Wir erledigen Kündigung und Anmeldung, du musst nichts tun.",
-          ].map((t, i) => (
+          {WEITER.map((t, i) => (
             <li key={t} className="flex items-start gap-3">
               <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-navy-900 text-xs font-semibold text-white">
                 {i + 1}

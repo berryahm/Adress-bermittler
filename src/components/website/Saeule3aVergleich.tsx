@@ -17,6 +17,7 @@ import {
   type Erfahrung,
   type Risiko,
 } from "@/lib/saeule3a";
+import type { PdfBericht } from "@/lib/pdf/bericht";
 import { PHONE_HREF } from "@/lib/site";
 import {
   IconArrowRight,
@@ -29,6 +30,8 @@ import {
   IconShield,
   IconSpark,
 } from "./Icons";
+import { Fett } from "./Fett";
+import { PdfDownload } from "./PdfDownload";
 
 /* ------------------------------------------------------------------ */
 /* Helfer                                                              */
@@ -972,6 +975,127 @@ function Ergebnis({
   ]
     .filter(Boolean)
     .join(", ");
+  const chips = [
+    `${chf(werte.sparbetrag)} / Monat`,
+    `${alter} Jahre`,
+    `${r.jahre} ${r.jahre === 1 ? "Jahr" : "Jahre"} Anlagehorizont`,
+    `Profil: ${risk}`,
+    ortLabel,
+  ];
+  const punkteVersicherung = [
+    "Beiträge laufen bei Erwerbsunfähigkeit weiter (Prämienbefreiung, je nach Produkt)",
+    "Kapital für deine Familie im Todesfall",
+    "Fester Sparplan bis zur Pensionierung",
+  ];
+  const punkteBank = [
+    "Flexibel einzahlen, auch mal aussetzen",
+    risiko === "sicherheit" ? "Mit tiefem Aktienanteil oder als Sparkonto" : `Mit Wertschriften passend zu deinem Profil «${risk}»`,
+    "Gestaffelter Bezug für weniger Steuern",
+  ];
+  const absicherung = r.split.versicherung
+    ? `**Abgesichert:** Mit ${chf(r.split.versicherung)} pro Monat zahlst du bis ${KONFIG.rentenalter} insgesamt ${chf(r.versicherungJahr * r.jahre)} in deine 3a-Versicherung ein. Wirst du erwerbsunfähig, übernimmt die Versicherung je nach Produkt die weiteren Prämien.`
+    : `**Tipp:** Ab ${chf(KONFIG.versicherungMinMonat)} pro Monat kannst du zusätzlich eine 3a-Versicherung abschliessen und so Sparen mit Absicherung bei Erwerbsunfähigkeit kombinieren.`;
+  const angeboteText = `${
+    r.split.versicherung
+      ? "Konkrete Angebote für deine 3a-Versicherung und Empfehlungen für den Bank-Teil"
+      : "Konkrete Empfehlungen für deine Säule 3a"
+  } besprechen wir persönlich mit dir.`;
+  const schritte = [
+    `**Angebote werden vorbereitet**, passend zu deiner ${r.split.versicherung ? "Aufteilung" : "Situation"}.`,
+    `**Kurzes Gespräch:** Wir melden uns unter +41\u00a0${(tel ? fmtTelefon(tel) : werte.telefon).replace(/ /g, "\u00a0")}.`,
+    "**Du entscheidest**, kostenlos und ohne Verpflichtung.",
+  ];
+  const fussnote = [
+    `Beispielrechnung: Einzahlung ${chf(werte.sparbetrag)} pro Monat (${chf(r.jahr)} pro Jahr) bis Alter ${KONFIG.rentenalter}.`,
+    `Angenommene Rendite nach Kosten p.a. im mittleren Szenario: ${renditen}.`,
+    `Szenarien vor Kosten wie in Versicherungsofferten: tief ${pct(r.szenarien.tief.markt)}, mittel ${pct(r.szenarien.mittel.markt)}, hoch ${pct(r.szenarien.hoch.markt)} p.a.`,
+    r.split.versicherung > 0
+      ? "Die 3a-Versicherung kostet je nach Laufzeit rund 1 bis 2 % pro Jahr. Wird sie vorzeitig aufgelöst, liegt der Rückkaufswert in den ersten Jahren unter den einbezahlten Prämien."
+      : "",
+    "Steuerersparnis geschätzt mit einem Grenzsteuersatz von 15 bis 35 %. Leistungen der 3a-Versicherung gemäss Produkt und Vertragsbedingungen. Keine Garantie für zukünftige Erträge, keine Anlageberatung.",
+  ]
+    .filter(Boolean)
+    .join(" ");
+
+  const bericht = (): PdfBericht => {
+    const maxWert = Math.max(...r.szenarien.hoch.verlauf, ...r.verlaufKonto);
+    return {
+      dateiname: "finsion-3a-vergleich.pdf",
+      art: "Säule-3a-Vergleich",
+      titel: `Dein 3a-Vergleich, ${werte.vorname}`,
+      chips,
+      bloecke: [
+        {
+          art: "highlight",
+          label: `Mögliches Kapital mit ${KONFIG.rentenalter}`,
+          wert: chf(r.kapital),
+          wertSub: `Mittleres Szenario · ${r.strategieName}`,
+          zeilen: [
+            { label: "Tiefes Szenario", wert: chf(r.kapitalTief) },
+            { label: "Hohes Szenario", wert: chf(r.kapitalHoch) },
+          ],
+        },
+        {
+          art: "karte",
+          titel: "Nur mit 3a-Sparkonto",
+          wert: chf(r.kapitalKonto),
+          text: [`Bei ${pct(KONFIG.kontoZins)} Zins pro Jahr.`],
+        },
+        ...(r.mehr > 0
+          ? [{ art: "hinweis" as const, text: `Dein Potenzial im mittleren Szenario: **+ ${chf(r.mehr)}** mehr Vorsorgekapital.` }]
+          : []),
+        { art: "ueberschrift", text: "So kann dein Kapital wachsen" },
+        {
+          art: "verlauf",
+          band: { unten: r.szenarien.tief.verlauf, oben: r.szenarien.hoch.verlauf, label: "Bandbreite tief bis hoch" },
+          linien: [
+            { werte: r.szenarien.mittel.verlauf, label: "Mittleres Szenario", ton: "navy" },
+            { werte: r.verlaufKonto, label: "Nur 3a-Sparkonto", ton: "grau", gestrichelt: true },
+          ],
+          xStart: `Heute, ${alter} Jahre`,
+          xEnde: `Mit ${KONFIG.rentenalter}`,
+          yMax: chf(maxWert),
+        },
+        {
+          art: "karte",
+          titel: "Steuerersparnis pro Jahr",
+          wert: `ca. ${chf(r.steuern[0])} bis ${fmt(r.steuern[1])}`,
+          text: ["Je nach Einkommen, Wohnort und Zivilstand."],
+        },
+        { art: "ueberschrift", text: r.split.versicherung ? "Deine empfohlene Aufteilung" : "Deine empfohlene Lösung" },
+        ...(r.split.versicherung > 0 && r.split.bank > 0
+          ? [
+              {
+                art: "aufteilung" as const,
+                teile: [
+                  { label: `3a-Versicherung ${chf(r.split.versicherung)} / Monat`, anteil: r.split.versicherung, ton: "navy" as const },
+                  { label: `Bank-3a ${chf(r.split.bank)} / Monat`, anteil: r.split.bank, ton: "blau" as const },
+                ],
+              },
+            ]
+          : []),
+        ...(r.split.versicherung > 0
+          ? [{ art: "karte" as const, titel: "3a-Versicherung", wert: `${chf(r.split.versicherung)} / Monat`, punkte: punkteVersicherung }]
+          : []),
+        ...(r.split.bank > 0 || !r.split.versicherung
+          ? [
+              {
+                art: "karte" as const,
+                titel: "Bank-3a",
+                wert: `${chf(r.split.versicherung ? r.split.bank : werte.sparbetrag)} / Monat`,
+                punkte: punkteBank,
+              },
+            ]
+          : []),
+        { art: "hinweis", text: absicherung },
+        { art: "hinweis", text: `**Deine persönlichen Angebote:** ${angeboteText}` },
+        { art: "hinweis", text: TIPPS[werte.bestand ?? "keine"](jahr).replace(/^(Tipp|Hinweis):/, "**$1:**") },
+        { art: "ueberschrift", text: "So geht es weiter" },
+        { art: "schritte", items: schritte },
+      ],
+      rechtliches: [fussnote],
+    };
+  };
 
   return (
     <div className="animate-[fadeIn_.4s_ease-out]">
@@ -996,18 +1120,13 @@ function Ergebnis({
       </div>
 
       <ul className="mt-4 flex flex-wrap gap-2 text-xs font-medium text-navy-900/75">
-        {[
-          `${chf(werte.sparbetrag)} / Monat`,
-          `${alter} Jahre`,
-          `${r.jahre} ${r.jahre === 1 ? "Jahr" : "Jahre"} Anlagehorizont`,
-          `Profil: ${risk}`,
-          ortLabel,
-        ].map((c) => (
+        {chips.map((c) => (
           <li key={c} className="rounded-full bg-mist-100 px-3 py-1">
             {c}
           </li>
         ))}
       </ul>
+      <PdfDownload bericht={bericht} className="mt-4" />
 
       <div className="mt-5 grid grid-cols-[minmax(0,1fr)] gap-3">
         <div className="rounded-3xl bg-navy-900 p-5 text-white">
@@ -1073,11 +1192,7 @@ function Ergebnis({
             farbe="bg-navy-900"
             titel="3a-Versicherung"
             betrag={r.split.versicherung}
-            punkte={[
-              "Beiträge laufen bei Erwerbsunfähigkeit weiter (Prämienbefreiung, je nach Produkt)",
-              "Kapital für deine Familie im Todesfall",
-              "Fester Sparplan bis zur Pensionierung",
-            ]}
+            punkte={punkteVersicherung}
           />
         )}
         {(r.split.bank > 0 || !r.split.versicherung) && (
@@ -1085,31 +1200,12 @@ function Ergebnis({
             farbe="bg-sky-300"
             titel="Bank-3a"
             betrag={r.split.versicherung ? r.split.bank : werte.sparbetrag}
-            punkte={[
-              "Flexibel einzahlen, auch mal aussetzen",
-              risiko === "sicherheit"
-                ? "Mit tiefem Aktienanteil oder als Sparkonto"
-                : `Mit Wertschriften passend zu deinem Profil «${risk}»`,
-              "Gestaffelter Bezug für weniger Steuern",
-            ]}
+            punkte={punkteBank}
           />
         )}
       </div>
       <Hinweis icon={<IconShield className="h-4 w-4" />}>
-        {r.split.versicherung ? (
-          <>
-            <strong>Abgesichert:</strong> Mit {chf(r.split.versicherung)} pro Monat zahlst du bis{" "}
-            {KONFIG.rentenalter} insgesamt {chf(r.versicherungJahr * r.jahre)} in deine
-            3a-Versicherung ein. Wirst du erwerbsunfähig, übernimmt die Versicherung je nach
-            Produkt die weiteren Prämien.
-          </>
-        ) : (
-          <>
-            <strong>Tipp:</strong> Ab {chf(KONFIG.versicherungMinMonat)} pro Monat kannst du
-            zusätzlich eine 3a-Versicherung abschliessen und so Sparen mit Absicherung bei
-            Erwerbsunfähigkeit kombinieren.
-          </>
-        )}
+        <Fett text={absicherung} className="" />
       </Hinweis>
 
       <div className="relative mt-6 overflow-hidden rounded-3xl border border-mist-200">
@@ -1128,12 +1224,7 @@ function Ergebnis({
             <IconLock className="h-5 w-5" />
           </span>
           <p className="mt-2 font-semibold text-navy-900">Deine persönlichen Angebote</p>
-          <p className="mt-1 max-w-sm text-sm text-navy-900/65">
-            {r.split.versicherung
-              ? "Konkrete Angebote für deine 3a-Versicherung und Empfehlungen für den Bank-Teil"
-              : "Konkrete Empfehlungen für deine Säule 3a"}{" "}
-            besprechen wir persönlich mit dir.
-          </p>
+          <p className="mt-1 max-w-sm text-sm text-navy-900/65">{angeboteText}</p>
         </div>
       </div>
 
@@ -1141,40 +1232,19 @@ function Ergebnis({
 
       <h4 className="mt-7 font-display text-lg font-semibold text-navy-900">So geht es weiter</h4>
       <ol className="mt-3 grid gap-2.5 text-sm text-navy-900/75">
-        {[
-          <>
-            <b className="text-navy-900">Angebote werden vorbereitet</b>, passend zu deiner{" "}
-            {r.split.versicherung ? "Aufteilung" : "Situation"}.
-          </>,
-          <>
-            <b className="text-navy-900">Kurzes Gespräch:</b> Wir melden uns unter{" "}
-            <span className="whitespace-nowrap">+41 {tel ? fmtTelefon(tel) : werte.telefon}</span>.
-          </>,
-          <>
-            <b className="text-navy-900">Du entscheidest</b>, kostenlos und ohne Verpflichtung.
-          </>,
-        ].map((t, i) => (
+        {schritte.map((t, i) => (
           <li key={i} className="flex items-start gap-3">
             <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-navy-900 text-xs font-semibold text-white">
               {i + 1}
             </span>
-            <span>{t}</span>
+            <span>
+              <Fett text={t} />
+            </span>
           </li>
         ))}
       </ol>
 
-      <p className="mt-6 text-[11px] leading-relaxed text-navy-900/45">
-        Beispielrechnung: Einzahlung {chf(werte.sparbetrag)} pro Monat ({chf(r.jahr)} pro Jahr) bis
-        Alter {KONFIG.rentenalter}. Angenommene Rendite nach Kosten p.a. im mittleren Szenario:{" "}
-        {renditen}. Szenarien vor Kosten wie in Versicherungsofferten: tief{" "}
-        {pct(r.szenarien.tief.markt)}, mittel {pct(r.szenarien.mittel.markt)}, hoch{" "}
-        {pct(r.szenarien.hoch.markt)} p.a.
-        {r.split.versicherung > 0 &&
-          "Die 3a-Versicherung kostet je nach Laufzeit rund 1 bis 2 % pro Jahr. Wird sie vorzeitig aufgelöst, liegt der Rückkaufswert in den ersten Jahren unter den einbezahlten Prämien. "}
-        Steuerersparnis geschätzt mit einem Grenzsteuersatz von 15 bis 35 %. Leistungen der
-        3a-Versicherung gemäss Produkt und Vertragsbedingungen. Keine Garantie für zukünftige
-        Erträge, keine Anlageberatung.
-      </p>
+      <p className="mt-6 text-[11px] leading-relaxed text-navy-900/45">{fussnote}</p>
       <button
         type="button"
         onClick={onNeu}

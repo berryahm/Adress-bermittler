@@ -23,6 +23,7 @@ import {
   type Zweck,
 } from "@/lib/hypothek";
 import { KANTONE, schweizerJahr } from "@/lib/saeule3a";
+import type { PdfBericht, PdfBlock } from "@/lib/pdf/bericht";
 import { PHONE_HREF } from "@/lib/site";
 import { abdeckung } from "@/lib/steuern";
 import {
@@ -66,6 +67,8 @@ import {
   IconSpark,
   IconVideo,
 } from "./Icons";
+import { Fett } from "./Fett";
+import { PdfDownload } from "./PdfDownload";
 
 /* ------------------------------------------------------------------ */
 /* Schritte                                                            */
@@ -869,21 +872,17 @@ function TragbarkeitKarte({ t, einkommen }: { t: Tragbarkeit; einkommen: number 
       </dl>
       <Balken quote={t.quote} ampel={t.ampel} />
       <p className="mt-1 text-sm leading-relaxed text-navy-900/70">
-        Das sind <strong className="text-navy-900">{prozent(t.quote)}</strong> deines Bruttoeinkommens von{" "}
-        {chf(einkommen)}. Banken akzeptieren meist bis 33 %.
-        {t.ampel !== "gruen" && ` Dafür bräuchtest du ein Einkommen von rund ${chf(t.noetigesEinkommen)}.`}
+        <Fett text={tragbarkeitText(t, einkommen)} />
       </p>
     </Karte>
   );
 }
 
-function PensionKarte({ p }: { p: NonNullable<ReturnType<typeof kaufCheck>["pension"]> }) {
+function PensionKarte({ p }: { p: Pension }) {
   return (
     <Karte titel="Nach der Pensionierung">
       <p className="mt-1 text-sm leading-relaxed text-navy-900/70">
-        Ab 50 prüfen Banken auch, ob die Kosten mit der Rente tragbar sind. Mit einer Rente von rund{" "}
-        {chf(p.rente)} (Annahme: 60 % deines heutigen Einkommens) und einer Hypothek von {chf(p.hypothek)}{" "}
-        sind es <strong className="text-navy-900">{prozent(p.quote)}</strong>.
+        <Fett text={pensionText(p)} />
       </p>
       <span className={`mt-2 inline-block rounded-full px-2.5 py-0.5 text-xs font-semibold ring-1 ${AMPEL_STIL[p.ampel].badge}`}>
         {LABELS.ampel[p.ampel]}
@@ -948,6 +947,27 @@ function Ergebnis({
     verlaengern: "Hypothekarvertrag, Lohnausweis, Steuererklärung und Pensionskassenausweis",
     erhoehen: "Hypothekarvertrag, Lohnausweis, Steuererklärung und eine Kostenschätzung für dein Projekt",
   }[vorhaben];
+  const treffpunktKlein = treffpunkt.charAt(0).toLowerCase() + treffpunkt.slice(1);
+  const schritte = [
+    `**Wir melden uns** für einen Termin, ${treffpunktKlein}.`,
+    `**Du bringst die Unterlagen mit:** ${unterlagen}.`,
+    "**Wir holen Offerten** bei über 15 Banken ein und verhandeln für dich.",
+    "**Du entscheidest.** Die Beratung ist für dich kostenlos.",
+  ];
+  const fussnote = `Unverbindliche Berechnung nach den Mindestanforderungen der Schweizerischen Bankiervereinigung und üblicher Bankpraxis: kalkulatorischer Zins 5 %, Unterhalt 1 % des Werts, Tragbarkeit bis zu einem Drittel des Bruttoeinkommens. Jede Bank entscheidet selbst. Richtzins ${richtzinsText} für Festhypotheken, Stand ${HYPO.richtzins.stand}, je nach Laufzeit und Bonität. Die Beratung ist für dich kostenlos. Kommt eine Hypothek über uns zustande, werden wir von der Bank entschädigt.`;
+  const bericht = (): PdfBericht => ({
+    dateiname: "finsion-hypotheken-check.pdf",
+    art: "Hypotheken-Check",
+    titel: `Dein Hypotheken-Check, ${kontakt.vorname}`,
+    chips,
+    bloecke: [
+      ...pdfBloecke(vorhaben, werte, basis, treffpunktKlein),
+      { art: "ueberschrift", text: "So geht es weiter" },
+      { art: "schritte", items: schritte },
+    ],
+    rechtliches: [fussnote],
+    kontaktText: `Wir melden uns für deine kostenlose Beratung, ${treffpunktKlein}. Du erreichst uns auch direkt:`,
+  });
 
   return (
     <div className="animate-[fadeIn_.4s_ease-out]">
@@ -977,6 +997,7 @@ function Ergebnis({
           </li>
         ))}
       </ul>
+      <PdfDownload bericht={bericht} className="mt-4" />
 
       {vorhaben === "kauf" && <ErgebnisKauf werte={werte} basis={basis} treffpunkt={treffpunkt} />}
       {vorhaben === "verlaengern" && <ErgebnisVerlaengern werte={werte} basis={basis} treffpunkt={treffpunkt} />}
@@ -984,40 +1005,21 @@ function Ergebnis({
 
       <h4 className="mt-7 font-display text-lg font-semibold text-navy-900">So geht es weiter</h4>
       <ol className="mt-3 grid gap-2.5 text-sm text-navy-900/75">
-        {[
-          <>
-            <b className="text-navy-900">Wir melden uns</b> für einen Termin,{" "}
-            {treffpunkt.charAt(0).toLowerCase() + treffpunkt.slice(1)}.
-          </>,
-          <>
-            <b className="text-navy-900">Du bringst die Unterlagen mit:</b> {unterlagen}.
-          </>,
-          <>
-            <b className="text-navy-900">Wir holen Offerten</b> bei über 15 Banken ein und verhandeln für dich.
-          </>,
-          <>
-            <b className="text-navy-900">Du entscheidest.</b> Die Beratung ist für dich kostenlos.
-          </>,
-        ].map((t, i) => (
+        {schritte.map((t, i) => (
           <li key={i} className="flex items-start gap-3">
             <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-navy-900 text-xs font-semibold text-white">
               {i + 1}
             </span>
-            <span>{t}</span>
+            <span>
+              <Fett text={t} />
+            </span>
           </li>
         ))}
       </ol>
 
       <p className="mt-6 flex items-start gap-2 text-[11px] leading-relaxed text-navy-900/45">
         <IconShield className="mt-0.5 h-3.5 w-3.5 shrink-0" />
-        <span>
-          Unverbindliche Berechnung nach den Mindestanforderungen der Schweizerischen
-          Bankiervereinigung und üblicher Bankpraxis: kalkulatorischer Zins 5 %, Unterhalt 1 % des
-          Werts, Tragbarkeit bis zu einem Drittel des Bruttoeinkommens. Jede Bank entscheidet selbst.
-          Richtzins {richtzinsText} für Festhypotheken, Stand {HYPO.richtzins.stand}, je nach Laufzeit
-          und Bonität. Die Beratung ist für dich kostenlos. Kommt eine Hypothek über uns zustande,
-          werden wir von der Bank entschädigt.
-        </span>
+        <span>{fussnote}</span>
       </p>
       <button
         type="button"
@@ -1050,7 +1052,12 @@ function Status({ punkt, titel, text, kpis, treffpunkt }: { punkt: Ampel; titel:
   );
 }
 
-function ErgebnisKauf({ werte, basis, treffpunkt }: { werte: Werte; basis: Basis; treffpunkt: string }) {
+type StatusKpi = { zahl: string; text: string; sub?: string };
+type Pension = NonNullable<ReturnType<typeof kaufCheck>["pension"]>;
+
+/* Rechnung und Texte je Vorhaben: gleiche Quelle für Seite und PDF */
+
+function kaufModell(werte: Werte, basis: Basis) {
   const preis = zahl(werte.preis);
   const r = kaufCheck({ preis, hart: zahl(werte.hart), pk: zahl(werte.pk), nutzung: werte.nutzung, ...basis });
   const t = r.tragbarkeit;
@@ -1075,7 +1082,7 @@ function ErgebnisKauf({ werte, basis, treffpunkt }: { werte: Werte; basis: Basis
         : t.ampel === "gelb"
           ? "Knapp über der üblichen Grenze. Mit mehr Eigenmitteln oder einem tieferen Preis klappt es eher."
           : "So ist es nach den Regeln der Banken zu teuer. Wir zeigen dir, was es braucht.";
-  const kpis = t
+  const kpis: StatusKpi[] = t
     ? [
         { zahl: prozent(t.quote), text: "Tragbarkeit", sub: "bis 33 %" },
         { zahl: prozent(r.belehnung), text: "Belehnung", sub: "bis 80 %" },
@@ -1085,21 +1092,232 @@ function ErgebnisKauf({ werte, basis, treffpunkt }: { werte: Werte; basis: Basis
         { zahl: prozent(r.eigenmittelQuote), text: "Eigenmittel", sub: "meist ab 25 %" },
         { zahl: prozent(r.belehnung), text: "Belehnung", sub: "meist bis 75 %" },
       ];
+  const punkt: Ampel = eigenmittelFehlen ? "rot" : (t?.ampel ?? "gruen");
+  const maxTitel = werte.objekt === "neubau" ? "So viel Neubau liegt drin" : "So viel Eigenheim liegt drin";
+  const maxText = `${
+    r.selbst
+      ? `Begrenzt durch ${r.begrenztDurch === "tragbarkeit" ? "die Tragbarkeit" : "deine Eigenmittel"}.`
+      : "Mit 25 % Eigenmitteln gerechnet."
+  } ${
+    r.maxPreis >= preis
+      ? `Dein Wunschpreis von ${chf(preis)} liegt im Rahmen.`
+      : `Für ${chf(preis)} braucht es mehr ${r.begrenztDurch === "tragbarkeit" && r.selbst ? "Einkommen oder Eigenmittel" : "Eigenmittel"}.`
+  }`;
+  const eigenmittelHaken = [
+    {
+      ok: r.eigenmittelOk,
+      text: `${prozent(r.eigenmittelQuote)} Eigenmittel, verlangt ${r.selbst ? "mindestens 20 %" : "meist mindestens 25 %"}`,
+    },
+    { ok: r.hartOk, text: `${prozent(r.hartQuote)} ohne Pensionskasse, verlangt mindestens 10 %` },
+  ];
+  const eigenmittelTexte = [
+    "Rechne zusätzlich mit Kaufnebenkosten von etwa 1 bis 5 % des Kaufpreises, je nach Kanton. Sie müssen aus eigenem Geld bezahlt werden.",
+    ...(r.pk > 0
+      ? [
+          "Der Vorbezug aus der Pensionskasse wird besteuert und senkt deine Rente. Nach einem Einkauf ist er 3 Jahre gesperrt. Oft lohnt sich stattdessen eine Verpfändung, das prüfen wir mit dir.",
+        ]
+      : []),
+    ...(!r.selbst
+      ? [
+          "Die Tragbarkeit rechnen Banken hier anders: bei einer Ferienwohnung zusammen mit deiner heutigen Wohnung, bei einem Renditeobjekt mit den Mieteinnahmen. Das prüfen wir mit dir.",
+        ]
+      : []),
+  ];
+  return { preis, r, t, titel, text, kpis, punkt, maxTitel, maxText, eigenmittelHaken, eigenmittelTexte };
+}
+
+function verlaengernModell(werte: Werte, basis: Basis) {
+  const hypothek = zahl(werte.hypothek);
+  const zins = zinsAnteil(werte.zins);
+  const r = verlaengernCheck({
+    hypothek,
+    wert: zahl(werte.wert),
+    zins,
+    ablaufMonat: Number(werte.ablaufMonat),
+    ablaufJahr: Number(werte.ablaufJahr),
+    ...basis,
+  });
+  const ablauf = `${MONATE[Number(werte.ablaufMonat) - 1]} ${werte.ablaufJahr}`;
+  const titel = r.sparenJahr > 0 ? `Bis ${chf(r.sparenJahr)} pro Jahr sparen` : "Rechtzeitig vergleichen";
+  const text =
+    r.ampel === "gruen"
+      ? "Deine Hypothek ist nach den Regeln der Banken tragbar."
+      : r.tragbarkeit.ampel === "gruen"
+        ? "Heute tragbar. Nach der Pensionierung wird es enger, siehe unten."
+        : "Die Tragbarkeit ist knapp. Banken prüfen sie bei der Verlängerung erneut, wir bereiten dich vor.";
+  const kpis: StatusKpi[] = [
+    { zahl: prozent(r.tragbarkeit.quote), text: "Tragbarkeit", sub: "bis 33 %" },
+    { zahl: prozent(r.belehnung), text: "Belehnung", sub: "ideal bis 67 %" },
+    { zahl: r.monateBisAblauf < 0 ? "0" : String(r.monateBisAblauf), text: "Monate", sub: "bis Ablauf" },
+  ];
+  const zeitpunktText =
+    r.zeitpunkt === "abgelaufen"
+      ? `Deine Hypothek ist im ${ablauf} ausgelaufen. Prüfe rasch, zu welchem Zins sie jetzt weiterläuft. Wir holen dir sofort Offerten ein.`
+      : r.zeitpunkt === "jetzt"
+        ? `Deine Hypothek läuft im ${ablauf} aus. Jetzt ist der richtige Zeitpunkt, Offerten einzuholen und dir den Zins zu sichern.`
+        : `Deine Hypothek läuft im ${ablauf} aus. Ab ${MONATE[r.vergleichAb.monat - 1]} ${r.vergleichAb.jahr} lohnt sich der Vergleich. Mit einer Forward-Hypothek kannst du dir einen Zins auch schon früher sichern.`;
+  return { hypothek, zins, r, titel, text, punkt: r.tragbarkeit.ampel, kpis, zeitpunktText };
+}
+
+function erhoehenModell(werte: Werte, basis: Basis) {
+  const erhoehung = zahl(werte.erhoehung);
+  const r = erhoehenCheck({ hypothek: zahl(werte.hypothek), wert: zahl(werte.wert), erhoehung, ...basis });
+  const imRahmen = erhoehung <= r.maxErhoehung;
+  const titel = !r.belehnungOk ? "Belehnung zu hoch" : imRahmen ? "Erhöhung möglich" : LABELS.ampel[r.tragbarkeit.ampel];
+  const text = imRahmen
+    ? r.ampel === "gruen"
+      ? `Eine Erhöhung um ${chf(erhoehung)} ist nach den Regeln der Banken tragbar.`
+      : "Heute tragbar. Nach der Pensionierung wird es enger, siehe unten."
+    : `Möglich sind nach den Regeln der Banken rund ${chf(r.maxErhoehung)}.`;
+  const kpis: StatusKpi[] = [
+    { zahl: prozent(r.tragbarkeit.quote), text: "Tragbarkeit", sub: "bis 33 %" },
+    { zahl: prozent(r.belehnung), text: "Belehnung neu", sub: "bis 80 %" },
+  ];
+  const maxText = `Begrenzt durch ${r.begrenztDurch === "tragbarkeit" ? "die Tragbarkeit" : "die Belehnung von höchstens 80 %"}.${
+    werte.zweck === "energie"
+      ? " Für energetische Sanierungen bieten manche Banken günstigere Konditionen. Die Kosten kannst du zudem oft von den Steuern abziehen."
+      : " Wertvermehrende Investitionen können den Wert deiner Liegenschaft erhöhen, das prüfen wir mit der Bank."
+  }`;
+  return { r, titel, text, punkt: (r.belehnungOk ? r.tragbarkeit.ampel : "rot") as Ampel, kpis, maxText };
+}
+
+/* PDF-Bausteine */
+
+function pdfStatus(m: { punkt: Ampel; titel: string; text: string; kpis: StatusKpi[] }, treffpunktKlein: string): PdfBlock {
+  return {
+    art: "highlight",
+    ampel: m.punkt,
+    titel: m.titel,
+    text: m.text,
+    kpis: m.kpis.map((k) => ({ wert: k.zahl, label: k.text, sub: k.sub })),
+    fuss: `**Kostenlose Beratung:** Wir holen Offerten bei über 15 Banken ein. Termin: ${treffpunktKlein}.`,
+  };
+}
+
+function tragbarkeitText(t: Tragbarkeit, einkommen: number) {
+  return `Das sind **${prozent(t.quote)}** deines Bruttoeinkommens von ${chf(einkommen)}. Banken akzeptieren meist bis 33 %.${
+    t.ampel !== "gruen" ? ` Dafür bräuchtest du ein Einkommen von rund ${chf(t.noetigesEinkommen)}.` : ""
+  }`;
+}
+
+function pdfTragbarkeit(t: Tragbarkeit, einkommen: number): PdfBlock {
+  return {
+    art: "karte",
+    titel: "So rechnet die Bank",
+    zeilen: [
+      { label: "Zins kalkulatorisch 5 %", wert: chf(t.zins) },
+      ...(t.amortisation > 0
+        ? [
+            {
+              label: `Amortisation, ${chf(t.zweiteHypothek)} in ${t.amortJahre} ${t.amortJahre === 1 ? "Jahr" : "Jahren"}`,
+              wert: chf(t.amortisation),
+            },
+          ]
+        : []),
+      { label: "Unterhalt 1 % des Werts", wert: chf(t.unterhalt) },
+      ...(t.verpflichtungen > 0 ? [{ label: "Leasing, Kredite, Alimente", wert: chf(t.verpflichtungen) }] : []),
+      { label: "Total pro Jahr", wert: chf(t.total), fett: true },
+    ],
+    balken: { anteil: t.quote, skala: 0.6, marke: HYPO.tragbarMax, markeText: "33 %", ton: t.ampel },
+    schluss: [tragbarkeitText(t, einkommen)],
+  };
+}
+
+const pensionText = (p: Pension) =>
+  `Ab 50 prüfen Banken auch, ob die Kosten mit der Rente tragbar sind. Mit einer Rente von rund ${chf(p.rente)} (Annahme: 60 % deines heutigen Einkommens) und einer Hypothek von ${chf(p.hypothek)} sind es **${prozent(p.quote)}**.`;
+
+function pdfPension(p: Pension): PdfBlock {
+  return {
+    art: "karte",
+    titel: "Nach der Pensionierung",
+    badge: { text: LABELS.ampel[p.ampel], ton: p.ampel },
+    text: [
+      pensionText(p),
+      ...(p.ampel !== "gruen"
+        ? [
+            "Eine tiefere Hypothek bis zur Pensionierung hilft, zum Beispiel mit einer indirekten Amortisation über die Säule 3a. Wir rechnen das mit deinem Pensionskassenausweis genau.",
+          ]
+        : []),
+    ],
+  };
+}
+
+function pdfBloecke(vorhaben: Vorhaben, werte: Werte, basis: Basis, treffpunktKlein: string): PdfBlock[] {
+  if (vorhaben === "kauf") {
+    const m = kaufModell(werte, basis);
+    const { r, t } = m;
+    return [
+      pdfStatus(m, treffpunktKlein),
+      { art: "karte", titel: m.maxTitel, wert: `bis rund ${chf(r.maxPreis)}`, text: [m.maxText] },
+      ...(r.selbst && t
+        ? [
+            {
+              art: "karte" as const,
+              titel: "Deine Wohnkosten pro Monat",
+              wert: `ab ${chf(r.monatlich.total)}`,
+              zeilen: [
+                { label: `Zins ${richtzinsText}`, wert: chf(r.monatlich.zins) },
+                ...(r.monatlich.amortisation > 0 ? [{ label: "Amortisation", wert: chf(r.monatlich.amortisation) }] : []),
+                { label: "Unterhalt und Nebenkosten", wert: chf(r.monatlich.unterhalt) },
+              ],
+              fuss: `Mit Richtzins ${richtzinsText} für Festhypotheken, Stand ${HYPO.richtzins.stand}.`,
+            },
+          ]
+        : []),
+      ...(t ? [pdfTragbarkeit(t, basis.einkommen)] : []),
+      ...(r.pension ? [pdfPension(r.pension)] : []),
+      { art: "karte", titel: "Deine Eigenmittel", haken: m.eigenmittelHaken, schluss: m.eigenmittelTexte },
+    ];
+  }
+  if (vorhaben === "verlaengern") {
+    const m = verlaengernModell(werte, basis);
+    const { r } = m;
+    return [
+      pdfStatus(m, treffpunktKlein),
+      { art: "karte", titel: "Der richtige Zeitpunkt", text: [m.zeitpunktText] },
+      r.sparenJahr > 0
+        ? {
+            art: "karte",
+            titel: "Dein Sparpotenzial",
+            zeilen: [
+              { label: `Heute ${prozent(m.zins, 2)}`, wert: `${chf(m.hypothek * m.zins)} pro Jahr` },
+              { label: `Mit Richtzins ${richtzinsText}`, wert: `${chf(m.hypothek * HYPO.richtzins.fest)} pro Jahr` },
+              { label: "Weniger Zins", wert: `bis ${chf(r.sparenJahr)} pro Jahr`, fett: true },
+            ],
+            schluss: [`Über 5 Jahre sind das bis zu ${chf(r.sparenJahr * 5)}.`],
+            fuss: `Richtzins ${richtzinsText} für Festhypotheken, Stand ${HYPO.richtzins.stand}. Der effektive Zins hängt von Laufzeit, Belehnung und Bonität ab.`,
+          }
+        : {
+            art: "karte",
+            titel: "Dein Sparpotenzial",
+            text: [
+              `Dein Zins liegt bereits unter dem Richtzins von ${richtzinsText}. Wir prüfen, ob SARON oder eine Festhypothek bei der Verlängerung günstiger ist.`,
+            ],
+            fuss: `Richtzins ${richtzinsText} für Festhypotheken, Stand ${HYPO.richtzins.stand}. Der effektive Zins hängt von Laufzeit, Belehnung und Bonität ab.`,
+          },
+      pdfTragbarkeit(r.tragbarkeit, basis.einkommen),
+      ...(r.pension ? [pdfPension(r.pension)] : []),
+    ];
+  }
+  const m = erhoehenModell(werte, basis);
+  return [
+    pdfStatus(m, treffpunktKlein),
+    { art: "karte", titel: "So viel kannst du erhöhen", wert: `bis rund ${chf(m.r.maxErhoehung)}`, text: [m.maxText] },
+    pdfTragbarkeit(m.r.tragbarkeit, basis.einkommen),
+    ...(m.r.pension ? [pdfPension(m.r.pension)] : []),
+  ];
+}
+
+function ErgebnisKauf({ werte, basis, treffpunkt }: { werte: Werte; basis: Basis; treffpunkt: string }) {
+  const { r, t, titel, text, kpis, punkt, maxTitel, maxText, eigenmittelHaken, eigenmittelTexte } = kaufModell(werte, basis);
 
   return (
     <>
-      <Status punkt={eigenmittelFehlen ? "rot" : (t?.ampel ?? "gruen")} titel={titel} text={text} kpis={kpis} treffpunkt={treffpunkt} />
+      <Status punkt={punkt} titel={titel} text={text} kpis={kpis} treffpunkt={treffpunkt} />
 
-      <Karte titel={werte.objekt === "neubau" ? "So viel Neubau liegt drin" : "So viel Eigenheim liegt drin"}>
+      <Karte titel={maxTitel}>
         <p className="mt-1 font-display text-2xl font-semibold tabular-nums text-navy-900">bis rund {chf(r.maxPreis)}</p>
-        <p className="mt-1 text-sm leading-relaxed text-navy-900/70">
-          {r.selbst
-            ? `Begrenzt durch ${r.begrenztDurch === "tragbarkeit" ? "die Tragbarkeit" : "deine Eigenmittel"}.`
-            : "Mit 25 % Eigenmitteln gerechnet."}{" "}
-          {r.maxPreis >= preis
-            ? `Dein Wunschpreis von ${chf(preis)} liegt im Rahmen.`
-            : `Für ${chf(preis)} braucht es mehr ${r.begrenztDurch === "tragbarkeit" && r.selbst ? "Einkommen oder Eigenmittel" : "Eigenmittel"}.`}
-        </p>
+        <p className="mt-1 text-sm leading-relaxed text-navy-900/70">{maxText}</p>
       </Karte>
 
       {r.selbst && t && (
@@ -1121,32 +1339,18 @@ function ErgebnisKauf({ werte, basis, treffpunkt }: { werte: Werte; basis: Basis
 
       <Karte titel="Deine Eigenmittel">
         <ul className="mt-2 grid gap-1.5 text-sm text-navy-900/75">
-          <li className="flex items-start gap-2">
-            <Haken ok={r.eigenmittelOk} />
-            {prozent(r.eigenmittelQuote)} Eigenmittel, verlangt {r.selbst ? "mindestens 20 %" : "meist mindestens 25 %"}
-          </li>
-          <li className="flex items-start gap-2">
-            <Haken ok={r.hartOk} />
-            {prozent(r.hartQuote)} ohne Pensionskasse, verlangt mindestens 10 %
-          </li>
+          {eigenmittelHaken.map((h) => (
+            <li key={h.text} className="flex items-start gap-2">
+              <Haken ok={h.ok} />
+              {h.text}
+            </li>
+          ))}
         </ul>
-        <p className="mt-2 text-sm leading-relaxed text-navy-900/70">
-          Rechne zusätzlich mit Kaufnebenkosten von etwa 1 bis 5 % des Kaufpreises, je nach Kanton.
-          Sie müssen aus eigenem Geld bezahlt werden.
-        </p>
-        {r.pk > 0 && (
-          <p className="mt-2 text-sm leading-relaxed text-navy-900/70">
-            Der Vorbezug aus der Pensionskasse wird besteuert und senkt deine Rente. Nach einem
-            Einkauf ist er 3 Jahre gesperrt. Oft lohnt sich stattdessen eine Verpfändung, das
-            prüfen wir mit dir.
+        {eigenmittelTexte.map((t) => (
+          <p key={t} className="mt-2 text-sm leading-relaxed text-navy-900/70">
+            {t}
           </p>
-        )}
-        {!r.selbst && (
-          <p className="mt-2 text-sm leading-relaxed text-navy-900/70">
-            Die Tragbarkeit rechnen Banken hier anders: bei einer Ferienwohnung zusammen mit deiner
-            heutigen Wohnung, bei einem Renditeobjekt mit den Mieteinnahmen. Das prüfen wir mit dir.
-          </p>
-        )}
+        ))}
       </Karte>
     </>
   );
@@ -1166,46 +1370,13 @@ function Haken({ ok }: { ok: boolean }) {
 }
 
 function ErgebnisVerlaengern({ werte, basis, treffpunkt }: { werte: Werte; basis: Basis; treffpunkt: string }) {
-  const hypothek = zahl(werte.hypothek);
-  const zins = zinsAnteil(werte.zins);
-  const r = verlaengernCheck({
-    hypothek,
-    wert: zahl(werte.wert),
-    zins,
-    ablaufMonat: Number(werte.ablaufMonat),
-    ablaufJahr: Number(werte.ablaufJahr),
-    ...basis,
-  });
-  const ablauf = `${MONATE[Number(werte.ablaufMonat) - 1]} ${werte.ablaufJahr}`;
-  const titel = r.sparenJahr > 0 ? `Bis ${chf(r.sparenJahr)} pro Jahr sparen` : "Rechtzeitig vergleichen";
-  const text =
-    r.ampel === "gruen"
-      ? "Deine Hypothek ist nach den Regeln der Banken tragbar."
-      : r.tragbarkeit.ampel === "gruen"
-        ? "Heute tragbar. Nach der Pensionierung wird es enger, siehe unten."
-        : "Die Tragbarkeit ist knapp. Banken prüfen sie bei der Verlängerung erneut, wir bereiten dich vor.";
+  const { hypothek, zins, r, titel, text, punkt, kpis, zeitpunktText } = verlaengernModell(werte, basis);
   return (
     <>
-      <Status
-        punkt={r.tragbarkeit.ampel}
-        titel={titel}
-        text={text}
-        treffpunkt={treffpunkt}
-        kpis={[
-          { zahl: prozent(r.tragbarkeit.quote), text: "Tragbarkeit", sub: "bis 33 %" },
-          { zahl: prozent(r.belehnung), text: "Belehnung", sub: "ideal bis 67 %" },
-          { zahl: r.monateBisAblauf < 0 ? "0" : String(r.monateBisAblauf), text: "Monate", sub: "bis Ablauf" },
-        ]}
-      />
+      <Status punkt={punkt} titel={titel} text={text} treffpunkt={treffpunkt} kpis={kpis} />
 
       <Karte titel="Der richtige Zeitpunkt">
-        <p className="mt-1 text-sm leading-relaxed text-navy-900/70">
-          {r.zeitpunkt === "abgelaufen"
-            ? `Deine Hypothek ist im ${ablauf} ausgelaufen. Prüfe rasch, zu welchem Zins sie jetzt weiterläuft. Wir holen dir sofort Offerten ein.`
-            : r.zeitpunkt === "jetzt"
-              ? `Deine Hypothek läuft im ${ablauf} aus. Jetzt ist der richtige Zeitpunkt, Offerten einzuholen und dir den Zins zu sichern.`
-              : `Deine Hypothek läuft im ${ablauf} aus. Ab ${MONATE[r.vergleichAb.monat - 1]} ${r.vergleichAb.jahr} lohnt sich der Vergleich. Mit einer Forward-Hypothek kannst du dir einen Zins auch schon früher sichern.`}
-        </p>
+        <p className="mt-1 text-sm leading-relaxed text-navy-900/70">{zeitpunktText}</p>
       </Karte>
 
       <Karte titel="Dein Sparpotenzial">
@@ -1239,36 +1410,14 @@ function ErgebnisVerlaengern({ werte, basis, treffpunkt }: { werte: Werte; basis
 }
 
 function ErgebnisErhoehen({ werte, basis, treffpunkt }: { werte: Werte; basis: Basis; treffpunkt: string }) {
-  const erhoehung = zahl(werte.erhoehung);
-  const r = erhoehenCheck({ hypothek: zahl(werte.hypothek), wert: zahl(werte.wert), erhoehung, ...basis });
-  const imRahmen = erhoehung <= r.maxErhoehung;
-  const titel = !r.belehnungOk ? "Belehnung zu hoch" : imRahmen ? "Erhöhung möglich" : LABELS.ampel[r.tragbarkeit.ampel];
-  const text = imRahmen
-    ? r.ampel === "gruen"
-      ? `Eine Erhöhung um ${chf(erhoehung)} ist nach den Regeln der Banken tragbar.`
-      : "Heute tragbar. Nach der Pensionierung wird es enger, siehe unten."
-    : `Möglich sind nach den Regeln der Banken rund ${chf(r.maxErhoehung)}.`;
+  const { r, titel, text, punkt, kpis, maxText } = erhoehenModell(werte, basis);
   return (
     <>
-      <Status
-        punkt={r.belehnungOk ? r.tragbarkeit.ampel : "rot"}
-        titel={titel}
-        text={text}
-        treffpunkt={treffpunkt}
-        kpis={[
-          { zahl: prozent(r.tragbarkeit.quote), text: "Tragbarkeit", sub: "bis 33 %" },
-          { zahl: prozent(r.belehnung), text: "Belehnung neu", sub: "bis 80 %" },
-        ]}
-      />
+      <Status punkt={punkt} titel={titel} text={text} treffpunkt={treffpunkt} kpis={kpis} />
 
       <Karte titel="So viel kannst du erhöhen">
         <p className="mt-1 font-display text-2xl font-semibold tabular-nums text-navy-900">bis rund {chf(r.maxErhoehung)}</p>
-        <p className="mt-1 text-sm leading-relaxed text-navy-900/70">
-          Begrenzt durch {r.begrenztDurch === "tragbarkeit" ? "die Tragbarkeit" : "die Belehnung von höchstens 80 %"}.
-          {werte.zweck === "energie" &&
-            " Für energetische Sanierungen bieten manche Banken günstigere Konditionen. Die Kosten kannst du zudem oft von den Steuern abziehen."}
-          {werte.zweck !== "energie" && " Wertvermehrende Investitionen können den Wert deiner Liegenschaft erhöhen, das prüfen wir mit der Bank."}
-        </p>
+        <p className="mt-1 text-sm leading-relaxed text-navy-900/70">{maxText}</p>
       </Karte>
 
       <TragbarkeitKarte t={r.tragbarkeit} einkommen={basis.einkommen} />

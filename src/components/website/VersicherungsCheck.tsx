@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { submitVersicherungsLead } from "@/app/(website)/versicherung-actions";
 import { COMPANY } from "@/lib/constants";
 import { KANTONE } from "@/lib/saeule3a";
+import type { PdfBericht, Ton } from "@/lib/pdf/bericht";
 import { PHONE_HREF } from "@/lib/site";
 import {
   BESONDERES_OPTIONEN,
@@ -29,6 +30,8 @@ import {
   IconShield,
   IconVideo,
 } from "./Icons";
+import { Fett } from "./Fett";
+import { PdfDownload } from "./PdfDownload";
 
 /* ------------------------------------------------------------------ */
 /* Helfer                                                              */
@@ -908,6 +911,14 @@ const STATUS_STIL: Record<Status, string> = {
   optional: "bg-mist-100 text-navy-900/60 ring-mist-200",
 };
 
+const STATUS_TON: Record<Status, Ton> = {
+  luecke: "rot",
+  doppelt: "gelb",
+  pruefen: "blau",
+  ok: "gruen",
+  optional: "grau",
+};
+
 function Ergebnis({
   werte,
   ort,
@@ -933,6 +944,85 @@ function Ergebnis({
     ort.kanton,
   );
   const treffpunkt = werte.treffpunkt ? LABELS.treffpunkt[werte.treffpunkt] : "";
+  const treffpunktKlein = treffpunkt.charAt(0).toLowerCase() + treffpunkt.slice(1);
+  const chips = [
+    LABELS.wohnform[werte.wohnform!],
+    `${werte.zimmer === 6 ? "6+" : werte.zimmer} Zimmer`,
+    `${werte.personen === 5 ? "5+" : werte.personen} ${werte.personen === 1 ? "Person" : "Personen"}`,
+    `${ort.ort} (${ort.kanton})`,
+  ];
+  const summeText =
+    summe === null
+      ? null
+      : r.kuerzung !== null
+        ? `Du bist mit ${chf(summe)} möglicherweise unterversichert. Bei einem Schaden von ${chf(10000)} würde die Versicherung dann nur rund ${chf(r.kuerzung)} zahlen.`
+        : summe > r.richtwert.hoch
+          ? `Deine Summe von ${chf(summe)} liegt über dem Richtwert. Das passt, wenn deine Einrichtung so viel wert ist. Sonst zahlst du vielleicht zu viel Prämie.`
+          : `Deine Summe von ${chf(summe)} liegt im Bereich des Richtwerts.`;
+  const schritte = [
+    `**Wir melden uns** für einen Termin, ${treffpunktKlein}.`,
+    "**Du zeigst uns deine Policen**, auf Papier oder digital.",
+    "**Wir vergleichen** und holen Offerten ein. Du entscheidest.",
+  ];
+
+  const bericht = (): PdfBericht => {
+    const statusItem = (pkt: (typeof r.punkte)[number]) => ({
+      titel: pkt.titel,
+      text: pkt.text,
+      status: LABELS.status[pkt.status],
+      ton: STATUS_TON[pkt.status],
+      pflicht: pkt.stufe === "pflicht",
+    });
+    const bedarf = r.punkte.filter((p) => p.status === "luecke" || p.status === "doppelt" || p.status === "pruefen");
+    const rest = r.punkte.filter((p) => p.status === "ok" || p.status === "optional");
+    return {
+      dateiname: "finsion-versicherungs-check.pdf",
+      art: "Versicherungs-Check",
+      titel: `Dein Versicherungs-Check, ${werte.vorname}`,
+      chips,
+      bloecke: [
+        {
+          art: "highlight",
+          label: "Dein Ergebnis",
+          kpis: [
+            { wert: String(r.luecken), label: r.luecken === 1 ? "Lücke" : "Lücken" },
+            { wert: String(r.doppelt + r.pruefen), label: "prüfen" },
+            { wert: String(r.ok), label: "abgedeckt" },
+          ],
+          fuss: `**Kostenloser Policen-Check:** Wir schauen alle Policen mit dir an, schliessen Lücken und holen passende Angebote ein. Termin: ${treffpunktKlein}.`,
+        },
+        { art: "ueberschrift", text: "Dein Optimierungsbedarf" },
+        bedarf.length
+          ? { art: "status", items: bedarf.map(statusItem) }
+          : {
+              art: "hinweis",
+              text: "Nach deinen Angaben sind die wichtigsten Risiken abgedeckt. Beim Policen-Check prüfen wir trotzdem Summen, Selbstbehalte und Prämien.",
+            },
+        ...(r.unsicher
+          ? [{ art: "hinweis" as const, text: "Du weisst nicht genau, was du hast? Kein Problem: Beim Policen-Check schauen wir alles zusammen an." }]
+          : []),
+        {
+          art: "karte",
+          titel: "Richtwert für deine Hausratsumme",
+          wert: `${chf(r.richtwert.tief)} bis ${fmt(r.richtwert.hoch)}`,
+          text: summeText ? [r.kuerzung !== null ? `**${summeText}**` : summeText] : undefined,
+          fuss: "Grober Richtwert nach Zimmern, Personen und Einrichtung. Die genaue Summe bestimmen wir mit dir.",
+        },
+        ...(rest.length
+          ? [
+              { art: "ueberschrift" as const, text: "Bereits abgedeckt und optional" },
+              { art: "status" as const, items: rest.map(statusItem) },
+            ]
+          : []),
+        { art: "ueberschrift", text: "So geht es weiter" },
+        { art: "schritte", items: schritte },
+      ],
+      rechtliches: [
+        "Allgemeine Einschätzung ohne Gewähr, keine Beratung im Einzelfall. Der Policen-Check ist für dich kostenlos. Schliesst du über uns eine Versicherung ab, werden wir von der Versicherungsgesellschaft entschädigt (Courtage).",
+      ],
+      kontaktText: `Wir melden uns für deinen kostenlosen Policen-Check, ${treffpunktKlein}. Du erreichst uns auch direkt:`,
+    };
+  };
 
   return (
     <div className="animate-[fadeIn_.4s_ease-out]">
@@ -957,17 +1047,13 @@ function Ergebnis({
       </div>
 
       <ul className="mt-4 flex flex-wrap gap-2 text-xs font-medium text-navy-900/75">
-        {[
-          LABELS.wohnform[werte.wohnform!],
-          `${werte.zimmer === 6 ? "6+" : werte.zimmer} Zimmer`,
-          `${werte.personen === 5 ? "5+" : werte.personen} ${werte.personen === 1 ? "Person" : "Personen"}`,
-          `${ort.ort} (${ort.kanton})`,
-        ].map((c) => (
+        {chips.map((c) => (
           <li key={c} className="rounded-full bg-mist-100 px-3 py-1">
             {c}
           </li>
         ))}
       </ul>
+      <PdfDownload bericht={bericht} className="mt-4" />
 
       <div className="mt-5 rounded-3xl bg-navy-900 p-5 text-white">
         <p className="text-sm text-white/70">Dein Ergebnis</p>
@@ -996,17 +1082,11 @@ function Ergebnis({
           <span className="whitespace-nowrap">{chf(r.richtwert.tief)}</span>{" "}
           <span className="whitespace-nowrap">bis {fmt(r.richtwert.hoch)}</span>
         </p>
-        {summe !== null &&
+        {summeText &&
           (r.kuerzung !== null ? (
-            <p className="mt-2 rounded-xl bg-red-50 px-3 py-2 text-sm leading-relaxed text-red-800">
-              {`Du bist mit ${chf(summe)} möglicherweise unterversichert. Bei einem Schaden von ${chf(10000)} würde die Versicherung dann nur rund ${chf(r.kuerzung)} zahlen.`}
-            </p>
+            <p className="mt-2 rounded-xl bg-red-50 px-3 py-2 text-sm leading-relaxed text-red-800">{summeText}</p>
           ) : (
-            <p className="mt-2 text-sm text-navy-900/70">
-              {summe > r.richtwert.hoch
-                ? `Deine Summe von ${chf(summe)} liegt über dem Richtwert. Das passt, wenn deine Einrichtung so viel wert ist. Sonst zahlst du vielleicht zu viel Prämie.`
-                : `Deine Summe von ${chf(summe)} liegt im Bereich des Richtwerts.`}
-            </p>
+            <p className="mt-2 text-sm text-navy-900/70">{summeText}</p>
           ))}
         <p className="mt-2 text-xs text-navy-900/55">
           Grober Richtwert nach Zimmern, Personen und Einrichtung. Die genaue Summe bestimmen wir
@@ -1040,23 +1120,14 @@ function Ergebnis({
 
       <h4 className="mt-7 font-display text-lg font-semibold text-navy-900">So geht es weiter</h4>
       <ol className="mt-3 grid gap-2.5 text-sm text-navy-900/75">
-        {[
-          <>
-            <b className="text-navy-900">Wir melden uns</b> für einen Termin,{" "}
-            {treffpunkt.charAt(0).toLowerCase() + treffpunkt.slice(1)}.
-          </>,
-          <>
-            <b className="text-navy-900">Du zeigst uns deine Policen</b>, auf Papier oder digital.
-          </>,
-          <>
-            <b className="text-navy-900">Wir vergleichen</b> und holen Offerten ein. Du entscheidest.
-          </>,
-        ].map((t, i) => (
+        {schritte.map((t, i) => (
           <li key={i} className="flex items-start gap-3">
             <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-navy-900 text-xs font-semibold text-white">
               {i + 1}
             </span>
-            <span>{t}</span>
+            <span>
+              <Fett text={t} />
+            </span>
           </li>
         ))}
       </ol>

@@ -21,6 +21,7 @@ import {
   type Treffpunkt,
 } from "@/lib/kmu";
 import { KANTONE, schweizerJahr } from "@/lib/saeule3a";
+import type { PdfBericht, Ton } from "@/lib/pdf/bericht";
 import { PHONE_HREF } from "@/lib/site";
 import { abdeckung } from "@/lib/steuern";
 import {
@@ -60,6 +61,8 @@ import {
   IconUsers,
   IconVideo,
 } from "./Icons";
+import { Fett } from "./Fett";
+import { PdfDownload } from "./PdfDownload";
 
 /* ------------------------------------------------------------------ */
 /* Schritte                                                            */
@@ -606,6 +609,14 @@ function Schrittinhalt({
 /* ------------------------------------------------------------------ */
 /* Ergebnis                                                            */
 /* ------------------------------------------------------------------ */
+const STATUS_TON: Record<Status, Ton> = {
+  luecke: "rot",
+  einplanen: "gelb",
+  pruefen: "blau",
+  ok: "gruen",
+  optional: "grau",
+};
+
 const STATUS_STIL: Record<Status, string> = {
   luecke: "bg-red-50 text-red-800 ring-red-200",
   einplanen: "bg-sun-400/20 text-navy-900 ring-sun-400/40",
@@ -673,6 +684,96 @@ function Ergebnis({
     `${ort.ort} (${ort.kanton})`,
   ].filter((c): c is string => !!c);
 
+  const treffpunktKlein = treffpunkt.charAt(0).toLowerCase() + treffpunkt.slice(1);
+  const kpis = [
+    { zahl: r.offen, text: gruendung ? "einplanen" : r.offen === 1 ? "Lücke" : "Lücken" },
+    gruendung ? { zahl: r.pflicht, text: "Pflicht" } : { zahl: r.pruefen, text: "prüfen" },
+    { zahl: gruendung ? (r.branche ? r.branche.punkte.length : 0) : r.ok, text: gruendung ? "Branchentipps" : "vorhanden" },
+  ];
+  const erstanalyse = `**Kostenlose Erstanalyse:** Wir prüfen Versicherungen und Vorsorge deines Unternehmens und erstellen ein Konzept mit klaren Empfehlungen. Termin: ${treffpunktKlein}.`;
+  const bvgText = `Pflicht für Mitarbeitende ab einem Jahreslohn über ${chf(r.bvg.eintritt)} (${r.bvg.jahr}). Als Faustregel kostet die Pensionskasse 12 bis 18 % der versicherten Löhne. Der Arbeitgeber zahlt mindestens die Hälfte. Wir vergleichen über 50 Pensionskassen, bei gleichen Leistungen oft günstiger.`;
+  const gruendungHinweis =
+    "Die Begleitung bei der Gründung ist kostenpflichtig. Den Preis besprechen wir mit dir, bevor wir starten.";
+  const schritte = [
+    `**Kostenlose Erstanalyse**, ${treffpunktKlein}. Wir melden uns für einen Termin.`,
+    "**Individuelles Konzept** mit klaren Empfehlungen und transparenten Kosten.",
+    "**Umsetzung und Betreuung**, mit jährlichem Review und Anpassungen.",
+  ];
+  const fussnote = `Allgemeine Einschätzung ohne Gewähr, keine Beratung im Einzelfall. Analyse und Beratung zu Versicherungen und Vorsorge sind für dich kostenlos. Kommt über uns ein Vertrag zustande, werden wir vom Versicherer oder von der Pensionskasse entschädigt (Courtage). Die Begleitung bei der Firmengründung verrechnen wir individuell.`;
+
+  const bericht = (): PdfBericht => {
+    const item = (pkt: (typeof r.punkte)[number]) => ({
+      titel: pkt.titel,
+      text: pkt.text,
+      status: LABELS.status[pkt.status],
+      ton: STATUS_TON[pkt.status],
+      pflicht: pkt.stufe === "pflicht",
+    });
+    const bedarf = r.punkte.filter((p) => p.status === "luecke" || p.status === "einplanen" || p.status === "pruefen");
+    const rest = r.punkte.filter((p) => p.status === "ok" || p.status === "optional");
+    return {
+      dateiname: "finsion-kmu-check.pdf",
+      art: "KMU-Check",
+      titel: `Dein KMU-Check, ${kontakt.vorname}`,
+      chips,
+      bloecke: [
+        {
+          art: "highlight",
+          label: "Dein Ergebnis",
+          kpis: kpis.map((k) => ({ wert: String(k.zahl), label: k.text })),
+          fuss: erstanalyse,
+        },
+        ...(r.angestellt ? [{ art: "karte" as const, titel: "Pensionskasse für deine Angestellten", text: [bvgText] }] : []),
+        ...(gruendung
+          ? [
+              { art: "ueberschrift" as const, text: "Das brauchst du ab dem Start" },
+              { art: "status" as const, items: r.punkte.map(item) },
+            ]
+          : [
+              { art: "ueberschrift" as const, text: "Dein Optimierungsbedarf" },
+              bedarf.length
+                ? { art: "status" as const, items: bedarf.map(item) }
+                : {
+                    art: "hinweis" as const,
+                    text: "Nach deinen Angaben sind die wichtigsten Risiken abgedeckt. Bei der Erstanalyse prüfen wir trotzdem Summen, Leistungen und Prämien.",
+                  },
+              ...(rest.length
+                ? [
+                    { art: "ueberschrift" as const, text: "Bereits vorhanden und optional" },
+                    { art: "status" as const, items: rest.map(item) },
+                  ]
+                : []),
+            ]),
+        ...(r.unsicher
+          ? [
+              {
+                art: "hinweis" as const,
+                text: "Du weisst nicht genau, was dein Unternehmen hat? Kein Problem: Bei der Erstanalyse schauen wir alle Policen zusammen an.",
+              },
+            ]
+          : []),
+        ...(r.branche ? [{ art: "karte" as const, titel: `Für ${r.branche.titel} prüfen wir zusätzlich`, punkte: r.branche.punkte }] : []),
+        ...(zeigeStartup
+          ? [{ art: "karte" as const, titel: "Dein Start-up-Paket", punkte: LEISTUNGEN.find((l) => l.id === "startup")!.punkte }]
+          : []),
+        ...(zeigeGruendung
+          ? [
+              {
+                art: "karte" as const,
+                titel: "So begleiten wir dich bei der Gründung",
+                punkte: LEISTUNGEN.find((l) => l.id === "gruendung")!.punkte,
+                schluss: [gruendungHinweis],
+              },
+            ]
+          : []),
+        { art: "ueberschrift", text: "So geht es weiter" },
+        { art: "schritte", items: schritte },
+      ],
+      rechtliches: [fussnote],
+      kontaktText: `Wir melden uns für deine kostenlose Erstanalyse, ${treffpunktKlein}. Du erreichst uns auch direkt:`,
+    };
+  };
+
   return (
     <div className="animate-[fadeIn_.4s_ease-out]">
       {gesendet === false && (
@@ -701,15 +802,12 @@ function Ergebnis({
           </li>
         ))}
       </ul>
+      <PdfDownload bericht={bericht} className="mt-4" />
 
       <div className="mt-5 rounded-3xl bg-navy-900 p-5 text-white">
         <p className="text-sm text-white/70">Dein Ergebnis</p>
         <dl className="mt-3 grid grid-cols-3 gap-2">
-          {[
-            { zahl: r.offen, text: gruendung ? "einplanen" : r.offen === 1 ? "Lücke" : "Lücken" },
-            gruendung ? { zahl: r.pflicht, text: "Pflicht" } : { zahl: r.pruefen, text: "prüfen" },
-            { zahl: gruendung ? (r.branche ? r.branche.punkte.length : 0) : r.ok, text: gruendung ? "Branchentipps" : "vorhanden" },
-          ].map((k) => (
+          {kpis.map((k) => (
             <div key={k.text} className="flex flex-col-reverse justify-end rounded-2xl bg-white/[0.07] px-3 py-3">
               <dt className="text-xs text-white/70">{k.text}</dt>
               <dd className="font-display text-3xl font-semibold tabular-nums">{k.zahl}</dd>
@@ -717,20 +815,13 @@ function Ergebnis({
           ))}
         </dl>
         <p className="mt-4 border-t border-white/15 pt-4 text-sm leading-relaxed text-white/80">
-          <strong className="text-white">Kostenlose Erstanalyse:</strong> Wir prüfen Versicherungen und
-          Vorsorge deines Unternehmens und erstellen ein Konzept mit klaren Empfehlungen. Termin:{" "}
-          {treffpunkt.charAt(0).toLowerCase() + treffpunkt.slice(1)}.
+          <Fett text={erstanalyse} className="text-white" />
         </p>
       </div>
 
       {r.angestellt && (
         <Karte titel="Pensionskasse für deine Angestellten">
-          <p className="mt-1 text-sm leading-relaxed text-navy-900/70">
-            Pflicht für Mitarbeitende ab einem Jahreslohn über {chf(r.bvg.eintritt)} ({r.bvg.jahr}). Als
-            Faustregel kostet die Pensionskasse 12 bis 18 % der versicherten Löhne. Der Arbeitgeber
-            zahlt mindestens die Hälfte. Wir vergleichen über 50 Pensionskassen, bei
-            gleichen Leistungen oft günstiger.
-          </p>
+          <p className="mt-1 text-sm leading-relaxed text-navy-900/70">{bvgText}</p>
         </Karte>
       )}
 
@@ -775,32 +866,20 @@ function Ergebnis({
       {zeigeGruendung && (
         <Karte titel="So begleiten wir dich bei der Gründung">
           <Liste punkte={LEISTUNGEN.find((l) => l.id === "gruendung")!.punkte} />
-          <p className="mt-2 text-sm leading-relaxed text-navy-900/70">
-            Die Begleitung bei der Gründung ist kostenpflichtig. Den Preis besprechen wir mit dir,
-            bevor wir starten.
-          </p>
+          <p className="mt-2 text-sm leading-relaxed text-navy-900/70">{gruendungHinweis}</p>
         </Karte>
       )}
 
       <h4 className="mt-7 font-display text-lg font-semibold text-navy-900">So geht es weiter</h4>
       <ol className="mt-3 grid gap-2.5 text-sm text-navy-900/75">
-        {[
-          <>
-            <b className="text-navy-900">Kostenlose Erstanalyse</b>,{" "}
-            {treffpunkt.charAt(0).toLowerCase() + treffpunkt.slice(1)}. Wir melden uns für einen Termin.
-          </>,
-          <>
-            <b className="text-navy-900">Individuelles Konzept</b> mit klaren Empfehlungen und transparenten Kosten.
-          </>,
-          <>
-            <b className="text-navy-900">Umsetzung und Betreuung</b>, mit jährlichem Review und Anpassungen.
-          </>,
-        ].map((t, i) => (
+        {schritte.map((t, i) => (
           <li key={i} className="flex items-start gap-3">
             <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-navy-900 text-xs font-semibold text-white">
               {i + 1}
             </span>
-            <span>{t}</span>
+            <span>
+              <Fett text={t} />
+            </span>
           </li>
         ))}
       </ol>

@@ -2,9 +2,11 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import type { PdfBericht, Ton } from "@/lib/pdf/bericht";
 import { HOME_PATH, SERVICES, type ServiceId } from "@/lib/site";
 import { PREFILL_EVENT, type PrefillDetail } from "./CallbackForm";
 import { IconArrowRight, IconRestart } from "./Icons";
+import { PdfDownload } from "./PdfDownload";
 import { ServiceIllustration } from "./Illustrations";
 
 type Answers = {
@@ -226,6 +228,8 @@ function recommend(a: Answers): Reco[] {
   return r.sort((x, y) => order[x.priority] - order[y.priority]).slice(0, 6);
 }
 
+const PRIORITY_TON: Record<Priority, Ton> = { hoch: "navy", mittel: "blau", tipp: "grau" };
+
 const PRIORITY_STYLE: Record<Priority, { label: string; cls: string }> = {
   hoch: { label: "Hohes Potenzial", cls: "bg-navy-900 text-white" },
   mittel: { label: "Lohnt sich", cls: "bg-sky-200 text-navy-900" },
@@ -253,6 +257,48 @@ export function FinanzCheck() {
     const recos = recommend(answers);
     const high = recos.filter((r) => r.priority === "hoch").length;
 
+    const titel =
+      high > 0 ? `${high} ${high === 1 ? "Thema" : "Themen"} mit hohem Potenzial` : "Gut aufgestellt, mit ein paar Tipps";
+    const bericht = (): PdfBericht => ({
+      dateiname: "finsion-finanz-check.pdf",
+      art: "Finanz-Check",
+      titel: "Dein Finanz-Check",
+      bloecke: [
+        {
+          art: "highlight",
+          label: "Dein Ergebnis",
+          titel,
+          text: "Basierend auf deinen Antworten. Im kostenlosen Erstgespräch rechnen wir konkret durch, was das für dich bedeutet.",
+        },
+        { art: "ueberschrift", text: "Deine Themen" },
+        {
+          art: "status",
+          items: recos.map((r) => ({
+            titel: r.title,
+            text: r.text,
+            status: PRIORITY_STYLE[r.priority].label,
+            ton: PRIORITY_TON[r.priority],
+          })),
+        },
+        { art: "ueberschrift", text: "Deine Antworten" },
+        {
+          art: "tabelle",
+          spalten: [
+            { titel: "Frage", anteil: 3 },
+            { titel: "Antwort", anteil: 2, fett: true },
+          ],
+          zeilen: QUESTIONS.filter((q) => answers[q.id]).map((q) => ({
+            zellen: [q.q, q.options.find((o) => o.value === answers[q.id])?.label ?? ""],
+          })),
+        },
+      ],
+      rechtliches: [
+        "Allgemeine Einschätzung auf Basis deiner Antworten, ohne Gewähr und keine Beratung im Einzelfall.",
+      ],
+      kontaktText:
+        "Im kostenlosen Erstgespräch rechnen wir konkret durch, was das für dich bedeutet. So erreichst du uns:",
+    });
+
     const discuss = () => {
       const detail: PrefillDetail = {
         topic: "check",
@@ -270,24 +316,23 @@ export function FinanzCheck() {
             <p className="text-sm font-semibold uppercase tracking-[0.14em] text-navy-900/50">
               Dein Ergebnis
             </p>
-            <h3 className="mt-2 font-display text-3xl font-semibold text-navy-900 sm:text-4xl">
-              {high > 0
-                ? `${high} ${high === 1 ? "Thema" : "Themen"} mit hohem Potenzial`
-                : "Gut aufgestellt, mit ein paar Tipps"}
-            </h3>
+            <h3 className="mt-2 font-display text-3xl font-semibold text-navy-900 sm:text-4xl">{titel}</h3>
             <p className="mt-2 max-w-xl text-navy-900/65">
               Basierend auf deinen Antworten. Im kostenlosen Erstgespräch
               rechnen wir konkret durch, was das für dich bedeutet.
             </p>
           </div>
-          <button
-            type="button"
-            onClick={reset}
-            className="inline-flex items-center gap-2 self-start rounded-full px-4 py-2 text-sm font-semibold text-navy-900/70 transition hover:bg-mist-100 md:self-auto"
-          >
-            <IconRestart className="h-4 w-4" />
-            Neu starten
-          </button>
+          <div className="flex flex-wrap items-center gap-2 self-start md:self-auto">
+            <PdfDownload bericht={bericht} label="Ergebnis als PDF" />
+            <button
+              type="button"
+              onClick={reset}
+              className="inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold text-navy-900/70 transition hover:bg-mist-100"
+            >
+              <IconRestart className="h-4 w-4" />
+              Neu starten
+            </button>
+          </div>
         </div>
 
         <ul className="mt-8 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
