@@ -114,22 +114,23 @@ function Hero() {
         aria-hidden
         className="pointer-events-none absolute inset-0 [background-image:radial-gradient(var(--color-mist-300)_1px,transparent_1px)] [background-size:22px_22px] [mask-image:radial-gradient(ellipse_70%_60%_at_70%_30%,black,transparent)] opacity-70"
       />
-      <div className="relative mx-auto grid max-w-7xl grid-cols-[minmax(0,1fr)] items-center gap-10 px-4 pb-10 pt-10 sm:px-6 sm:pt-14 md:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] md:gap-6 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] lg:gap-8 lg:px-8 lg:pb-12 lg:pt-14">
-        <div>
+      <div className="relative mx-auto grid max-w-7xl grid-cols-[minmax(0,1fr)] items-center gap-10 px-5 min-[380px]:px-6 pb-10 pt-10 sm:px-6 sm:pt-14 md:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] md:gap-6 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] lg:gap-8 lg:px-8 lg:pb-12 lg:pt-14">
+        <div className="text-center md:text-left">
           <FristBadge />
 
           <h1 className="mt-7 text-navy-900">
             <span className="sr-only">Deine Finanzen. Deine Vision. Finsion.</span>
-            <SloganAnimation className="block h-auto w-full max-w-[640px]" />
+            <SloganAnimation ausrichtung="mitte" className="mx-auto block h-auto w-full max-w-[640px] md:hidden" />
+            <SloganAnimation className="hidden h-auto w-full max-w-[640px] md:block" />
           </h1>
 
-          <p className="mt-6 max-w-xl text-lg leading-relaxed text-navy-900/70 sm:text-xl">
+          <p className="mx-auto mt-6 max-w-xl text-pretty text-lg leading-relaxed text-navy-900/70 sm:text-xl md:mx-0">
             Krankenkasse, Versicherungen, Vorsorge, Hypothek, Steuern und KMU: Wir vergleichen
             Angebote für dich, erklären alles ohne Fachchinesisch und erledigen den Papierkram.
             Persönlich bei dir zu Hause, in Dübendorf oder per Video.
           </p>
 
-          <div className="mt-8 flex flex-col gap-3 sm:flex-row md:flex-col lg:flex-row">
+          <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:justify-center md:flex-col md:justify-start lg:flex-row">
             <Link
               href={`${HOME_PATH}#kontakt`}
               className="inline-flex h-14 items-center justify-center gap-2 rounded-full bg-navy-900 px-7 text-base font-semibold text-white shadow-xl shadow-navy-900/20 transition hover:-translate-y-0.5 hover:bg-navy-800"
@@ -145,7 +146,7 @@ function Hero() {
             </Link>
           </div>
 
-          <ul className="mt-8 grid gap-2.5 text-[15px] text-navy-900/75 sm:grid-cols-2">
+          <ul className="mx-auto mt-8 grid w-fit gap-2.5 text-left text-[15px] text-navy-900/75 sm:grid-cols-2 md:mx-0 md:w-auto">
             {[
               "Erstgespräch kostenlos & unverbindlich",
               "Ungebunden und keiner Bank verpflichtet",
@@ -168,8 +169,8 @@ function Hero() {
       </div>
 
       {/* Bereiche als Kacheln */}
-      <div className="relative mx-auto max-w-7xl px-4 pb-12 sm:px-6 lg:px-8 lg:pb-16">
-        <p className="mb-3 text-sm font-semibold text-navy-900/60">Was möchtest du heute erledigen?</p>
+      <div className="relative mx-auto max-w-7xl px-5 min-[380px]:px-6 pb-12 sm:px-6 lg:px-8 lg:pb-16">
+        <p className="mb-3 text-center text-sm font-semibold text-navy-900/60 md:text-left">Was möchtest du heute erledigen?</p>
         <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6 lg:gap-4">
           {kacheln.map((k, i) => (
             <li key={k.id} className="motion-safe:animate-rise" style={{ animationDelay: `${150 + i * 70}ms` }}>
@@ -198,7 +199,7 @@ function Hero() {
 
       {/* Kennzahlen */}
       <div className="relative border-y border-mist-200 bg-white/70 backdrop-blur">
-        <dl className="mx-auto grid max-w-7xl grid-cols-2 gap-y-6 px-4 py-8 sm:px-6 lg:grid-cols-4 lg:px-8">
+        <dl className="mx-auto grid max-w-7xl grid-cols-2 gap-y-6 px-5 min-[380px]:px-6 py-8 sm:px-6 lg:grid-cols-4 lg:px-8">
           {[
             ["15+", "Jahre Erfahrung im Team"],
             ["6", "Themen, eine Ansprechperson"],
@@ -325,8 +326,8 @@ function Tick() {
 /* ------------------------------------------------------------------ */
 function Deadlines() {
   return (
-    <section aria-labelledby="fristen-title" className="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8 lg:py-24">
-      <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
+    <section aria-labelledby="fristen-title" className="mx-auto max-w-7xl px-5 min-[380px]:px-6 py-20 sm:px-6 lg:px-8 lg:py-24">
+      <div className="flex flex-col items-center gap-6 sm:items-start lg:flex-row lg:items-end lg:justify-between">
         <SectionHeading
           id="fristen-title"
           eyebrow="Fristen-Radar"
@@ -358,7 +359,7 @@ function Services() {
       aria-labelledby="leistungen-title"
       className="scroll-mt-24 bg-mist-50 py-20 lg:py-28"
     >
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-7xl px-5 min-[380px]:px-6 sm:px-6 lg:px-8">
         <SectionHeading
           id="leistungen-title"
           eyebrow="Leistungen"
@@ -428,7 +429,7 @@ function CheckSection() {
       aria-labelledby="check-title"
       className="scroll-mt-20 py-20 lg:py-28"
     >
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-7xl px-5 min-[380px]:px-6 sm:px-6 lg:px-8">
         <div className="grid gap-10 lg:grid-cols-[1fr_auto] lg:items-end">
           <SectionHeading
             id="check-title"
@@ -467,7 +468,7 @@ function PillarSection() {
       aria-labelledby="pillar-title"
       className="scroll-mt-20 bg-sky-50 py-20 lg:py-28"
     >
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-7xl px-5 min-[380px]:px-6 sm:px-6 lg:px-8">
         <SectionHeading
           id="pillar-title"
           eyebrow="Säule-3a-Rechner"
@@ -546,7 +547,7 @@ function Process() {
   ];
   return (
     <section aria-labelledby="ablauf-title" className="py-20 lg:py-28">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-7xl px-5 min-[380px]:px-6 sm:px-6 lg:px-8">
         <SectionHeading
           id="ablauf-title"
           eyebrow="So arbeiten wir"
@@ -616,23 +617,25 @@ function WhyFinsion() {
       className="relative scroll-mt-20 overflow-hidden bg-navy-900 py-20 text-white lg:py-28"
     >
       <FMark className="pointer-events-none absolute -bottom-24 -right-16 h-[520px] w-auto text-mist-300/[0.05]" />
-      <div className="relative mx-auto grid max-w-7xl gap-14 px-4 sm:px-6 lg:grid-cols-[1fr_1.15fr] lg:items-center lg:px-8">
+      <div className="relative mx-auto grid max-w-7xl gap-14 px-5 min-[380px]:px-6 sm:px-6 lg:grid-cols-[1fr_1.15fr] lg:items-center lg:px-8">
         <div>
-          <Eyebrow tone="light">Warum Finsion</Eyebrow>
-          <h2
-            id="warum-title"
-            className="mt-4 font-display text-[34px] font-semibold leading-[1.08] tracking-tight sm:text-5xl"
-          >
-            Nicht Verträge, sondern Menschen.
-          </h2>
-          <p className="mt-6 max-w-lg text-lg leading-relaxed text-white/70">
-            Schluss mit Fachwörtern und Verkaufsdruck. Wir nehmen uns Zeit,
-            deine Situation zu verstehen. So finden wir die Lösung, die
-            wirklich zu dir passt. Deine Sicherheit, deine Zukunft, deine Entscheidung.
-          </p>
+          <div className="text-center sm:text-left">
+            <Eyebrow tone="light">Warum Finsion</Eyebrow>
+            <h2
+              id="warum-title"
+              className="mt-4 text-balance font-display text-[34px] font-semibold leading-[1.08] tracking-tight sm:text-5xl"
+            >
+              Nicht Verträge, sondern Menschen.
+            </h2>
+            <p className="mx-auto mt-6 max-w-lg text-pretty text-lg leading-relaxed text-white/70 sm:mx-0">
+              Schluss mit Fachwörtern und Verkaufsdruck. Wir nehmen uns Zeit,
+              deine Situation zu verstehen. So finden wir die Lösung, die
+              wirklich zu dir passt. Deine Sicherheit, deine Zukunft, deine Entscheidung.
+            </p>
+          </div>
           <Link
             href={`${HOME_PATH}#kontakt`}
-            className="mt-8 inline-flex h-14 items-center gap-2 rounded-full bg-white px-7 font-semibold text-navy-900 transition hover:-translate-y-0.5 hover:bg-sky-100"
+            className="mt-8 flex h-14 w-full items-center justify-center gap-2 sm:inline-flex sm:w-auto rounded-full bg-white px-7 font-semibold text-navy-900 transition hover:-translate-y-0.5 hover:bg-sky-100"
           >
             Lerne uns kennen
             <IconArrowRight className="h-5 w-5" />
@@ -667,7 +670,7 @@ function FaqSection() {
       aria-labelledby="faq-title"
       className="scroll-mt-20 py-20 lg:py-28"
     >
-      <div className="mx-auto grid max-w-7xl grid-cols-[minmax(0,1fr)] gap-12 px-4 sm:px-6 lg:grid-cols-[0.8fr_1.2fr] lg:px-8">
+      <div className="mx-auto grid max-w-7xl grid-cols-[minmax(0,1fr)] gap-12 px-5 min-[380px]:px-6 sm:px-6 lg:grid-cols-[0.8fr_1.2fr] lg:px-8">
         <div className="lg:sticky lg:top-28 lg:self-start">
           <SectionHeading
             id="faq-title"
@@ -710,9 +713,23 @@ function FaqSection() {
                   <IconChevronDown className="h-4 w-4" />
                 </span>
               </summary>
-              <p className="pb-6 pr-12 text-[15px] leading-relaxed text-navy-900/70 sm:text-base">
-                {f.a}
-              </p>
+              <div className="pb-6 pr-12">
+                <p className="text-[15px] leading-relaxed text-navy-900/70 sm:text-base">
+                  {f.a}
+                </p>
+                {f.link && (
+                  <a
+                    href={f.link.href}
+                    target="_blank"
+                    rel="noopener"
+                    type="application/pdf"
+                    className="mt-3 inline-flex items-center gap-2 text-sm font-semibold text-navy-900 underline decoration-mist-300 underline-offset-4 transition hover:decoration-navy-900"
+                  >
+                    <IconDocCheck className="h-4 w-4 shrink-0" />
+                    {f.link.label}
+                  </a>
+                )}
+              </div>
             </details>
           ))}
         </div>
@@ -731,7 +748,7 @@ function Contact() {
       aria-labelledby="kontakt-title"
       className="scroll-mt-20 bg-gradient-to-b from-sky-50 to-white py-20 lg:py-28"
     >
-      <div className="mx-auto grid max-w-7xl gap-12 px-4 sm:px-6 lg:grid-cols-[0.9fr_1.1fr] lg:px-8">
+      <div className="mx-auto grid max-w-7xl gap-12 px-5 min-[380px]:px-6 sm:px-6 lg:grid-cols-[0.9fr_1.1fr] lg:px-8">
         <div>
           <SectionHeading
             id="kontakt-title"

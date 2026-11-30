@@ -2,6 +2,7 @@ import Link from "next/link";
 import { COMPANY } from "@/lib/constants";
 import { HOME_PATH, PHONE_HREF, SERVICES } from "@/lib/site";
 import { Wordmark } from "./Logo";
+import { StartLink } from "./StartLink";
 import { IconArrowRight, IconChevronDown, IconPhone } from "./Icons";
 import { ServiceIllustration } from "./Illustrations";
 import { MobileNav } from "./MobileNav";
@@ -11,14 +12,10 @@ export function Header() {
   // fixierte Mobile-Menü und es auf Header-Höhe abschneiden.
   return (
     <header className="sticky top-0 z-40 border-b border-mist-200/80 bg-white/[0.97]">
-      <div className="mx-auto flex h-[72px] max-w-7xl items-center gap-6 px-4 sm:px-6 lg:px-8">
-        <Link
-          href={HOME_PATH}
-          className="shrink-0 text-navy-900"
-          aria-label="Zur Startseite von Finsion"
-        >
+      <div className="mx-auto flex h-[72px] max-w-7xl items-center gap-6 px-5 min-[380px]:px-6 sm:px-6 lg:px-8">
+        <StartLink className="shrink-0 text-navy-900" aria-label="Zur Startseite von Finsion">
           <Wordmark className="h-[18px] w-auto sm:h-5" />
-        </Link>
+        </StartLink>
 
         <nav
           aria-label="Hauptnavigation"

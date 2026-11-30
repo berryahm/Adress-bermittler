@@ -24,7 +24,7 @@ export function Kontaktleiste() {
   return (
     <div
       inert={verdeckt}
-      className={`fixed inset-x-0 bottom-0 z-30 border-t border-mist-200 bg-white/95 p-3 backdrop-blur transition-transform duration-300 md:hidden ${
+      className={`fixed inset-x-0 bottom-0 z-30 border-t border-mist-200 bg-white/95 px-5 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 backdrop-blur min-[380px]:px-6 transition-transform duration-300 md:hidden ${
         verdeckt ? "translate-y-full" : ""
       }`}
     >

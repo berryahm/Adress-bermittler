@@ -78,8 +78,8 @@ function Hero({ versicherer }: { versicherer: string[] }) {
         aria-hidden
         className="pointer-events-none absolute inset-0 [background-image:radial-gradient(var(--color-mist-300)_1px,transparent_1px)] [background-size:22px_22px] [mask-image:radial-gradient(ellipse_60%_50%_at_20%_20%,black,transparent)] opacity-70"
       />
-      <div className="relative mx-auto grid max-w-7xl grid-cols-[minmax(0,1fr)] gap-10 px-4 pb-20 pt-8 sm:px-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,520px)] lg:gap-14 lg:px-8 lg:pt-14">
-        <div className="lg:pt-6">
+      <div className="relative mx-auto grid max-w-7xl grid-cols-[minmax(0,1fr)] gap-10 px-5 min-[380px]:px-6 pb-20 pt-8 sm:px-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,520px)] lg:gap-14 lg:px-8 lg:pt-14">
+        <div className="text-center lg:pt-6 lg:text-left">
           <nav aria-label="Brotkrumen" className="text-sm text-navy-900/55">
             <Link href={HOME_PATH} className="hover:text-navy-900">
               Startseite
@@ -87,7 +87,7 @@ function Hero({ versicherer }: { versicherer: string[] }) {
             / <span className="text-navy-900">Krankenkasse</span>
           </nav>
 
-          <h1 className="mt-6 font-display text-[40px] font-semibold leading-[1.04] tracking-tight text-navy-900 sm:text-6xl">
+          <h1 className="mt-6 text-balance font-display text-[40px] font-semibold leading-[1.04] tracking-tight text-navy-900 sm:text-6xl">
             Krankenkasse {PRAEMIEN_JAHR} vergleichen:{" "}
             <span className="relative inline-block">
               <span className="relative z-10">gleiche Leistung,</span>
@@ -99,7 +99,7 @@ function Hero({ versicherer }: { versicherer: string[] }) {
             tiefere Prämie.
           </h1>
 
-          <p className="mt-6 max-w-xl text-lg leading-relaxed text-navy-900/70">
+          <p className="mx-auto mt-6 max-w-xl text-pretty text-lg leading-relaxed text-navy-900/70 lg:mx-0">
             Die Leistungen der Grundversicherung sind bei allen Kassen
             gesetzlich gleich, die Prämien nicht. In derselben Region bezahlst
             du je nach Kasse mehrere hundert Franken pro Jahr mehr oder weniger.
@@ -146,7 +146,7 @@ function Hero({ versicherer }: { versicherer: string[] }) {
 function HeroFakten({ className }: { className: string }) {
   return (
     <div className={className}>
-      <ul className="mt-8 grid gap-3 text-[15px] text-navy-900/75">
+      <ul className="mx-auto mt-8 grid w-fit gap-3 text-left text-[15px] text-navy-900/75 lg:mx-0">
         {[
           `Offizielle Prämien ${PRAEMIEN_JAHR} des Bundesamts für Gesundheit, alle Kassen`,
           "Persönliche Beratung statt Callcenter",
@@ -161,7 +161,7 @@ function HeroFakten({ className }: { className: string }) {
         ))}
       </ul>
 
-      <dl className="mt-10 grid max-w-md grid-cols-2 gap-6">
+      <dl className="mx-auto mt-10 grid max-w-md grid-cols-2 gap-6 text-left lg:mx-0">
         <div className="flex flex-col-reverse border-l-2 border-navy-900 pl-4">
           <dt className="mt-1 text-sm text-navy-900/60">
             mittlerer Prämienanstieg {PRAEMIEN_JAHR} (BAG)
@@ -204,7 +204,7 @@ function Ablauf() {
   ];
   return (
     <section aria-labelledby="ablauf-title" className="py-20 lg:py-24">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-7xl px-5 min-[380px]:px-6 sm:px-6 lg:px-8">
         <SectionHeading
           id="ablauf-title"
           eyebrow="So funktioniert's"
@@ -269,23 +269,25 @@ function Wechselservice() {
       className="relative scroll-mt-20 overflow-hidden bg-navy-900 py-20 text-white lg:py-28"
     >
       <FMark className="pointer-events-none absolute -bottom-24 -right-16 h-[520px] w-auto text-mist-300/[0.05]" />
-      <div className="relative mx-auto grid max-w-7xl gap-14 px-4 sm:px-6 lg:grid-cols-2 lg:items-center lg:px-8">
+      <div className="relative mx-auto grid max-w-7xl gap-14 px-5 min-[380px]:px-6 sm:px-6 lg:grid-cols-2 lg:items-center lg:px-8">
         <div>
-          <Eyebrow tone="light">Wechselservice</Eyebrow>
-          <h2
-            id="ws-title"
-            className="mt-4 font-display text-[34px] font-semibold leading-[1.08] tracking-tight sm:text-5xl"
-          >
-            Nie mehr zu viel bezahlen. Wir behalten deine Prämie im Blick.
-          </h2>
-          <p className="mt-6 max-w-lg text-lg leading-relaxed text-white/70">
-            Jedes Jahr steigen die Prämien, {PRAEMIEN_JAHR} im Schnitt um 5,0 %.
-            Zudem ist jedes Jahr eine andere Kasse am günstigsten. Mit dem
-            kostenlosen Wechselservice prüfen wir jedes Jahr für dich, welche
-            Grundversicherung am günstigsten ist. Rechtzeitig vor der
-            Kündigungsfrist melden wir uns bei dir. So dämpfst du den
-            Prämienanstieg Jahr für Jahr.
-          </p>
+          <div className="text-center sm:text-left">
+            <Eyebrow tone="light">Wechselservice</Eyebrow>
+            <h2
+              id="ws-title"
+              className="mt-4 text-balance font-display text-[34px] font-semibold leading-[1.08] tracking-tight sm:text-5xl"
+            >
+              Nie mehr zu viel bezahlen. Wir behalten deine Prämie im Blick.
+            </h2>
+            <p className="mx-auto mt-6 max-w-lg text-pretty text-lg leading-relaxed text-white/70 sm:mx-0">
+              Jedes Jahr steigen die Prämien, {PRAEMIEN_JAHR} im Schnitt um 5,0 %.
+              Zudem ist jedes Jahr eine andere Kasse am günstigsten. Mit dem
+              kostenlosen Wechselservice prüfen wir jedes Jahr für dich, welche
+              Grundversicherung am günstigsten ist. Rechtzeitig vor der
+              Kündigungsfrist melden wir uns bei dir. So dämpfst du den
+              Prämienanstieg Jahr für Jahr.
+            </p>
+          </div>
           <ul className="mt-6 grid gap-2.5 text-white/80">
             {[
               "Kostenlos und jederzeit abbestellbar",
@@ -300,7 +302,7 @@ function Wechselservice() {
           </ul>
           <a
             href="#rechner"
-            className="mt-8 inline-flex h-14 items-center gap-2 rounded-full bg-white px-7 font-semibold text-navy-900 transition hover:-translate-y-0.5 hover:bg-sky-100"
+            className="mt-8 flex h-14 w-full items-center justify-center gap-2 sm:inline-flex sm:w-auto rounded-full bg-white px-7 font-semibold text-navy-900 transition hover:-translate-y-0.5 hover:bg-sky-100"
           >
             Vergleichen und Wechselservice aktivieren
             <IconArrowRight className="h-5 w-5" />
@@ -361,7 +363,7 @@ function GutZuWissen() {
       aria-labelledby="wissen-title"
       className="bg-mist-50 py-20 lg:py-28"
     >
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-7xl px-5 min-[380px]:px-6 sm:px-6 lg:px-8">
         <SectionHeading
           id="wissen-title"
           eyebrow="Gut zu wissen"
@@ -396,7 +398,7 @@ function Faq() {
       aria-labelledby="faq-title"
       className="scroll-mt-20 py-20 lg:py-28"
     >
-      <div className="mx-auto grid max-w-7xl grid-cols-[minmax(0,1fr)] gap-12 px-4 sm:px-6 lg:grid-cols-[0.8fr_1.2fr] lg:px-8">
+      <div className="mx-auto grid max-w-7xl grid-cols-[minmax(0,1fr)] gap-12 px-5 min-[380px]:px-6 sm:px-6 lg:grid-cols-[0.8fr_1.2fr] lg:px-8">
         <div className="lg:sticky lg:top-28 lg:self-start">
           <SectionHeading
             id="faq-title"
@@ -427,7 +429,7 @@ function Faq() {
 /* ------------------------------------------------------------------ */
 function Schluss() {
   return (
-    <section className="px-4 pb-20 sm:px-6 lg:px-8 lg:pb-28">
+    <section className="px-5 min-[380px]:px-6 pb-20 sm:px-6 lg:px-8 lg:pb-28">
       <div className="relative mx-auto max-w-7xl overflow-hidden rounded-[32px] bg-sky-50 px-6 py-12 sm:px-12 lg:flex lg:items-center lg:justify-between lg:gap-10">
         <div>
           <p className="font-display text-3xl font-semibold text-navy-900 sm:text-4xl">

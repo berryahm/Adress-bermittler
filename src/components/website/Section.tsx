@@ -38,16 +38,16 @@ export function SectionHeading({
   id?: string;
 }) {
   return (
-    <div className={center ? "mx-auto max-w-3xl text-center" : "max-w-3xl"}>
+    <div className={center ? "mx-auto max-w-3xl text-center" : "mx-auto max-w-3xl text-center sm:mx-0 sm:text-left"}>
       <Eyebrow>{eyebrow}</Eyebrow>
       <h2
         id={id}
-        className="mt-4 font-display text-[34px] font-semibold leading-[1.08] tracking-tight text-navy-900 sm:text-5xl"
+        className="mt-4 text-balance font-display text-[34px] font-semibold leading-[1.08] tracking-tight text-navy-900 sm:text-5xl"
       >
         {title}
       </h2>
       {lead && (
-        <p className="mt-5 text-lg leading-relaxed text-navy-900/65">{lead}</p>
+        <p className="mt-5 text-pretty text-lg leading-relaxed text-navy-900/65">{lead}</p>
       )}
     </div>
   );

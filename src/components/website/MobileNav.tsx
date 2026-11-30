@@ -39,7 +39,7 @@ export function MobileNav() {
       <div
         id="mobile-nav"
         hidden={!open}
-        className="fixed inset-x-0 bottom-0 top-[72px] z-40 overflow-y-auto bg-white px-4 pb-10 pt-4 sm:px-6"
+        className="fixed inset-x-0 bottom-0 top-[72px] z-40 overflow-y-auto bg-white px-5 min-[380px]:px-6 pb-10 pt-4 sm:px-6"
       >
         <p className="px-2 text-xs font-semibold uppercase tracking-[0.14em] text-navy-900/50">
           Leistungen

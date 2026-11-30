@@ -187,14 +187,13 @@ function setze(woerter: string[], y: number, zeile: 1 | 2, logo: Record<number, 
 const Z1 = setze(["DEINE", "FINANZEN"], 0, 1, { 5: 0, 6: 1, 7: 2 });
 // DEINE VISION: S I O N (Positionen 7, 8, 9, 10) werden zu S I O N
 const Z2 = setze(["DEINE", "VISION"], ZEILE_2, 2, { 7: 3, 8: 4, 9: 5, 10: 6 });
-const BUCHSTABEN = [...Z1.liste, ...Z2.liste];
 const BREITE = Math.max(Z1.breite, Z2.breite);
-const LOGO_X0 = -LOGO_X[0][0] * SKALA;
+const LOGO_BREITE = (LOGO_X[6][1] - LOGO_X[0][0]) * SKALA;
 const LOGO_Y0 = (OBEN + UNTEN + ZEILE_2) / 2 - MITTE * SKALA;
 
 const tf = (x: number, y: number, s = 1) => `translate(${x.toFixed(2)}px, ${y.toFixed(2)}px) scale(${s})`;
 const sloganTf = (b: Buchstabe, dy = 0) => tf(b.x - b.glyphe.minX, b.y + dy);
-const logoTf = (dy = 0) => tf(LOGO_X0, LOGO_Y0 + dy, SKALA);
+const logoTf = (x0: number, dy = 0) => tf(x0, LOGO_Y0 + dy, SKALA);
 
 /* ------------------------------------------------------------------ */
 /* Ablauf (Sekunden)                                                   */
@@ -205,7 +204,7 @@ const EIN = 0.55;
 const SANFT = "cubic-bezier(0.2, 0.8, 0.2, 1)";
 const GLEITEN = "cubic-bezier(0.65, 0, 0.35, 1)";
 
-function keyframes(b: Buchstabe): Keyframe[] {
+function keyframes(b: Buchstabe, logoX0: number): Keyframe[] {
   const o = (t: number) => Math.min(1, Math.max(0, t / DAUER));
   const ein = b.zeile === 1 ? 0.2 + 0.045 * b.nr : 1.05 + 0.045 * b.nr;
   const anfang: Keyframe[] = [
@@ -227,10 +226,10 @@ function keyframes(b: Buchstabe): Keyframe[] {
   return [
     ...anfang,
     { offset: o(5.3), opacity: 1, transform: sloganTf(b), easing: GLEITEN },
-    { offset: o(6.7), opacity: 1, transform: logoTf() },
-    { offset: o(10.0), opacity: 1, transform: logoTf(), easing: "ease-in" },
-    { offset: o(10.6), opacity: 0, transform: logoTf(-14) },
-    { offset: 1, opacity: 0, transform: logoTf(-14) },
+    { offset: o(6.7), opacity: 1, transform: logoTf(logoX0) },
+    { offset: o(10.0), opacity: 1, transform: logoTf(logoX0), easing: "ease-in" },
+    { offset: o(10.6), opacity: 0, transform: logoTf(logoX0, -14) },
+    { offset: 1, opacity: 0, transform: logoTf(logoX0, -14) },
   ];
 }
 
@@ -243,7 +242,21 @@ const balkenFuer = (liste: Buchstabe[], key: string): Balken => {
   const letzter = teil[teil.length - 1];
   return { key, x0: erster.x - 6, x1: letzter.x + letzter.glyphe.breite + 10, y: erster.y };
 };
-const BALKEN = [balkenFuer(Z1.liste, "fin"), balkenFuer(Z2.liste, "sion")];
+/** Links (Desktop) oder zentriert (Handy): Zeilen und Wortmarke verschieben */
+type Ausrichtung = "links" | "mitte";
+function anordnung(a: Ausrichtung) {
+  const dx = (breite: number) => (a === "mitte" ? (BREITE - breite) / 2 : 0);
+  const buchstaben = [
+    ...Z1.liste.map((b) => ({ ...b, x: b.x + dx(Z1.breite) })),
+    ...Z2.liste.map((b) => ({ ...b, x: b.x + dx(Z2.breite) })),
+  ];
+  return {
+    buchstaben,
+    logoX0: dx(LOGO_BREITE) - LOGO_X[0][0] * SKALA,
+    balken: [balkenFuer(buchstaben.filter((b) => b.zeile === 1), "fin"), balkenFuer(buchstaben.filter((b) => b.zeile === 2), "sion")],
+  };
+}
+const ANORDNUNG = { links: anordnung("links"), mitte: anordnung("mitte") };
 const BALKEN_H = 58;
 const balkenPunkte = (b: Balken) => {
   const oben = b.y + UNTEN - BALKEN_H + 10;
@@ -275,7 +288,8 @@ function Zeichen({ form }: { form: Form }) {
   );
 }
 
-export function SloganAnimation({ className }: { className?: string }) {
+export function SloganAnimation({ className, ausrichtung = "links" }: { className?: string; ausrichtung?: Ausrichtung }) {
+  const { buchstaben, logoX0, balken: balkenListe } = ANORDNUNG[ausrichtung];
   const svgRef = useRef<SVGSVGElement>(null);
 
   useEffect(() => {
@@ -288,9 +302,9 @@ export function SloganAnimation({ className }: { className?: string }) {
     const animationen = [
       ...balken.map((el) => {
         const i = Number(el.dataset.balken);
-        return el.animate(balkenKeyframes(BALKEN[i], i), optionen);
+        return el.animate(balkenKeyframes(balkenListe[i], i), optionen);
       }),
-      ...gruppen.map((g) => g.animate(keyframes(BUCHSTABEN[Number(g.dataset.buchstabe)]), optionen)),
+      ...gruppen.map((g) => g.animate(keyframes(buchstaben[Number(g.dataset.buchstabe)], logoX0), optionen)),
     ];
     animationen.forEach((a) => (a.currentTime = START * 1000));
     const beobachter = new IntersectionObserver(([e]) => {
@@ -301,7 +315,7 @@ export function SloganAnimation({ className }: { className?: string }) {
       beobachter.disconnect();
       animationen.forEach((a) => a.cancel());
     };
-  }, []);
+  }, [buchstaben, logoX0, balkenListe]);
 
   return (
     <svg
@@ -312,7 +326,7 @@ export function SloganAnimation({ className }: { className?: string }) {
       aria-hidden
       focusable="false"
     >
-      {BALKEN.map((b, i) => (
+      {balkenListe.map((b, i) => (
         <polygon
           key={b.key}
           data-balken={i}
@@ -321,7 +335,7 @@ export function SloganAnimation({ className }: { className?: string }) {
           style={{ opacity: 0, transformBox: "view-box", transformOrigin: "0 0" }}
         />
       ))}
-      {BUCHSTABEN.map((b, i) => (
+      {buchstaben.map((b, i) => (
         <g
           key={b.key}
           data-buchstabe={i}

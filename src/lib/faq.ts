@@ -9,13 +9,19 @@ import { LIMITS, limitsFuer } from "@/lib/saeule3a";
 import { ABZUG_JAHR, PREISE } from "@/lib/steuern";
 import { HYPO, tragbarkeit } from "@/lib/hypothek";
 import { BVG_GRENZEN, bvgFuer } from "@/lib/kmu";
+import { VAG_PDF } from "@/lib/site";
 
-export type Faq = { q: string; a: string };
+/**
+ * `link` erscheint nur sichtbar unter der Antwort (z. B. ein PDF), das
+ * FAQPage-JSON-LD nutzt weiterhin nur Frage und Antworttext.
+ */
+export type Faq = { q: string; a: string; link?: { href: string; label: string } };
 
 export const HOME_FAQ: Faq[] = [
   {
     q: "Was kostet die Beratung bei Finsion?",
-    a: "Das Erstgespräch ist kostenlos und unverbindlich. Vermitteln wir dir eine Versicherungs- oder Vorsorgelösung, werden wir in der Regel vom Anbieter entschädigt (Courtage). Darüber informieren wir dich transparent. Die Steuererklärung erstellen wir zum Fixpreis ab CHF 49.",
+    a: "Das Erstgespräch ist kostenlos und unverbindlich. Vermitteln wir dir eine Versicherungs- oder Vorsorgelösung, werden wir in der Regel vom Anbieter entschädigt (Courtage). Darüber informieren wir dich transparent: Die Höchstsätze pro Versicherungsart findest du in unseren Informationen nach Art. 45 VAG. Die Steuererklärung erstellen wir zum Fixpreis ab CHF 49.",
+    link: { href: VAG_PDF, label: "Informationen nach Art. 45 VAG (PDF)" },
   },
   {
     q: "Was bedeutet «unabhängig» bei Finsion?",

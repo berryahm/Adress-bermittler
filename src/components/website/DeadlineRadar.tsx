@@ -81,7 +81,7 @@ export function DeadlineRadar() {
   if (todayKey) items.sort((a, b) => (a.days ?? 0) - (b.days ?? 0));
 
   return (
-    <ol className="-mx-4 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-2 sm:mx-0 sm:grid sm:grid-cols-2 sm:overflow-visible sm:px-0 xl:grid-cols-4">
+    <ol className="-mx-5 flex snap-x snap-mandatory scroll-px-5 gap-4 overflow-x-auto px-5 pb-2 min-[380px]:-mx-6 min-[380px]:scroll-px-6 min-[380px]:px-6 sm:mx-0 sm:grid sm:scroll-px-0 sm:grid-cols-2 sm:overflow-visible sm:px-0 xl:grid-cols-4">
       {items.map((d, i) => {
         const urgent = d.days !== null && d.days <= 14;
         const featured = todayKey !== null && i === 0;

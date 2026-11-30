@@ -7,20 +7,22 @@ import {
   PHONE_HREF,
   SERVICES,
   TOOLS,
+  VAG_PDF,
 } from "@/lib/site";
 import { Wordmark } from "./Logo";
+import { StartLink } from "./StartLink";
 import { IconMail, IconPhone, IconPin } from "./Icons";
 
 export function Footer() {
   const year = new Date().getFullYear();
   return (
-    <footer className="relative overflow-hidden bg-navy-950 pb-24 text-white md:pb-0">
-      <div className="relative mx-auto max-w-7xl px-4 pt-16 sm:px-6 lg:px-8">
+    <footer className="relative overflow-hidden bg-navy-950 pb-[calc(6rem+env(safe-area-inset-bottom))] text-white md:pb-0">
+      <div className="relative mx-auto max-w-7xl px-5 min-[380px]:px-6 pt-16 sm:px-6 lg:px-8">
         <div className="grid gap-12 lg:grid-cols-[1.3fr_1fr_1fr_1.2fr]">
           <div>
-            <Link href={HOME_PATH} aria-label="Zur Startseite von Finsion">
+            <StartLink aria-label="Zur Startseite von Finsion">
               <Wordmark className="h-5 w-auto text-white" />
-            </Link>
+            </StartLink>
             <p className="mt-5 max-w-xs text-sm leading-relaxed text-white/65">
               Unabhängige Beratung für Versicherungen, Vorsorge, Hypotheken und
               Steuern. Für Privatpersonen und KMU in der ganzen Schweiz.
@@ -95,7 +97,7 @@ export function Footer() {
               eingetragen (Registernummer {COMPANY.finmaNr})
             </p>
           </div>
-          <ul className="flex gap-5">
+          <ul className="flex flex-wrap gap-x-5 gap-y-2">
             <li>
               <Link href="/impressum" className="hover:text-white">
                 Impressum
@@ -105,6 +107,17 @@ export function Footer() {
               <Link href="/datenschutz" className="hover:text-white">
                 Datenschutz
               </Link>
+            </li>
+            <li>
+              <a
+                href={VAG_PDF}
+                target="_blank"
+                rel="noopener"
+                type="application/pdf"
+                className="hover:text-white"
+              >
+                Art. 45 VAG
+              </a>
             </li>
           </ul>
         </div>

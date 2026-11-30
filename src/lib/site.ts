@@ -18,6 +18,13 @@ export const MAPS_HREF = `https://www.google.com/maps/search/?api=1&query=${enco
   `${COMPANY.name}, ${COMPANY.street}, ${COMPANY.zip} ${COMPANY.city}`,
 )}`;
 
+/**
+ * Informationen gemäss Art. 45 VAG (Informationspflicht der
+ * Versicherungsvermittlerin) als PDF ohne Kunden- und Unterschriftsfelder.
+ * Wird nur verlinkt und öffnet sich erst beim Klick in einem neuen Tab.
+ */
+export const VAG_PDF = "/dokumente/finsion-informationen-art-45-vag.pdf";
+
 export type ServiceId =
   | "krankenkasse"
   | "versicherungen"

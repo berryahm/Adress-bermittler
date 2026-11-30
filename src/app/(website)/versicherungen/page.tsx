@@ -83,8 +83,8 @@ function Hero() {
         aria-hidden
         className="pointer-events-none absolute inset-0 [background-image:radial-gradient(var(--color-mist-300)_1px,transparent_1px)] [background-size:22px_22px] [mask-image:radial-gradient(ellipse_60%_50%_at_20%_20%,black,transparent)] opacity-70"
       />
-      <div className="relative mx-auto grid max-w-7xl grid-cols-[minmax(0,1fr)] gap-10 px-4 pb-20 pt-8 sm:px-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,520px)] lg:gap-14 lg:px-8 lg:pt-14">
-        <div className="lg:pt-6">
+      <div className="relative mx-auto grid max-w-7xl grid-cols-[minmax(0,1fr)] gap-10 px-5 min-[380px]:px-6 pb-20 pt-8 sm:px-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,520px)] lg:gap-14 lg:px-8 lg:pt-14">
+        <div className="text-center lg:pt-6 lg:text-left">
           <nav aria-label="Brotkrumen" className="text-sm text-navy-900/55">
             <Link href={HOME_PATH} className="hover:text-navy-900">
               Startseite
@@ -92,7 +92,7 @@ function Hero() {
             / <span className="text-navy-900">Versicherungen</span>
           </nav>
 
-          <h1 className="mt-6 font-display text-[40px] font-semibold leading-[1.04] tracking-tight text-navy-900 sm:text-6xl">
+          <h1 className="mt-6 text-balance font-display text-[40px] font-semibold leading-[1.04] tracking-tight text-navy-900 sm:text-6xl">
             Versicherungen vergleichen: Lücken schliessen, nichts{" "}
             <span className="relative inline-block">
               <span className="relative z-10">doppelt zahlen.</span>
@@ -100,7 +100,7 @@ function Hero() {
             </span>
           </h1>
 
-          <p className="mt-6 max-w-xl text-lg leading-relaxed text-navy-900/70">
+          <p className="mx-auto mt-6 max-w-xl text-pretty text-lg leading-relaxed text-navy-900/70 lg:mx-0">
             Mach den Versicherungs-Check und sieh in 2 Minuten, wo dir Schutz fehlt und was du
             vielleicht doppelt bezahlst. Danach schauen wir deine Policen mit dir an: kostenlos, bei
             dir zu Hause, in Dübendorf oder per Video.
@@ -131,7 +131,7 @@ function Hero() {
 function HeroFakten({ className }: { className: string }) {
   return (
     <div className={className}>
-      <ul className="mt-8 grid gap-3 text-[15px] text-navy-900/75">
+      <ul className="mx-auto mt-8 grid w-fit gap-3 text-left text-[15px] text-navy-900/75 lg:mx-0">
         {[
           "Policen-Check kostenlos und unverbindlich",
           "Wir kommen zu dir nach Hause",
@@ -145,7 +145,7 @@ function HeroFakten({ className }: { className: string }) {
           </li>
         ))}
       </ul>
-      <dl className="mt-10 grid max-w-md grid-cols-2 gap-6">
+      <dl className="mx-auto mt-10 grid max-w-md grid-cols-2 gap-6 text-left lg:mx-0">
         <div className="flex flex-col-reverse border-l-2 border-navy-900 pl-4">
           <dt className="mt-1 text-sm text-navy-900/60">kostet dich der Policen-Check</dt>
           <dd className="font-display text-3xl font-semibold text-navy-900">CHF 0</dd>
@@ -217,7 +217,7 @@ const SPARTEN: { icon: Icon; titel: string; stufe: string; pflicht?: boolean; te
 function Sparten() {
   return (
     <section id="sparten" aria-labelledby="sparten-title" className="scroll-mt-20 py-20 lg:py-24">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-7xl px-5 min-[380px]:px-6 sm:px-6 lg:px-8">
         <SectionHeading
           id="sparten-title"
           eyebrow="Sparten"
@@ -346,7 +346,7 @@ const LUECKEN: { icon: Icon; titel: string; text: string }[] = [
 function Luecken() {
   return (
     <section id="luecken" aria-labelledby="luecken-title" className="scroll-mt-20 bg-mist-50 py-20 lg:py-28">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-7xl px-5 min-[380px]:px-6 sm:px-6 lg:px-8">
         <SectionHeading
           id="luecken-title"
           eyebrow="Ratgeber"
@@ -366,7 +366,7 @@ function Luecken() {
         </ul>
         <a
           href="#rechner"
-          className="mt-10 inline-flex h-14 items-center gap-2 rounded-full bg-navy-900 px-7 font-semibold text-white transition hover:-translate-y-0.5 hover:bg-navy-800"
+          className="mt-10 flex h-14 w-full items-center justify-center gap-2 sm:inline-flex sm:w-auto rounded-full bg-navy-900 px-7 font-semibold text-white transition hover:-translate-y-0.5 hover:bg-navy-800"
         >
           Meine Versicherungen prüfen
           <IconArrowRight className="h-5 w-5" />
@@ -392,11 +392,13 @@ function Ablauf() {
   return (
     <section aria-labelledby="ablauf-title" className="relative overflow-hidden bg-navy-900 py-20 text-white lg:py-28">
       <FMark className="pointer-events-none absolute -bottom-24 -right-16 h-[520px] w-auto text-mist-300/[0.05]" />
-      <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <Eyebrow tone="light">So funktioniert&apos;s</Eyebrow>
-        <h2 id="ablauf-title" className="mt-4 max-w-3xl font-display text-[34px] font-semibold leading-[1.08] tracking-tight sm:text-5xl">
-          Persönlich statt Kleingedrucktes. Wir kommen zu dir nach Hause.
-        </h2>
+      <div className="relative mx-auto max-w-7xl px-5 min-[380px]:px-6 sm:px-6 lg:px-8">
+        <div className="text-center sm:text-left">
+          <Eyebrow tone="light">So funktioniert&apos;s</Eyebrow>
+          <h2 id="ablauf-title" className="mx-auto mt-4 max-w-3xl text-balance font-display sm:mx-0 text-[34px] font-semibold leading-[1.08] tracking-tight sm:text-5xl">
+            Persönlich statt Kleingedrucktes. Wir kommen zu dir nach Hause.
+          </h2>
+        </div>
         <ul className="mt-12 grid gap-4 md:grid-cols-3">
           {orte.map((o) => (
             <li key={o.titel} className="flex items-start gap-4 rounded-3xl border border-white/10 bg-white/[0.05] p-5">
@@ -502,7 +504,7 @@ const TON_STIL: Record<Ton, string> = {
 function Pflicht() {
   return (
     <section id="pflicht" aria-labelledby="pflicht-title" className="scroll-mt-20 py-20 lg:py-28">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-7xl px-5 min-[380px]:px-6 sm:px-6 lg:px-8">
         <SectionHeading
           id="pflicht-title"
           eyebrow="Übersicht"
@@ -571,7 +573,7 @@ function Pflicht() {
 function Faq({ faq }: { faq: FaqEintrag[] }) {
   return (
     <section id="faq" aria-labelledby="faq-title" className="scroll-mt-20 bg-mist-50 py-20 lg:py-28">
-      <div className="mx-auto grid max-w-7xl grid-cols-[minmax(0,1fr)] gap-12 px-4 sm:px-6 lg:grid-cols-[0.8fr_1.2fr] lg:px-8">
+      <div className="mx-auto grid max-w-7xl grid-cols-[minmax(0,1fr)] gap-12 px-5 min-[380px]:px-6 sm:px-6 lg:grid-cols-[0.8fr_1.2fr] lg:px-8">
         <div className="lg:sticky lg:top-28 lg:self-start">
           <SectionHeading id="faq-title" eyebrow="Häufige Fragen" title="Häufige Fragen zu Versicherungen." />
         </div>
@@ -596,7 +598,7 @@ function Faq({ faq }: { faq: FaqEintrag[] }) {
 /* ------------------------------------------------------------------ */
 function Schluss() {
   return (
-    <section className="px-4 py-20 sm:px-6 lg:px-8 lg:py-28">
+    <section className="px-5 min-[380px]:px-6 py-20 sm:px-6 lg:px-8 lg:py-28">
       <div className="relative mx-auto max-w-7xl overflow-hidden rounded-[32px] bg-navy-900 px-6 py-12 text-white sm:px-12 lg:flex lg:items-center lg:justify-between lg:gap-10">
         <FMark className="pointer-events-none absolute -right-10 -top-16 h-[340px] w-auto text-mist-300/[0.06]" />
         <div className="relative">
@@ -630,7 +632,7 @@ function Schluss() {
 /* ------------------------------------------------------------------ */
 function Rechtliches() {
   return (
-    <section aria-label="Rechtliche Hinweise" className="px-4 pb-20 sm:px-6 lg:px-8">
+    <section aria-label="Rechtliche Hinweise" className="px-5 min-[380px]:px-6 pb-20 sm:px-6 lg:px-8">
       <div className="mx-auto max-w-7xl border-t border-mist-200 pt-6 text-xs leading-relaxed text-navy-900/50">
         <p>
           Die Informationen auf dieser Seite sind allgemein und ohne Gewähr. Sie ersetzen keine

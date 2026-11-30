@@ -11,8 +11,8 @@ export default function DatenschutzPage() {
     <>
       <SiteHeader />
       <main className="flex-1">
-        <article className="mx-auto max-w-3xl px-4 py-16 sm:px-6">
-          <h1 className="text-3xl font-bold tracking-tight text-brand-900 sm:text-4xl">
+        <article className="mx-auto max-w-3xl px-5 min-[380px]:px-6 py-16 sm:px-6">
+          <h1 className="hyphens-auto text-3xl font-bold tracking-tight text-brand-900 [overflow-wrap:anywhere] sm:text-4xl">
             Datenschutzerklärung
           </h1>
           <p className="mt-3 text-sm text-brand-900/60">

@@ -4,7 +4,7 @@ import { COMPANY } from "@/lib/constants";
 export function SiteHeader() {
   return (
     <header className="sticky top-0 z-30 border-b border-brand-100 bg-white/90 backdrop-blur">
-      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
+      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-5 min-[380px]:px-6 sm:px-6">
         <Link
           href="/"
           className="text-xl font-bold tracking-[0.18em] text-brand-900"
@@ -25,7 +25,7 @@ export function SiteHeader() {
 export function SiteFooter() {
   return (
     <footer className="mt-24 border-t border-brand-100 bg-brand-50/60">
-      <div className="mx-auto grid max-w-6xl gap-8 px-4 py-12 sm:px-6 md:grid-cols-3">
+      <div className="mx-auto grid max-w-6xl gap-8 px-5 min-[380px]:px-6 py-12 sm:px-6 md:grid-cols-3">
         <div>
           <p className="text-lg font-bold tracking-[0.18em] text-brand-900">
             FINSION
@@ -78,7 +78,7 @@ export function SiteFooter() {
         </div>
       </div>
       <div className="border-t border-brand-100">
-        <p className="mx-auto max-w-6xl px-4 py-4 text-xs text-brand-900/60 sm:px-6">
+        <p className="mx-auto max-w-6xl px-5 min-[380px]:px-6 py-4 text-xs text-brand-900/60 sm:px-6">
           © {new Date().getFullYear()} {COMPANY.name}. Alle Rechte vorbehalten.
         </p>
       </div>

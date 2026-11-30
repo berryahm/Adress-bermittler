@@ -13,7 +13,7 @@ export default function DankePage() {
     <>
       <SiteHeader />
       <main className="flex-1">
-        <section className="mx-auto max-w-3xl px-4 py-24 sm:px-6">
+        <section className="mx-auto max-w-3xl px-5 min-[380px]:px-6 py-24 sm:px-6">
           <div className="rounded-2xl border border-brand-100 bg-white p-10 text-center shadow-sm">
             <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-brand-100 text-brand-700">
               <svg
