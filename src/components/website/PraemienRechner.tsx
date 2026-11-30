@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useId, useMemo, useRef, useState } from "react";
+import { useActionState, useEffect, useId, useMemo, useRef, useState } from "react";
 import {
   submitPraemienLead,
   type PraemienLeadState,
@@ -9,6 +9,7 @@ import { COMPANY } from "@/lib/constants";
 import { gruppenMitglieder, kassenAuswahl, kassenName } from "@/lib/kassen";
 import type { PdfBericht } from "@/lib/pdf/bericht";
 import { PHONE_HREF } from "@/lib/site";
+import { meldeConversion } from "@/lib/tracking";
 import {
   IconArrowRight,
   IconCheck,
@@ -184,6 +185,10 @@ function Rechner({
   >(submitPraemienLead, { ok: false });
   const topRef = useRef<HTMLDivElement>(null);
   const ids = useId();
+
+  useEffect(() => {
+    if (state.ok) meldeConversion("krankenkasse");
+  }, [state.ok]);
 
   const kind = istKind(eingaben.geburtsjahr);
   const franchisen = kind ? FRANCHISEN_KIND : FRANCHISEN_ERW;

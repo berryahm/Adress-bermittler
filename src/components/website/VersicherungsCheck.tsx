@@ -6,6 +6,7 @@ import { COMPANY } from "@/lib/constants";
 import { KANTONE } from "@/lib/saeule3a";
 import type { PdfBericht, Ton } from "@/lib/pdf/bericht";
 import { PHONE_HREF } from "@/lib/site";
+import { meldeConversion } from "@/lib/tracking";
 import {
   BESONDERES_OPTIONEN,
   hausratRichtwert,
@@ -272,6 +273,7 @@ export function VersicherungsCheck() {
       .catch(() => false);
     const [ok] = await Promise.all([senden, animation]);
     setGesendet(ok);
+    if (ok) meldeConversion("versicherungen");
     setPhase("ergebnis");
   }
 

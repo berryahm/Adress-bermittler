@@ -19,6 +19,7 @@ import {
 } from "@/lib/saeule3a";
 import type { PdfBericht } from "@/lib/pdf/bericht";
 import { PHONE_HREF } from "@/lib/site";
+import { meldeConversion } from "@/lib/tracking";
 import {
   IconArrowRight,
   IconCheck,
@@ -305,6 +306,7 @@ export function Saeule3aVergleich({ jahr }: { jahr: number }) {
       .catch(() => false);
     const [ok] = await Promise.all([senden, animation]);
     setGesendet(ok);
+    if (ok) meldeConversion("vorsorge");
     setPhase("ergebnis");
   }
 

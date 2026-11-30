@@ -10,6 +10,7 @@ import {
   VAG_PDF,
 } from "@/lib/site";
 import { Wordmark } from "./Logo";
+import { CookieEinstellungen } from "@/components/Einwilligung";
 import { StartLink } from "./StartLink";
 import { IconMail, IconPhone, IconPin } from "./Icons";
 
@@ -112,6 +113,9 @@ export function Footer() {
               <Link href="/agb" className="hover:text-white">
                 AGB
               </Link>
+            </li>
+            <li>
+              <CookieEinstellungen className="hover:text-white" />
             </li>
             <li>
               <a

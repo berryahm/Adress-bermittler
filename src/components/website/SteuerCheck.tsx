@@ -6,6 +6,7 @@ import { COMPANY } from "@/lib/constants";
 import { KANTONE } from "@/lib/saeule3a";
 import type { PdfBericht } from "@/lib/pdf/bericht";
 import { PHONE_HREF } from "@/lib/site";
+import { meldeConversion } from "@/lib/tracking";
 import {
   ABZUG_JAHR,
   abdeckung,
@@ -297,6 +298,7 @@ export function SteuerCheck({ steuerjahr, kalenderjahr }: { steuerjahr: number; 
       .catch(() => false);
     const [ok] = await Promise.all([senden, animation]);
     setGesendet(ok);
+    if (ok) meldeConversion("steuern");
     setPhase("ergebnis");
   }
 

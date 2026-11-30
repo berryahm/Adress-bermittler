@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { ConversionMelden } from "@/components/ConversionMelden";
 import { SiteFooter, SiteHeader } from "@/components/SiteChrome";
 import { RESPONSE_DAYS } from "@/lib/constants";
 
@@ -12,6 +13,7 @@ export default function DankePage() {
   return (
     <>
       <SiteHeader />
+      <ConversionMelden quelle="partner" />
       <main className="flex-1">
         <section className="mx-auto max-w-3xl px-5 min-[380px]:px-6 py-24 sm:px-6">
           <div className="rounded-2xl border border-brand-100 bg-white p-10 text-center shadow-sm">

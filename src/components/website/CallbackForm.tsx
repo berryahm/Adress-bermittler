@@ -6,6 +6,7 @@ import {
   type CallbackFormState,
 } from "@/app/(website)/actions";
 import { CALLBACK_TOPICS } from "@/lib/site";
+import { meldeConversion } from "@/lib/tracking";
 import { IconArrowRight, IconCheck } from "./Icons";
 
 const initialState: CallbackFormState = { ok: false };
@@ -37,6 +38,10 @@ export function CallbackForm() {
     window.addEventListener(PREFILL_EVENT, onPrefill);
     return () => window.removeEventListener(PREFILL_EVENT, onPrefill);
   }, []);
+
+  useEffect(() => {
+    if (state.ok) meldeConversion("kontaktformular");
+  }, [state.ok]);
 
   if (state.ok) {
     return (

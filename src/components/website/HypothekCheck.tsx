@@ -25,6 +25,7 @@ import {
 import { KANTONE, schweizerJahr } from "@/lib/saeule3a";
 import type { PdfBericht, PdfBlock } from "@/lib/pdf/bericht";
 import { PHONE_HREF } from "@/lib/site";
+import { meldeConversion } from "@/lib/tracking";
 import { abdeckung } from "@/lib/steuern";
 import {
   Analyse,
@@ -328,6 +329,7 @@ export function HypothekCheck() {
       .catch(() => false);
     const [ok] = await Promise.all([senden, animation]);
     setGesendet(ok);
+    if (ok) meldeConversion("hypothek");
     setPhase("ergebnis");
   }
 

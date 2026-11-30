@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { CookieEinstellungen } from "@/components/Einwilligung";
 import { COMPANY } from "@/lib/constants";
 
 export function SiteHeader() {
@@ -73,6 +74,9 @@ export function SiteFooter() {
               <Link href="/impressum" className="hover:text-brand-900">
                 Impressum
               </Link>
+            </li>
+            <li>
+              <CookieEinstellungen className="hover:text-brand-900" />
             </li>
           </ul>
         </div>
