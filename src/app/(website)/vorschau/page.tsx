@@ -29,6 +29,7 @@ import {
 import { FMark } from "@/components/website/Logo";
 import { Eyebrow, SectionHeading } from "@/components/website/Section";
 import { Saeule3aRechner } from "@/components/website/Saeule3aRechner";
+import { SloganAnimation } from "@/components/website/SloganAnimation";
 import { COMPANY } from "@/lib/constants";
 import { HOME_FAQ } from "@/lib/faq";
 import { HYPO } from "@/lib/hypothek";
@@ -117,14 +118,9 @@ function Hero() {
         <div>
           <FristBadge />
 
-          <h1 className="mt-6 font-display text-[44px] font-semibold leading-[1.02] tracking-tight text-navy-900 sm:text-6xl md:text-[52px] lg:text-[68px]">
-            Klarheit für deine{" "}
-            <span className="relative inline-block whitespace-nowrap">
-              <span className="relative z-10">Finanzen.</span>
-              <span aria-hidden className="absolute -inset-x-1 bottom-[0.08em] z-0 h-[0.34em] origin-left motion-safe:animate-grow-x">
-                <span className="slant block h-full w-full bg-sky-200" />
-              </span>
-            </span>
+          <h1 className="mt-7 text-navy-900">
+            <span className="sr-only">Deine Finanzen. Deine Vision. Finsion.</span>
+            <SloganAnimation className="block h-auto w-full max-w-[640px]" />
           </h1>
 
           <p className="mt-6 max-w-xl text-lg leading-relaxed text-navy-900/70 sm:text-xl">
