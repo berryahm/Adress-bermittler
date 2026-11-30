@@ -7,6 +7,9 @@ export const metadata: Metadata = {
   title: "Datenschutzerklärung",
   description: `Wie die ${COMPANY.name} Personendaten auf ihrer Webseite und in der Beratung bearbeitet.`,
   alternates: { canonical: `${SITE_URL}/datenschutz` },
+  // Rechtliches bleibt über die Fusszeile erreichbar, soll aber nicht als
+  // Unterseite in den Google-Ergebnissen erscheinen (Sitelinks für die Sparten)
+  robots: { index: false, follow: true },
 };
 
 /**

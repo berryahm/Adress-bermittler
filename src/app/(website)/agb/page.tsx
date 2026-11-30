@@ -7,6 +7,9 @@ export const metadata: Metadata = {
   title: "Allgemeine Geschäftsbedingungen (AGB)",
   description: `Allgemeine Geschäftsbedingungen der ${COMPANY.name} für Finanz-, Versicherungs- und Steuerberatung.`,
   alternates: { canonical: `${SITE_URL}/agb` },
+  // Rechtliches bleibt über die Fusszeile erreichbar, soll aber nicht als
+  // Unterseite in den Google-Ergebnissen erscheinen (Sitelinks für die Sparten)
+  robots: { index: false, follow: true },
 };
 
 /** Text gemäss bisheriger finsion.ch (Stand Dezember 2025). */

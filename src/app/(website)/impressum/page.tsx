@@ -7,6 +7,9 @@ export const metadata: Metadata = {
   title: "Impressum",
   description: `Impressum der ${COMPANY.name}: Adresse, Handelsregister, FINMA-Registrierung und Kontakt.`,
   alternates: { canonical: `${SITE_URL}/impressum` },
+  // Rechtliches bleibt über die Fusszeile erreichbar, soll aber nicht als
+  // Unterseite in den Google-Ergebnissen erscheinen (Sitelinks für die Sparten)
+  robots: { index: false, follow: true },
 };
 
 export default function ImpressumPage() {
