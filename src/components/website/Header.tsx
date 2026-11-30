@@ -11,7 +11,7 @@ export function Header() {
   // Bewusst ohne backdrop-filter: der würde zum Containing Block für das
   // fixierte Mobile-Menü und es auf Header-Höhe abschneiden.
   return (
-    <header className="sticky top-0 z-40 border-b border-mist-200/80 bg-white/[0.97]">
+    <header className="sticky top-0 z-40 border-b border-mist-200/80 bg-white">
       <div className="mx-auto flex h-[72px] max-w-7xl items-center gap-6 px-5 min-[380px]:px-6 sm:px-6 lg:px-8">
         <StartLink className="shrink-0 text-navy-900" aria-label="Zur Startseite von Finsion">
           <Wordmark className="h-[18px] w-auto sm:h-5" />

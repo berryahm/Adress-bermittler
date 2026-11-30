@@ -210,7 +210,7 @@ function Regeln() {
   const beispiel = tragbarkeit({ hypothek: 800_000, wert: 1_000_000, einkommen: 1, verpflichtungenMonat: 0, alter: 40 });
   const regeln = [
     { zahl: "20 %", titel: "Eigenmittel", text: "Die Bank finanziert höchstens 80 % des Werts. Mindestens 10 % müssen aus eigenem Geld stammen, nicht aus der Pensionskasse." },
-    { zahl: "33 %", titel: "Tragbarkeit", text: "Zins, Amortisation und Unterhalt dürfen höchstens einen Drittel deines Bruttoeinkommens ausmachen." },
+    { zahl: "33 %", titel: "Tragbarkeit", text: "Zins, Amortisation sowie Unterhalt und Nebenkosten dürfen höchstens einen Drittel deines Bruttoeinkommens ausmachen." },
     { zahl: "5 %", titel: "Kalkulatorischer Zins", text: "Gerechnet wird mit 5 %, auch wenn der Zins heute tiefer ist. So bleibt die Hypothek auch bei steigenden Zinsen tragbar." },
     { zahl: "15 Jahre", titel: "Amortisation", text: "Alles über zwei Drittel des Werts zahlst du innert 15 Jahren ab, meist spätestens bis zur Pensionierung. Direkt oder über die Säule 3a." },
   ];
@@ -241,7 +241,7 @@ function Regeln() {
               {[
                 ["Zins kalkulatorisch 5 %", beispiel.zins],
                 [`Amortisation, ${chf(beispiel.zweiteHypothek)} in 15 Jahren`, beispiel.amortisation],
-                ["Unterhalt 1 %", beispiel.unterhalt],
+                ["Unterhalt und Nebenkosten 1 %", beispiel.unterhalt],
               ].map(([l, w]) => (
                 <div key={l as string} className="flex items-baseline justify-between gap-4 text-white/75">
                   <dt>{l}</dt>

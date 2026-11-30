@@ -63,7 +63,7 @@ const betrag = (v: unknown, min: number, max: number) => {
 };
 
 const tragbarkeitZeile = (t: Tragbarkeit, einkommen: number) =>
-  `Tragbarkeit: ${pz(t.quote)} von ${chf(einkommen)} (${AMPEL_TEXT[t.ampel]}). Zins 5 % ${chf(t.zins)}, ${t.amortisation > 0 ? `Amortisation ${chf(t.amortisation)} (${t.amortJahre} Jahre)` : "keine Amortisation nötig"}, Unterhalt ${chf(t.unterhalt)}${t.verpflichtungen ? `, Verpflichtungen ${chf(t.verpflichtungen)}` : ""}`;
+  `Tragbarkeit: ${pz(t.quote)} von ${chf(einkommen)} (${AMPEL_TEXT[t.ampel]}). Zins 5 % ${chf(t.zins)}, ${t.amortisation > 0 ? `Amortisation ${chf(t.amortisation)} (${t.amortJahre} Jahre)` : "keine Amortisation nötig"}, Unterhalt und Nebenkosten ${chf(t.unterhalt)}${t.verpflichtungen ? `, Verpflichtungen ${chf(t.verpflichtungen)}` : ""}`;
 
 /**
  * Lead aus dem Hypotheken-Check (/hypothek). Validiert serverseitig, rechnet

@@ -12,7 +12,7 @@
  *
  * Übliche Bankpraxis (jede Bank entscheidet selbst):
  *  - Belehnung höchstens 80 % bei selbst bewohntem Wohneigentum
- *  - Tragbarkeit: kalkulatorischer Zins 5 %, Unterhalt 1 % des Werts,
+ *  - Tragbarkeit: kalkulatorischer Zins 5 %, Unterhalt und Nebenkosten 1 % des Werts,
  *    Amortisation; zusammen höchstens ein Drittel des Bruttoeinkommens
  *  - Amortisation spätestens bis zur Pensionierung
  *

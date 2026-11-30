@@ -868,7 +868,7 @@ function TragbarkeitKarte({ t, einkommen }: { t: Tragbarkeit; einkommen: number 
         {t.amortisation > 0 && (
           <Zeile label={`Amortisation, ${chf(t.zweiteHypothek)} in ${t.amortJahre} ${t.amortJahre === 1 ? "Jahr" : "Jahren"}`} wert={chf(t.amortisation)} />
         )}
-        <Zeile label="Unterhalt 1 % des Werts" wert={chf(t.unterhalt)} />
+        <Zeile label="Unterhalt und Nebenkosten 1 %" wert={chf(t.unterhalt)} />
         {t.verpflichtungen > 0 && <Zeile label="Leasing, Kredite, Alimente" wert={chf(t.verpflichtungen)} />}
         <Zeile label="Total pro Jahr" wert={chf(t.total)} fett />
       </dl>
@@ -956,7 +956,7 @@ function Ergebnis({
     "**Wir holen Offerten** bei über 15 Banken ein und verhandeln für dich.",
     "**Du entscheidest.** Die Beratung ist für dich kostenlos.",
   ];
-  const fussnote = `Unverbindliche Berechnung nach den Mindestanforderungen der Schweizerischen Bankiervereinigung und üblicher Bankpraxis: kalkulatorischer Zins 5 %, Unterhalt 1 % des Werts, Tragbarkeit bis zu einem Drittel des Bruttoeinkommens. Jede Bank entscheidet selbst. Richtzins ${richtzinsText} für Festhypotheken, Stand ${HYPO.richtzins.stand}, je nach Laufzeit und Bonität. Die Beratung ist für dich kostenlos. Kommt eine Hypothek über uns zustande, werden wir von der Bank entschädigt.`;
+  const fussnote = `Unverbindliche Berechnung nach den Mindestanforderungen der Schweizerischen Bankiervereinigung und üblicher Bankpraxis: kalkulatorischer Zins 5 %, Unterhalt und Nebenkosten 1 % des Werts, Tragbarkeit bis zu einem Drittel des Bruttoeinkommens. Jede Bank entscheidet selbst. Richtzins ${richtzinsText} für Festhypotheken, Stand ${HYPO.richtzins.stand}, je nach Laufzeit und Bonität. Die Beratung ist für dich kostenlos. Kommt eine Hypothek über uns zustande, werden wir von der Bank entschädigt.`;
   const bericht = (): PdfBericht => ({
     dateiname: "finsion-hypotheken-check.pdf",
     art: "Hypotheken-Check",
@@ -1216,7 +1216,7 @@ function pdfTragbarkeit(t: Tragbarkeit, einkommen: number): PdfBlock {
             },
           ]
         : []),
-      { label: "Unterhalt 1 % des Werts", wert: chf(t.unterhalt) },
+      { label: "Unterhalt und Nebenkosten 1 %", wert: chf(t.unterhalt) },
       ...(t.verpflichtungen > 0 ? [{ label: "Leasing, Kredite, Alimente", wert: chf(t.verpflichtungen) }] : []),
       { label: "Total pro Jahr", wert: chf(t.total), fett: true },
     ],

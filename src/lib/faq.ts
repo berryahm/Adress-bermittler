@@ -245,7 +245,7 @@ export function hypothekFaq(): Faq[] {
     },
     {
       q: "Wie berechnen Banken die Tragbarkeit?",
-      a: `Banken rechnen mit einem kalkulatorischen Zins von meist 5 %, dazu Amortisation und Unterhalt von 1 % des Liegenschaftswerts. Zusammen dürfen diese Kosten höchstens einen Drittel deines Bruttoeinkommens ausmachen. Beispiel: Für eine Liegenschaft von CHF 1 Mio. mit 20 % Eigenmitteln braucht es ein Bruttoeinkommen von rund ${chf(Math.round(beispiel.noetigesEinkommen / 1000) * 1000)}.`,
+      a: `Banken rechnen mit einem kalkulatorischen Zins von meist 5 %, dazu Amortisation sowie Unterhalt und Nebenkosten von zusammen 1 % des Liegenschaftswerts. Zusammen dürfen diese Kosten höchstens einen Drittel deines Bruttoeinkommens ausmachen. Beispiel: Für eine Liegenschaft von CHF 1 Mio. mit 20 % Eigenmitteln braucht es ein Bruttoeinkommen von rund ${chf(Math.round(beispiel.noetigesEinkommen / 1000) * 1000)}.`,
     },
     {
       q: "Wie lange muss ich meine Hypothek amortisieren?",
