@@ -9,7 +9,7 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://finsion.ch"),
+  metadataBase: new URL("https://www.finsion.ch"),
   title: {
     default: "Finsion: Versicherungen, Vorsorge, Hypotheken und Steuern",
     template: "%s | Finsion",

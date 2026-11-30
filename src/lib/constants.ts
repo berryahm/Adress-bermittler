@@ -28,7 +28,8 @@ export const COMPANY = {
   country: "Schweiz",
   email: "info@finsion.ch",
   phone: "+41 43 216 97 29",
-  website: "https://finsion.ch",
+  /** Hauptadresse (Vercel leitet finsion.ch auf www.finsion.ch weiter) */
+  website: "https://www.finsion.ch",
   /** Rechtssitz gemäss Handelsregister (Zefix, SHAB 21.11.2025) */
   legalSeat: {
     street: "Lerzenstrasse 10",
