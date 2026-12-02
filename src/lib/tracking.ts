@@ -3,9 +3,9 @@
  *  1. Ereignis «generate_lead» für den Google Tag Manager (z. B. für Analytics)
  *  2. Google-Ads-Conversion «Lead-Formular senden»
  *
- * Der Tag Manager läuft im Consent Mode (lib/einwilligung.ts): Ohne
- * Einwilligung zählt Google die Anfrage nur ohne Cookies. Gemeldet wird nur
- * die Quelle der Anfrage, keine Kontaktdaten.
+ * Der Tag Manager läuft im Consent Mode (lib/einwilligung.ts): Hat der
+ * Besucher abgelehnt, zählt Google die Anfrage nur ohne Cookies. Gemeldet
+ * wird nur die Quelle der Anfrage, keine Kontaktdaten.
  */
 const ADS_LEAD_CONVERSION = "AW-18604519553/k147CNqeusIdEIHhqadF";
 

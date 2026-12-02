@@ -5,10 +5,11 @@ import { useEffect, useState, useSyncExternalStore } from "react";
 import { EINWILLIGUNG_SCHLUESSEL, einwilligungsWerte } from "@/lib/einwilligung";
 
 /**
- * Cookie-Banner für den Consent Mode von Google. Der Tag Manager selbst steht
- * im <head> (lib/einwilligung.ts); hier fragen wir nach der Einwilligung und
- * melden die Wahl an Google. Die Wahl liegt im lokalen Speicher des Browsers
- * und lässt sich über «Cookie-Einstellungen» in der Fusszeile ändern.
+ * Cookie-Hinweis nach Schweizer Modell (Details in lib/einwilligung.ts):
+ * Cookies sind an, «Ablehnen» schaltet sie aus und löscht die Google-Cookies,
+ * «OK» bestätigt (für Besucher aus EU/EWR/UK ist das die Einwilligung).
+ * Die Wahl liegt im lokalen Speicher des Browsers und lässt sich über
+ * «Cookie-Einstellungen» in der Fusszeile ändern.
  */
 const GEAENDERT = "finsion:einwilligung-geaendert";
 const OEFFNEN = "finsion:einwilligung-oeffnen";
@@ -40,7 +41,7 @@ function anGoogleMelden(w: Wahl) {
   gtag?.("consent", "update", einwilligungsWerte(w === "ja"));
 }
 
-/** Beim Widerruf die Cookies von Google auf unserer Domain entfernen */
+/** Beim Ablehnen die Cookies von Google auf unserer Domain entfernen */
 const GOOGLE_COOKIE = /^(_ga|_gid|_gat|_gcl|_gac|__gads|__gpi|FPID|FPLC)/;
 
 function googleCookiesLoeschen() {
@@ -81,10 +82,10 @@ export function Einwilligung() {
   }, []);
 
   const entscheiden = (w: Wahl) => {
-    const vorher = wahl;
     speichern(w);
     anGoogleMelden(w);
-    if (w === "nein" && vorher === "ja") googleCookiesLoeschen();
+    // Cookies können schon beim ersten Seitenaufruf gesetzt worden sein
+    if (w === "nein") googleCookiesLoeschen();
     setBearbeiten(false);
   };
 
@@ -112,9 +113,9 @@ export function Einwilligung() {
           <Keks className="h-10 w-10 shrink-0 motion-safe:animate-wackeln sm:h-12 sm:w-12" />
           <p id="einwilligung-text" className="min-w-0 text-[13px] leading-snug text-white/70 sm:text-sm">
             <span id="einwilligung-titel" className="font-semibold text-white">
-              Darf’s ein Cookie sein?
+              Wir nutzen Cookies.
             </span>{" "}
-            Für Statistik und Werbung. Ohne dein Ja gibt’s keine.{" "}
+            Für Statistik und Werbung mit Google. Du kannst jederzeit ablehnen.{" "}
             <Link
               href="/datenschutz#cookies"
               className="whitespace-nowrap font-medium text-white underline decoration-white/30 underline-offset-2 transition hover:decoration-white"
@@ -130,14 +131,14 @@ export function Einwilligung() {
             onClick={() => entscheiden("nein")}
             className="h-10 rounded-full border border-white/25 text-sm font-semibold text-white transition hover:border-white/50 hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sun-400"
           >
-            Nein, danke
+            Ablehnen
           </button>
           <button
             type="button"
             onClick={() => entscheiden("ja")}
             className="h-10 rounded-full bg-white text-sm font-semibold text-navy-900 transition hover:bg-sky-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sun-400"
           >
-            Ja, gerne
+            OK
           </button>
         </div>
       </div>

@@ -15,11 +15,12 @@ export const metadata: Metadata = {
 /**
  * Text gemäss bisheriger finsion.ch (Stand Dezember 2025), angepasst an die
  * neue Webseite: Hosting bei Vercel, Rechner mit Übermittlung ins CRM
- * (ecore), Google Tag Manager im Consent Mode (Cookies nur mit Einwilligung).
+ * (ecore), Google Tag Manager im Consent Mode (Schweiz: Cookies mit
+ * Widerspruchsrecht, EU/EWR/UK: nur mit Einwilligung).
  */
 export default function DatenschutzPage() {
   return (
-    <RechtsSeite titel="Datenschutzerklärung" stand="November 2026">
+    <RechtsSeite titel="Datenschutzerklärung" stand="Dezember 2026">
       <Abschnitt titel="1. Verantwortlicher">
         <p>Verantwortlich für die Bearbeitung von Personendaten auf dieser Webseite ist:</p>
         <Adresse
@@ -65,8 +66,9 @@ export default function DatenschutzPage() {
                 Referrer-URL, Datum und Uhrzeit des Zugriffs, übertragene Datenmenge
               </>,
               <>
-                <strong>Cookie-Daten:</strong> nur mit Ihrer Einwilligung. Ohne Einwilligung erhält
-                Google nur Signale ohne Cookies (siehe Ziffer 7)
+                <strong>Cookie-Daten:</strong> Cookies von Google für Statistik und Werbung, sofern Sie
+                nicht ablehnen. Für Besucher aus der EU, dem EWR und dem Vereinigten Königreich nur mit
+                Einwilligung (siehe Ziffer 7)
               </>,
             ]}
           />
@@ -151,7 +153,7 @@ export default function DatenschutzPage() {
         <Zweck
           titel="Webanalyse und Conversion-Messung"
           zweck="Analyse der Nutzung der Webseite, Messung der Wirkung unserer Werbung, Optimierung der Webseite"
-          grundlage="Einwilligung (Art. 6 Abs. 1 lit. a DSGVO), für Signale ohne Cookies berechtigte Interessen (Art. 6 Abs. 1 lit. f DSGVO)"
+          grundlage="Berechtigte Interessen (Art. 6 Abs. 1 lit. f DSGVO) bzw. Information mit Widerspruchsrecht nach Art. 45c Fernmeldegesetz; für Besucher aus der EU, dem EWR und dem Vereinigten Königreich Einwilligung (Art. 6 Abs. 1 lit. a DSGVO)"
         />
         <Zweck
           titel="Einhaltung gesetzlicher Pflichten"
@@ -189,27 +191,42 @@ export default function DatenschutzPage() {
             Wir setzen den Google Tag Manager der Google Ireland Limited, Gordon House, Barrow Street,
             Dublin 4, Irland, ein. Darüber binden wir Dienste von Google ein, insbesondere die
             Conversion-Messung von Google Ads und Google Analytics. Dabei nutzen wir den sogenannten
-            Consent Mode von Google: Die Dienste werden bei jedem Besuch geladen, richten sich aber nach
-            Ihrer Wahl im Cookie-Banner. Den Banner sehen Sie beim ersten Besuch unserer Webseite.
+            Consent Mode von Google: Die Dienste richten sich nach Ihrer Wahl im Cookie-Banner.
           </p>
         </Unter>
-        <Unter titel="Ohne Ihre Einwilligung">
+        <Unter titel="Besuch aus der Schweiz und anderen Ländern">
           <p>
-            Solange Sie nicht eingewilligt haben, setzen und lesen die Dienste von Google keine
-            Cookies. Google erhält dann nur Signale ohne Cookies, zum Beispiel Zeitpunkt, Browsertyp,
-            aufgerufene Seite, Herkunft des Besuchs, ob Sie über eine Anzeige gekommen sind, ob eine
-            Anfrage abgeschickt wurde und ob Sie eingewilligt haben. Diese Signale enthalten keine
-            Kennung, mit der Sie wiedererkannt werden. Google nutzt sie, um die Wirkung von Werbung
-            zusammengefasst zu schätzen. Technisch bedingt wird dabei auch Ihre IP-Adresse
-            übertragen.
+            Beim Besuch unserer Webseite setzen Google Ads und Google Analytics Cookies. Damit werten
+            wir die Nutzung der Webseite aus und messen, ob Besucher nach dem Klick auf eine Anzeige
+            eine Anfrage senden (Conversion). Darauf weisen wir Sie beim ersten Besuch mit einem Banner
+            hin. Sie können dieser Bearbeitung jederzeit widersprechen, indem Sie im Banner oder über
+            den Link «Cookie-Einstellungen» am Ende jeder Seite «Ablehnen» wählen.
           </p>
         </Unter>
-        <Unter titel="Mit Ihrer Einwilligung">
+        <Unter titel="Besuch aus der EU, dem EWR oder dem Vereinigten Königreich">
           <p>
-            Wählen Sie im Banner «Ja, gerne», setzen Google Ads und Google Analytics Cookies. Damit
-            werten wir die Nutzung der Webseite aus und messen, ob Besucher nach dem Klick auf eine
-            Anzeige eine Anfrage senden (Conversion). Von unserer Webseite wird dabei nur gemeldet,
-            dass und über welches Formular eine Anfrage abgeschickt wurde, ohne Ihre Kontaktdaten.
+            Für Besucher aus diesen Ländern setzen die Dienste von Google erst Cookies, wenn Sie im
+            Banner «OK» wählen und damit einwilligen. Das Land ermittelt unser Hoster anhand Ihrer
+            IP-Adresse. Wir speichern es für 24 Stunden in einem technisch notwendigen Cookie, damit
+            die richtige Einstellung gilt.
+          </p>
+        </Unter>
+        <Unter titel="Nach dem Ablehnen oder ohne Einwilligung">
+          <p>
+            Haben Sie abgelehnt oder fehlt eine nötige Einwilligung, setzen und lesen die Dienste von
+            Google keine Cookies. Google erhält dann nur Signale ohne Cookies, zum Beispiel Zeitpunkt,
+            Browsertyp, aufgerufene Seite, Herkunft des Besuchs, ob Sie über eine Anzeige gekommen
+            sind, ob eine Anfrage abgeschickt wurde und ob Sie eingewilligt haben. Diese Signale
+            enthalten keine Kennung, mit der Sie wiedererkannt werden. Google nutzt sie, um die Wirkung
+            von Werbung zusammengefasst zu schätzen. Technisch bedingt wird dabei auch Ihre
+            IP-Adresse übertragen. Wenn Sie ablehnen, löschen wir zudem die Cookies von Google auf
+            unserer Domain.
+          </p>
+        </Unter>
+        <Unter titel="Was wir bei einer Anfrage melden">
+          <p>
+            Von unserer Webseite wird an Google nur gemeldet, dass und über welches Formular eine
+            Anfrage abgeschickt wurde, ohne Ihre Kontaktdaten.
           </p>
         </Unter>
         <Unter titel="Übermittlung an Google">
@@ -228,10 +245,9 @@ export default function DatenschutzPage() {
             übermittelt.
           </p>
           <p>
-            Sie können Ihre Einwilligung jederzeit mit Wirkung für die Zukunft widerrufen, indem Sie
-            über den Link «Cookie-Einstellungen» am Ende jeder Seite «Nein, danke» wählen. Dabei
-            löschen wir die Cookies von Google auf unserer Domain. Zusätzlich können Sie Cookies in
-            Ihrem Browser jederzeit löschen oder blockieren.
+            Sie können Ihre Wahl jederzeit mit Wirkung für die Zukunft ändern, über den Link
+            «Cookie-Einstellungen» am Ende jeder Seite. Zusätzlich können Sie Cookies in Ihrem Browser
+            jederzeit löschen oder blockieren.
           </p>
         </Unter>
       </Abschnitt>
@@ -256,7 +272,7 @@ export default function DatenschutzPage() {
               "Vercel Inc. (Hosting der Webseite)",
               "ecore GmbH (Kundenverwaltung, Datenhaltung in der Schweiz)",
               "Microsoft Corporation (E-Mail)",
-              "Google Ireland Limited (Google Tag Manager, Webanalyse und Conversion-Messung, Cookies nur mit Ihrer Einwilligung)",
+              "Google Ireland Limited (Google Tag Manager, Webanalyse und Conversion-Messung, siehe Ziffer 7)",
             ]}
           />
         </Unter>
