@@ -81,6 +81,8 @@ function ContactRow({
         <span>
           <span className="block text-xs font-semibold uppercase tracking-[0.14em] text-navy-900/50">
             {label}
+            {/* Trenner für Suchmaschinen-Auszüge («Telefon: +41 …» statt «Telefon+41 …») */}
+            <span className="sr-only">: </span>
           </span>
           <span className="block font-semibold text-navy-900">{children}</span>
         </span>
