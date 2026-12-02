@@ -47,9 +47,10 @@ import { homeJsonLd, JsonLd } from "@/lib/structured-data";
 /** Jahresabhängige Werte (3a-Höchstbetrag) stündlich neu rechnen. */
 export const revalidate = 3600;
 
-const TITLE = "Unabhängige Versicherungs- & Finanzberatung in Zürich | Finsion";
+// Kurz genug, damit Google den Titel nicht abschneidet (unter 60 Zeichen)
+const TITLE = "Finsion | Finanzberatung, die du verstehst";
 const DESCRIPTION =
-  "Krankenkasse, Versicherungen, Säule 3a, Hypothek & Steuern: Finsion vergleicht unabhängig und berät dich persönlich in Dübendorf. Erstgespräch kostenlos.";
+  "Krankenkasse, Versicherungen, Säule 3a, Hypothek und Steuern: Wir vergleichen, erklären verständlich und erledigen den Papierkram. Erstgespräch kostenlos.";
 
 export const metadata: Metadata = {
   title: { absolute: TITLE },
