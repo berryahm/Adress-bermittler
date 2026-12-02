@@ -40,6 +40,9 @@ const nextConfig: NextConfig = {
       { source: "/", has: [{ type: "query", key: "ref" }], destination: "/partner", permanent: false },
       // Frühere Vorschau-Adresse der neuen Startseite
       { source: "/vorschau", destination: "/", permanent: true },
+      // Angezeigter Pfad der Google-Suchanzeige (www.finsion.ch/saeule-3a/vergleich)
+      { source: "/saeule-3a/vergleich", destination: "/vorsorge#rechner", permanent: true },
+      { source: "/saeule-3a/:rest*", destination: "/vorsorge", permanent: true },
       ...ALTE_SEITEN.map(([source, destination]) => ({ source, destination, permanent: true })),
     ];
   },
