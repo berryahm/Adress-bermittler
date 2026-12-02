@@ -2,29 +2,45 @@
 
 import Link from "next/link";
 import { useEffect, useState, useSyncExternalStore } from "react";
-import { EINWILLIGUNG_SCHLUESSEL, einwilligungsWerte } from "@/lib/einwilligung";
+import {
+  EINWILLIGUNG_SCHLUESSEL,
+  LAND_COOKIE,
+  OPT_IN_REGIONEN,
+  einwilligungsWerte,
+} from "@/lib/einwilligung";
 
 /**
- * Cookie-Hinweis nach Schweizer Modell (Details in lib/einwilligung.ts):
- * Cookies sind an, «Ablehnen» schaltet sie aus und löscht die Google-Cookies,
- * «OK» bestätigt (für Besucher aus EU/EWR/UK ist das die Einwilligung).
- * Die Wahl liegt im lokalen Speicher des Browsers und lässt sich über
- * «Cookie-Einstellungen» in der Fusszeile ändern.
+ * Cookie-Banner (Details in lib/einwilligung.ts):
+ *  - Besucher aus der Schweiz und Ländern ausserhalb von EU/EWR/UK sehen
+ *    keinen Hinweis. Die Cookies sind an, informiert wird in der
+ *    Datenschutzerklärung. Ablehnen geht über «Cookie-Einstellungen» in der
+ *    Fusszeile; das öffnet dieses Fenster mit dem aktuellen Stand.
+ *  - Besucher aus EU, EWR und UK werden gefragt, Cookies erst nach «OK».
+ * «Ablehnen» löscht ausserdem die Google-Cookies auf unserer Domain.
  */
 const GEAENDERT = "finsion:einwilligung-geaendert";
 const OEFFNEN = "finsion:einwilligung-oeffnen";
 
 type Wahl = "ja" | "nein";
+/** «offen»: Frage nötig (EU/EWR/UK); «hinweisfrei»: Cookies an ohne Hinweis */
+type Zustand = Wahl | "offen" | "hinweisfrei";
 
 /** Falls der Browser keinen lokalen Speicher erlaubt (z. B. strenger Privatmodus) */
 let ersatz: Wahl | null = null;
 
-function lesen(): Wahl | "offen" {
+/** Land aus dem Cookie des Proxys; unbekannt gilt wie die Schweiz */
+function brauchtEinwilligung() {
+  const land = document.cookie.match(new RegExp(`(?:^|; )${LAND_COOKIE}=([A-Z]{2})`))?.[1] ?? "";
+  return OPT_IN_REGIONEN.includes(land);
+}
+
+function lesen(): Zustand {
   try {
     const w = localStorage.getItem(EINWILLIGUNG_SCHLUESSEL);
     if (w === "ja" || w === "nein") return w;
   } catch {}
-  return ersatz ?? "offen";
+  if (ersatz) return ersatz;
+  return brauchtEinwilligung() ? "offen" : "hinweisfrei";
 }
 
 function speichern(w: Wahl) {
@@ -60,7 +76,7 @@ function abonnieren(neu: () => void) {
   const andererTab = (e: StorageEvent) => {
     if (e.key !== EINWILLIGUNG_SCHLUESSEL) return;
     const w = lesen();
-    if (w !== "offen") anGoogleMelden(w);
+    if (w === "ja" || w === "nein") anGoogleMelden(w);
     neu();
   };
   window.addEventListener(GEAENDERT, neu);
@@ -89,7 +105,11 @@ export function Einwilligung() {
     setBearbeiten(false);
   };
 
-  if (wahl !== "offen" && !bearbeiten) return null;
+  if (wahl === "server" || (wahl !== "offen" && !bearbeiten)) return null;
+
+  // Automatisch erscheint das Fenster nur als Frage (EU/EWR/UK), sonst als Einstellungen
+  const frage = wahl === "offen" && !bearbeiten;
+  const an = wahl === "ja" || wahl === "hinweisfrei";
 
   return (
     <div
@@ -113,9 +133,11 @@ export function Einwilligung() {
           <Keks className="h-10 w-10 shrink-0 motion-safe:animate-wackeln sm:h-12 sm:w-12" />
           <p id="einwilligung-text" className="min-w-0 text-[13px] leading-snug text-white/70 sm:text-sm">
             <span id="einwilligung-titel" className="font-semibold text-white">
-              Wir nutzen Cookies.
+              {frage ? "Dürfen wir Cookies nutzen?" : "Cookie-Einstellungen:"}
             </span>{" "}
-            Für Statistik und Werbung mit Google. Du kannst jederzeit ablehnen.{" "}
+            {frage
+              ? "Für Statistik und Werbung mit Google. Ohne dein OK setzen wir keine."
+              : `Cookies für Statistik und Werbung mit Google sind zurzeit ${an ? "an" : "aus"}.`}{" "}
             <Link
               href="/datenschutz#cookies"
               className="whitespace-nowrap font-medium text-white underline decoration-white/30 underline-offset-2 transition hover:decoration-white"

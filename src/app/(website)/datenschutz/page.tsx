@@ -191,22 +191,23 @@ export default function DatenschutzPage() {
             Wir setzen den Google Tag Manager der Google Ireland Limited, Gordon House, Barrow Street,
             Dublin 4, Irland, ein. Darüber binden wir Dienste von Google ein, insbesondere die
             Conversion-Messung von Google Ads und Google Analytics. Dabei nutzen wir den sogenannten
-            Consent Mode von Google: Die Dienste richten sich nach Ihrer Wahl im Cookie-Banner.
+            Consent Mode von Google: Die Dienste richten sich nach Ihrer Wahl in den
+            Cookie-Einstellungen.
           </p>
         </Unter>
         <Unter titel="Besuch aus der Schweiz und anderen Ländern">
           <p>
             Beim Besuch unserer Webseite setzen Google Ads und Google Analytics Cookies. Damit werten
             wir die Nutzung der Webseite aus und messen, ob Besucher nach dem Klick auf eine Anzeige
-            eine Anfrage senden (Conversion). Darauf weisen wir Sie beim ersten Besuch mit einem Banner
-            hin. Sie können dieser Bearbeitung jederzeit widersprechen, indem Sie im Banner oder über
+            eine Anfrage senden (Conversion). Darüber informieren wir Sie in dieser
+            Datenschutzerklärung. Sie können dieser Bearbeitung jederzeit widersprechen, indem Sie über
             den Link «Cookie-Einstellungen» am Ende jeder Seite «Ablehnen» wählen.
           </p>
         </Unter>
         <Unter titel="Besuch aus der EU, dem EWR oder dem Vereinigten Königreich">
           <p>
-            Für Besucher aus diesen Ländern setzen die Dienste von Google erst Cookies, wenn Sie im
-            Banner «OK» wählen und damit einwilligen. Das Land ermittelt unser Hoster anhand Ihrer
+            Besucher aus diesen Ländern fragen wir beim ersten Besuch in einem Banner. Die Dienste
+            von Google setzen erst Cookies, wenn Sie dort «OK» wählen und damit einwilligen. Das Land ermittelt unser Hoster anhand Ihrer
             IP-Adresse. Wir speichern es für 24 Stunden in einem technisch notwendigen Cookie, damit
             die richtige Einstellung gilt.
           </p>
