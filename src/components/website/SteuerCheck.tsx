@@ -298,7 +298,7 @@ export function SteuerCheck({ steuerjahr, kalenderjahr }: { steuerjahr: number; 
       .catch(() => false);
     const [ok] = await Promise.all([senden, animation]);
     setGesendet(ok);
-    if (ok) meldeConversion("steuern");
+    if (ok) meldeConversion("steuern", { email: w.email, telefon: `+41${tel}` });
     setPhase("ergebnis");
   }
 

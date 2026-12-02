@@ -329,7 +329,7 @@ export function HypothekCheck() {
       .catch(() => false);
     const [ok] = await Promise.all([senden, animation]);
     setGesendet(ok);
-    if (ok) meldeConversion("hypothek");
+    if (ok) meldeConversion("hypothek", { email: kontakt.email, telefon: `+41${tel}` });
     setPhase("ergebnis");
   }
 

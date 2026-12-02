@@ -70,6 +70,10 @@ export default function DatenschutzPage() {
                 nicht ablehnen. Für Besucher aus der EU, dem EWR und dem Vereinigten Königreich nur mit
                 Einwilligung (siehe Ziffer 7)
               </>,
+              <>
+                <strong>Bei einer Anfrage an Google:</strong> E-Mail-Adresse und Telefonnummer als
+                nicht umkehrbarer Prüfwert (Hashwert) zur Erfolgsmessung unserer Werbung (siehe Ziffer 7)
+              </>,
             ]}
           />
         </Unter>
@@ -224,10 +228,19 @@ export default function DatenschutzPage() {
             unserer Domain.
           </p>
         </Unter>
-        <Unter titel="Was wir bei einer Anfrage melden">
+        <Unter titel="Was wir bei einer Anfrage melden (erweiterte Conversions)">
           <p>
-            Von unserer Webseite wird an Google nur gemeldet, dass und über welches Formular eine
-            Anfrage abgeschickt wurde, ohne Ihre Kontaktdaten.
+            Wenn Sie eine Anfrage abschicken, melden wir Google, dass und über welches Formular dies
+            geschah. Zusätzlich übermitteln wir Ihre E-Mail-Adresse und Telefonnummer, allerdings
+            nicht im Klartext: Ihr Browser wandelt sie vorher in einen nicht umkehrbaren Prüfwert
+            um (SHA-256-Hashwert). Google gleicht diese Werte mit eigenen Daten ab, um die Anfrage einem
+            früheren Klick auf eine unserer Anzeigen zuzuordnen, auch wenn dazwischen keine Cookies
+            gespeichert wurden oder Sie das Gerät gewechselt haben. So messen wir den Erfolg unserer
+            Werbung genauer.
+          </p>
+          <p>
+            Haben Sie über «Cookie-Einstellungen» abgelehnt oder fehlt eine nötige Einwilligung,
+            übermitteln wir diese Werte nicht.
           </p>
         </Unter>
         <Unter titel="Übermittlung an Google">

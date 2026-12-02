@@ -246,7 +246,7 @@ export function KmuCheck() {
       .catch(() => false);
     const [ok] = await Promise.all([senden, animation]);
     setGesendet(ok);
-    if (ok) meldeConversion("kmu");
+    if (ok) meldeConversion("kmu", { email: kontakt.email, telefon: `+41${tel}` });
     setPhase("ergebnis");
   }
 

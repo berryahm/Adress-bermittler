@@ -273,7 +273,7 @@ export function VersicherungsCheck() {
       .catch(() => false);
     const [ok] = await Promise.all([senden, animation]);
     setGesendet(ok);
-    if (ok) meldeConversion("versicherungen");
+    if (ok) meldeConversion("versicherungen", { email: w.email, telefon: `+41${tel}` });
     setPhase("ergebnis");
   }
 

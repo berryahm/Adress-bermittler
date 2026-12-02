@@ -6,7 +6,7 @@ import {
   type CallbackFormState,
 } from "@/app/(website)/actions";
 import { CALLBACK_TOPICS } from "@/lib/site";
-import { meldeConversion } from "@/lib/tracking";
+import { meldeConversion, type KontaktFuerMessung } from "@/lib/tracking";
 import { IconArrowRight, IconCheck } from "./Icons";
 
 const initialState: CallbackFormState = { ok: false };
@@ -25,6 +25,12 @@ export function CallbackForm() {
   // einem Validierungsfehler die Werte aus `state.values` wiederherstellt.
   const topicRef = useRef<HTMLSelectElement>(null);
   const messageRef = useRef<HTMLTextAreaElement>(null);
+  // Für die erweiterten Conversions: E-Mail und Telefon beim Absenden merken
+  const kontaktRef = useRef<KontaktFuerMessung | null>(null);
+  const absenden = (fd: FormData) => {
+    kontaktRef.current = { email: String(fd.get("email") ?? ""), telefon: String(fd.get("phone") ?? "") };
+    formAction(fd);
+  };
   const errs = state.fieldErrors ?? {};
   const v = state.values;
 
@@ -40,7 +46,7 @@ export function CallbackForm() {
   }, []);
 
   useEffect(() => {
-    if (state.ok) meldeConversion("kontaktformular");
+    if (state.ok) meldeConversion("kontaktformular", kontaktRef.current);
   }, [state.ok]);
 
   if (state.ok) {
@@ -61,7 +67,7 @@ export function CallbackForm() {
   }
 
   return (
-    <form action={formAction} noValidate className="grid gap-4 sm:grid-cols-2">
+    <form action={absenden} noValidate className="grid gap-4 sm:grid-cols-2">
       {/* Honeypot gegen Spam-Bots */}
       <div aria-hidden className="absolute -left-[9999px] h-0 w-0 overflow-hidden">
         <label>

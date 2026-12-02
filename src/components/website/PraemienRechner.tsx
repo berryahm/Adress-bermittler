@@ -9,7 +9,7 @@ import { COMPANY } from "@/lib/constants";
 import { gruppenMitglieder, kassenAuswahl, kassenName } from "@/lib/kassen";
 import type { PdfBericht } from "@/lib/pdf/bericht";
 import { PHONE_HREF } from "@/lib/site";
-import { meldeConversion } from "@/lib/tracking";
+import { meldeConversion, type KontaktFuerMessung } from "@/lib/tracking";
 import {
   IconArrowRight,
   IconCheck,
@@ -185,9 +185,15 @@ function Rechner({
   >(submitPraemienLead, { ok: false });
   const topRef = useRef<HTMLDivElement>(null);
   const ids = useId();
+  // Für die erweiterten Conversions: E-Mail und Telefon beim Absenden merken
+  const kontaktRef = useRef<KontaktFuerMessung | null>(null);
+  const absenden = (fd: FormData) => {
+    kontaktRef.current = { email: String(fd.get("email") ?? ""), telefon: String(fd.get("phone") ?? "") };
+    formAction(fd);
+  };
 
   useEffect(() => {
-    if (state.ok) meldeConversion("krankenkasse");
+    if (state.ok) meldeConversion("krankenkasse", kontaktRef.current);
   }, [state.ok]);
 
   const kind = istKind(eingaben.geburtsjahr);
@@ -519,7 +525,7 @@ function Rechner({
                 daten={datenEff}
                 modus={modus}
                 state={state}
-                formAction={formAction}
+                formAction={absenden}
                 pending={pending}
                 onZurueck={
                   modus === "teaser"
