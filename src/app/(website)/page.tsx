@@ -50,7 +50,7 @@ export const revalidate = 3600;
 // Kurz genug, damit Google den Titel nicht abschneidet (unter 60 Zeichen)
 const TITLE = "Finsion | Finanzberatung, die du verstehst";
 const DESCRIPTION =
-  "Krankenkasse, Versicherungen, Säule 3a, Hypothek und Steuern: Wir vergleichen, erklären verständlich und erledigen den Papierkram. Erstgespräch kostenlos.";
+  "Finsion vergleicht Krankenkasse, Versicherungen, Säule 3a, Hypothek und Steuern, erklärt alles verständlich und erledigt den Papierkram. Erstgespräch kostenlos.";
 
 export const metadata: Metadata = {
   title: { absolute: TITLE },

@@ -11,7 +11,7 @@ import { JsonLd, seiteJsonLd } from "@/lib/structured-data";
 const PAGE_URL = `${SITE_URL}/finanzcheck`;
 const TITLE = "Finanzcheck in 60 Sekunden: Wo verschenkst du Geld? | Finsion";
 const DESCRIPTION =
-  "Sieben kurze Fragen zu Krankenkasse, Säule 3a, Wohnen und Familie. Du siehst sofort, wo du sparen oder besser vorsorgen kannst. Kostenlos, ohne Anmeldung, mit PDF.";
+  "Der Finanzcheck von Finsion: sieben kurze Fragen zu Krankenkasse, Säule 3a, Wohnen und Familie. Du siehst sofort, wo du sparen oder besser vorsorgen kannst. Kostenlos, ohne Anmeldung, mit PDF.";
 
 export const metadata: Metadata = {
   title: { absolute: TITLE },

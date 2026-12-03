@@ -26,7 +26,7 @@ export function SiteHeader() {
 export function SiteFooter() {
   return (
     <footer className="mt-24 border-t border-brand-100 bg-brand-50/60">
-      <div className="mx-auto grid max-w-6xl gap-8 px-5 min-[380px]:px-6 py-12 sm:px-6 md:grid-cols-3">
+      <div data-nosnippet="" className="mx-auto grid max-w-6xl gap-8 px-5 min-[380px]:px-6 py-12 sm:px-6 md:grid-cols-3">
         <div>
           <p className="text-lg font-bold tracking-[0.18em] text-brand-900">
             FINSION

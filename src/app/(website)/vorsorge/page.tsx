@@ -39,7 +39,7 @@ export const revalidate = 3600;
 
 const PAGE_URL = `${SITE_URL}/vorsorge`;
 const DESCRIPTION =
-  "Vergleiche 3a-Konto, Wertschriften und 3a-Versicherung passend zu Alter und Risikoprofil: Kapital bis 65, Steuerersparnis und deine ideale Aufteilung. Kostenlos.";
+  "Finsion vergleicht 3a-Konto, Wertschriften und 3a-Versicherung passend zu Alter und Risikoprofil: Kapital bis 65, Steuerersparnis und ideale Aufteilung. Kostenlos.";
 /** Redaktioneller Stand des Ratgebers */
 const RATGEBER_STAND = "November 2026";
 

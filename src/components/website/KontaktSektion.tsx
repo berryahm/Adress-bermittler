@@ -13,6 +13,7 @@ import { SectionHeading } from "./Section";
 export function KontaktSektion() {
   return (
     <section
+      data-nosnippet=""
       id="kontakt"
       aria-labelledby="kontakt-title"
       className="scroll-mt-20 bg-gradient-to-b from-sky-50 to-white py-20 lg:py-28"

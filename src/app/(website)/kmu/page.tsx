@@ -30,7 +30,7 @@ export const revalidate = 3600;
 
 const PAGE_URL = `${SITE_URL}/kmu`;
 const DESCRIPTION =
-  "Versicherungen und Vorsorge für KMU: Betriebsversicherungen, BVG, UVG, Krankentaggeld, Geschäftsabsicherung und Firmengründung. Kostenlose Erstanalyse, auch bei dir im Betrieb.";
+  "Finsion betreut KMU bei Versicherungen und Vorsorge: Betriebsversicherungen, BVG, UVG, Krankentaggeld, Geschäftsabsicherung und Firmengründung. Kostenlose Erstanalyse, auch bei dir im Betrieb.";
 
 const fmt = (n: number) => new Intl.NumberFormat("de-CH", { maximumFractionDigits: 0 }).format(n).replace(/’/g, "'");
 const chf = (n: number) => `CHF ${fmt(n)}`;

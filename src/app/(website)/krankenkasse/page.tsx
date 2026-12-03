@@ -28,7 +28,7 @@ import { JsonLd, serviceJsonLd } from "@/lib/structured-data";
 
 const PAGE_URL = `${SITE_URL}/krankenkasse`;
 const TITLE = `Krankenkasse vergleichen ${PRAEMIEN_JAHR}: alle Prämien & Wechselservice | Finsion`;
-const DESCRIPTION = `Vergleiche die offiziellen Krankenkassenprämien ${PRAEMIEN_JAHR} aller Kassen für deinen Wohnort. Persönliche Beratung, Wechsel inklusive und jährlicher Wechselservice.`;
+const DESCRIPTION = `Mit Finsion vergleichst du die offiziellen Krankenkassenprämien ${PRAEMIEN_JAHR} aller Kassen für deinen Wohnort. Persönliche Beratung, Wechsel inklusive und jährlicher Wechselservice.`;
 
 export const metadata: Metadata = {
   title: { absolute: TITLE },

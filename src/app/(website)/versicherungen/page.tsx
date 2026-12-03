@@ -30,7 +30,7 @@ import { JsonLd, serviceJsonLd } from "@/lib/structured-data";
 
 const PAGE_URL = `${SITE_URL}/versicherungen`;
 const DESCRIPTION =
-  "Hausrat, Haftpflicht, Auto, Rechtsschutz, Reise, Gebäude und Tiere: Wir prüfen deine Policen auf Lücken und Doppelungen. Kostenlos, auch bei dir zu Hause.";
+  "Finsion prüft Hausrat, Haftpflicht, Auto, Rechtsschutz, Reise, Gebäude und Tiere auf Lücken und Doppelungen. Kostenlos, auch bei dir zu Hause.";
 
 export const metadata: Metadata = {
   title: { absolute: "Versicherungen vergleichen: kostenloser Policen-Check | Finsion" },

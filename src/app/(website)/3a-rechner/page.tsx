@@ -13,7 +13,7 @@ export const revalidate = 3600;
 
 const PAGE_URL = `${SITE_URL}/3a-rechner`;
 const DESCRIPTION =
-  "Berechne mit dem 3a-Rechner, wie viel Steuern du mit Einzahlungen in die Säule 3a sparen kannst und wie viel Kapital bis zur Pensionierung entsteht. Konto und Wertschriften im Vergleich, mit PDF.";
+  "Berechne mit dem 3a-Rechner von Finsion, wie viel Steuern du mit Einzahlungen in die Säule 3a sparen kannst und wie viel Kapital bis zur Pensionierung entsteht. Konto und Wertschriften im Vergleich, mit PDF.";
 
 const fmt = (n: number) => new Intl.NumberFormat("de-CH").format(n);
 

@@ -27,7 +27,7 @@ import { JsonLd, serviceJsonLd } from "@/lib/structured-data";
 
 const PAGE_URL = `${SITE_URL}/hypothek`;
 const RICHTZINS = `ab ${(HYPO.richtzins.fest * 100).toFixed(1)}\u00a0%`;
-const DESCRIPTION = `Hypothek vergleichen mit über 15 Banken: Tragbarkeit berechnen, Festhypotheken ${RICHTZINS}, Verlängerung und Erhöhung. Kostenlose Beratung, auch bei dir zu Hause.`;
+const DESCRIPTION = `Finsion vergleicht Hypotheken von über 15 Banken: Tragbarkeit berechnen, Festhypotheken ${RICHTZINS}, Verlängerung und Erhöhung. Kostenlose Beratung, auch bei dir zu Hause.`;
 
 const fmt = (n: number) => new Intl.NumberFormat("de-CH", { maximumFractionDigits: 0 }).format(n).replace(/’/g, "'");
 const chf = (n: number) => `CHF ${fmt(n)}`;

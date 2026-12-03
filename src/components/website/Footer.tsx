@@ -18,7 +18,8 @@ export function Footer() {
   const year = new Date().getFullYear();
   return (
     <footer className="relative overflow-hidden bg-navy-950 pb-[calc(6rem+env(safe-area-inset-bottom))] text-white md:pb-0">
-      <div className="relative mx-auto max-w-7xl px-5 min-[380px]:px-6 pt-16 sm:px-6 lg:px-8">
+      {/* data-nosnippet: Google soll Adresse und Firmenangaben nicht als Suchtext zeigen */}
+      <div data-nosnippet="" className="relative mx-auto max-w-7xl px-5 min-[380px]:px-6 pt-16 sm:px-6 lg:px-8">
         <div className="grid gap-12 lg:grid-cols-[1.3fr_1fr_1fr_1.2fr]">
           <div>
             <StartLink aria-label="Zur Startseite von Finsion">

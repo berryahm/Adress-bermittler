@@ -29,7 +29,7 @@ export const revalidate = 3600;
 
 const PAGE_URL = `${SITE_URL}/steuererklaerung`;
 const DESCRIPTION =
-  "Wir füllen deine Steuererklärung aus, nutzen alle Abzüge und reichen sie ein. Fixpreis ab CHF 49, wir kommen zu dir nach Hause, im Preis inbegriffen. Ganze Deutschschweiz.";
+  "Finsion füllt deine Steuererklärung aus, prüft jeden Abzug und reicht sie ein. Fixpreis ab CHF 49, wir kommen zu dir nach Hause, im Preis inbegriffen. Ganze Deutschschweiz.";
 
 const fmt = (n: number) => new Intl.NumberFormat("de-CH").format(n).replace(/’/g, "'");
 const chf = (n: number) => `CHF ${fmt(n)}`;
