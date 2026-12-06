@@ -10,6 +10,7 @@ import { gruppenMitglieder, kassenAuswahl, kassenName } from "@/lib/kassen";
 import type { PdfBericht } from "@/lib/pdf/bericht";
 import { PHONE_HREF } from "@/lib/site";
 import { meldeConversion, type KontaktFuerMessung } from "@/lib/tracking";
+import { wirktWieBot } from "@/lib/validation";
 import {
   IconArrowRight,
   IconCheck,
@@ -187,13 +188,16 @@ function Rechner({
   const ids = useId();
   // Für die erweiterten Conversions: E-Mail und Telefon beim Absenden merken
   const kontaktRef = useRef<KontaktFuerMessung | null>(null);
+  // Bot im versteckten Feld: Der Server meldet «ok», gezählt wird aber nichts
+  const botRef = useRef(false);
   const absenden = (fd: FormData) => {
     kontaktRef.current = { email: String(fd.get("email") ?? ""), telefon: String(fd.get("phone") ?? "") };
+    botRef.current = wirktWieBot(fd.get("company_website"));
     formAction(fd);
   };
 
   useEffect(() => {
-    if (state.ok) meldeConversion("krankenkasse", kontaktRef.current);
+    if (state.ok && !botRef.current) meldeConversion("krankenkasse", kontaktRef.current);
   }, [state.ok]);
 
   const kind = istKind(eingaben.geburtsjahr);

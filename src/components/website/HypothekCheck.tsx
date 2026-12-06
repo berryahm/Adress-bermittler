@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { submitHypothekLead } from "@/app/(website)/hypothek-actions";
+import { pruefeEmailAdresse } from "@/app/(website)/email-actions";
 import { COMPANY } from "@/lib/constants";
 import {
   alterAus,
@@ -26,6 +27,7 @@ import { KANTONE, schweizerJahr } from "@/lib/saeule3a";
 import type { PdfBericht, PdfBlock } from "@/lib/pdf/bericht";
 import { PHONE_HREF } from "@/lib/site";
 import { meldeConversion } from "@/lib/tracking";
+import { wirktWieBot } from "@/lib/validation";
 import { abdeckung } from "@/lib/steuern";
 import {
   Analyse,
@@ -151,6 +153,12 @@ export function HypothekCheck() {
   const [interaktion, setInteraktion] = useState(false);
   const boxRef = useRef<HTMLDivElement>(null);
   const autoTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  // Bot-Erkennung: Zeit vom Seitenaufruf bis zum Absenden
+  const startRef = useRef(0);
+  const sendetRef = useRef(false);
+  useEffect(() => {
+    startRef.current = Date.now();
+  }, []);
 
   const schritte = WEGE[werte.vorhaben ?? "kauf"];
   const index = schritte.indexOf(id);
@@ -290,6 +298,16 @@ export function HypothekCheck() {
   }
 
   async function abschliessen(w: Werte) {
+    if (sendetRef.current) return;
+    sendetRef.current = true;
+    // Gibt es die E-Mail-Domain? Sonst zurück zum Schritt mit Hinweis
+    const emailHinweis = await pruefeEmailAdresse(kontakt.email.trim()).catch(() => null);
+    if (emailHinweis) {
+      sendetRef.current = false;
+      setFehler({ text: emailHinweis, feld: "email" });
+      return;
+    }
+    const sekunden = Math.round((Date.now() - startRef.current) / 1000);
     const tel = normTelefon(kontakt.telefon)!;
     const vorhaben = w.vorhaben!;
     setPhase("analyse");
@@ -324,13 +342,15 @@ export function HypothekCheck() {
       hinweisText: HINWEIS_TEXT,
       tracking: trackingAusUrl(),
       website: kontakt.website,
+      sekunden,
     })
       .then((r) => r.ok)
       .catch(() => false);
     const [ok] = await Promise.all([senden, animation]);
     setGesendet(ok);
-    if (ok) meldeConversion("hypothek", { email: kontakt.email, telefon: `+41${tel}` });
+    if (ok && !wirktWieBot(kontakt.website, sekunden)) meldeConversion("hypothek", { email: kontakt.email, telefon: `+41${tel}` });
     setPhase("ergebnis");
+    sendetRef.current = false;
   }
 
   function neuStarten() {

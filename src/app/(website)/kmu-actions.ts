@@ -18,7 +18,8 @@ import {
 import { hauptOrt, ladeOrte } from "@/lib/praemien";
 import { schweizerJahr } from "@/lib/saeule3a";
 import { abdeckung } from "@/lib/steuern";
-import { isValidEmail, isValidPhoneCH } from "@/lib/validation";
+import { unplausiblesFeld } from "@/lib/email-domain";
+import { dauerText, isValidEmail, isValidPhoneCH, wirktWieBot } from "@/lib/validation";
 
 export type KmuLead = {
   phase: string;
@@ -39,6 +40,8 @@ export type KmuLead = {
   tracking?: Record<string, string>;
   /** Honeypot */
   website?: string;
+  /** Sekunden vom Seitenaufruf bis zum Absenden */
+  sekunden?: number;
 };
 
 const TRACKING_KEYS = ["utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term", "gclid", "fbclid"];
@@ -49,7 +52,8 @@ const BRANCHEN_IDS = ["bau", "detailhandel", "gastro", "it", "beratung", "gesund
  * nach und übergibt alles als Firmenkunde ans ecore CRM.
  */
 export async function submitKmuLead(daten: KmuLead): Promise<{ ok: boolean; fehler?: string }> {
-  if (daten.website) return { ok: true }; // Spam-Bot
+  // Bot: so tun, als wäre alles gut, aber nichts ans CRM senden
+  if (wirktWieBot(daten.website, daten.sekunden)) return { ok: true };
 
   const s = (v: unknown, max = 120) => (typeof v === "string" ? v.trim().slice(0, max) : "");
   const phase = s(daten.phase) as Phase;
@@ -90,6 +94,9 @@ export async function submitKmuLead(daten: KmuLead): Promise<{ ok: boolean; fehl
     isValidPhoneCH(telefon) &&
     isValidEmail(email);
   if (!gueltig) return { ok: false, fehler: "Unvollständige Angaben" };
+  // Platzhalter, Fantasieangaben und E-Mail-Domains, die es nicht gibt
+  if (await unplausiblesFeld({ vorname, nachname, telefon, email }))
+    return { ok: false, fehler: "Unplausible Angaben" };
 
   const ort = hauptOrt((await ladeOrte(plz)) ?? []);
   if (!ort) return { ok: false, fehler: "Unbekannte PLZ" };
@@ -122,6 +129,7 @@ export async function submitKmuLead(daten: KmuLead): Promise<{ ok: boolean; fehl
     `Firmensitz: ${plz} ${ort.ort} (${ort.kanton})${abdeckung(ort.kanton) === "anfrage" ? ", Betreuung abklären" : ""}`,
     `Wunsch-Treffpunkt: ${LABELS.treffpunkt[treffpunkt]}`,
     tracking.length ? `Kampagne: ${tracking.join(", ")}` : null,
+    dauerText(daten.sekunden) ? `Zeit auf der Seite bis zur Anfrage: ${dauerText(daten.sekunden)}` : null,
     `Hinweis beim Absenden: ${s(daten.hinweisText, 400)}`,
   ]
     .filter(Boolean)

@@ -5,6 +5,7 @@
  */
 import { useId } from "react";
 import { IconCheck, IconPhone } from "./Icons";
+import { emailPlausibel, namePlausibel, telefonPlausibel } from "@/lib/validation";
 
 /* ------------------------------------------------------------------ */
 /* Formatierung und Validierung                                        */
@@ -79,13 +80,17 @@ export function pruefeKontakt(schritt: "name" | "telefon" | "email", k: Kontakt)
     const n = k.nachname.trim().replace(/\s+/g, " ");
     if (v.length < 2 || !NAME_RE.test(v)) return { text: "Bitte gib deinen Vornamen ein.", feld: "vorname" };
     if (n.length < 2 || !NAME_RE.test(n)) return { text: "Bitte gib deinen Nachnamen ein.", feld: "nachname" };
+    if (!namePlausibel(v)) return { text: "Bitte gib deinen echten Vornamen ein.", feld: "vorname" };
+    if (!namePlausibel(n)) return { text: "Bitte gib deinen echten Nachnamen ein.", feld: "nachname" };
     return null;
   }
-  if (schritt === "telefon")
-    return normTelefon(k.telefon)
-      ? null
-      : { text: "Bitte gib eine gültige Schweizer Telefonnummer ein, z. B. 079 123 45 67.", feld: "telefon" };
-  return EMAIL_RE.test(k.email.trim()) ? null : { text: "Bitte gib eine gültige E-Mail-Adresse ein.", feld: "email" };
+  if (schritt === "telefon") {
+    if (!normTelefon(k.telefon))
+      return { text: "Bitte gib eine gültige Schweizer Telefonnummer ein, z. B. 079 123 45 67.", feld: "telefon" };
+    return telefonPlausibel(k.telefon) ? null : { text: "Bitte gib deine echte Telefonnummer ein.", feld: "telefon" };
+  }
+  if (!EMAIL_RE.test(k.email.trim())) return { text: "Bitte gib eine gültige E-Mail-Adresse ein.", feld: "email" };
+  return emailPlausibel(k.email) ? null : { text: "Bitte gib deine echte E-Mail-Adresse ein.", feld: "email" };
 }
 
 /** Bereinigt Namen und Telefonnummer nach erfolgreicher Prüfung */

@@ -2,11 +2,13 @@
 
 import { useEffect, useRef, useState } from "react";
 import { submitVersicherungsLead } from "@/app/(website)/versicherung-actions";
+import { pruefeEmailAdresse } from "@/app/(website)/email-actions";
 import { COMPANY } from "@/lib/constants";
 import { KANTONE } from "@/lib/saeule3a";
 import type { PdfBericht, Ton } from "@/lib/pdf/bericht";
 import { PHONE_HREF } from "@/lib/site";
 import { meldeConversion } from "@/lib/tracking";
+import { emailPlausibel, namePlausibel, telefonPlausibel, wirktWieBot } from "@/lib/validation";
 import {
   BESONDERES_OPTIONEN,
   hausratRichtwert,
@@ -115,6 +117,12 @@ export function VersicherungsCheck() {
   const [interaktion, setInteraktion] = useState(false);
   const boxRef = useRef<HTMLDivElement>(null);
   const autoTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  // Bot-Erkennung: Zeit vom Seitenaufruf bis zum Absenden
+  const startRef = useRef(0);
+  const sendetRef = useRef(false);
+  useEffect(() => {
+    startRef.current = Date.now();
+  }, []);
 
   const index = SCHRITTE.indexOf(id);
   const ort = ortInfo && ortInfo.plz === werte.plz ? ortInfo : null;
@@ -181,14 +189,17 @@ export function VersicherungsCheck() {
         const n = w.nachname.trim().replace(/\s+/g, " ");
         if (v.length < 2 || !NAME_RE.test(v)) return { text: "Bitte gib deinen Vornamen ein.", feld: "vorname" };
         if (n.length < 2 || !NAME_RE.test(n)) return { text: "Bitte gib deinen Nachnamen ein.", feld: "nachname" };
+        if (!namePlausibel(v)) return { text: "Bitte gib deinen echten Vornamen ein.", feld: "vorname" };
+        if (!namePlausibel(n)) return { text: "Bitte gib deinen echten Nachnamen ein.", feld: "nachname" };
         return null;
       }
       case "telefon":
-        return normTelefon(w.telefon)
-          ? null
-          : { text: "Bitte gib eine gültige Schweizer Telefonnummer ein, z. B. 079 123 45 67.", feld: "telefon" };
+        if (!normTelefon(w.telefon))
+          return { text: "Bitte gib eine gültige Schweizer Telefonnummer ein, z. B. 079 123 45 67.", feld: "telefon" };
+        return telefonPlausibel(w.telefon) ? null : { text: "Bitte gib deine echte Telefonnummer ein.", feld: "telefon" };
       case "email":
-        return EMAIL_RE.test(w.email.trim()) ? null : { text: "Bitte gib eine gültige E-Mail-Adresse ein.", feld: "email" };
+        if (!EMAIL_RE.test(w.email.trim())) return { text: "Bitte gib eine gültige E-Mail-Adresse ein.", feld: "email" };
+        return emailPlausibel(w.email) ? null : { text: "Bitte gib deine echte E-Mail-Adresse ein.", feld: "email" };
     }
   }
 
@@ -231,6 +242,16 @@ export function VersicherungsCheck() {
   }
 
   async function abschliessen(w: Werte) {
+    if (sendetRef.current) return;
+    sendetRef.current = true;
+    // Gibt es die E-Mail-Domain? Sonst zurück zum Schritt mit Hinweis
+    const emailHinweis = await pruefeEmailAdresse(w.email.trim()).catch(() => null);
+    if (emailHinweis) {
+      sendetRef.current = false;
+      setFehler({ text: emailHinweis, feld: "email" });
+      return;
+    }
+    const sekunden = Math.round((Date.now() - startRef.current) / 1000);
     const tel = normTelefon(w.telefon)!;
     const q = new URLSearchParams(window.location.search);
     const tracking: Record<string, string> = {};
@@ -268,13 +289,15 @@ export function VersicherungsCheck() {
       hinweisText: HINWEIS_TEXT,
       tracking,
       website: w.website,
+      sekunden,
     })
       .then((r) => r.ok)
       .catch(() => false);
     const [ok] = await Promise.all([senden, animation]);
     setGesendet(ok);
-    if (ok) meldeConversion("versicherungen", { email: w.email, telefon: `+41${tel}` });
+    if (ok && !wirktWieBot(w.website, sekunden)) meldeConversion("versicherungen", { email: w.email, telefon: `+41${tel}` });
     setPhase("ergebnis");
+    sendetRef.current = false;
   }
 
   function neuStarten() {

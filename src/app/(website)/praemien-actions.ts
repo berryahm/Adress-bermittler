@@ -11,6 +11,7 @@ import {
   vergleichePraemien,
   type Modell,
 } from "@/lib/praemien";
+import { FORMULAR_FELD, PLAUSI_HINWEIS, unplausiblesFeld } from "@/lib/email-domain";
 import { asString, isValidEmail, isValidPhoneCH } from "@/lib/validation";
 
 export type PraemienLeadField =
@@ -75,6 +76,11 @@ export async function submitPraemienLead(
     fieldErrors.phone = "Bitte gültige Telefonnummer angeben.";
   if (!isValidEmail(email))
     fieldErrors.email = "Bitte gültige E-Mail-Adresse angeben.";
+  // Platzhalter, Fantasieangaben und E-Mail-Domains, die es nicht gibt
+  if (!Object.keys(fieldErrors).length) {
+    const feld = await unplausiblesFeld({ vorname: firstName, nachname: lastName, telefon: phone, email });
+    if (feld) fieldErrors[FORMULAR_FELD[feld]] = PLAUSI_HINWEIS[feld];
+  }
   if (Object.keys(fieldErrors).length)
     return { ok: false, fieldErrors, values };
 

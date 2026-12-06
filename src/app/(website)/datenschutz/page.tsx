@@ -87,6 +87,7 @@ export default function DatenschutzPage() {
               "Angaben, die Sie im jeweiligen Rechner machen, zum Beispiel zu Haushalt und Wohnsituation, Einkommen (in Bandbreiten), Eigenmitteln und Hypothek, Krankenkasse, Versicherungen, Vorsorge oder zu Ihrem Unternehmen",
               "Gewünschter Ort und Zeitpunkt der Beratung",
               "Herkunft der Anfrage, zum Beispiel der Empfehlungscode eines Partners oder Kampagnenangaben in der Webadresse",
+              "Zeit vom Aufruf der Seite bis zum Absenden, zum Schutz vor automatisierten Anfragen",
               "Ihre Einwilligung zur Kontaktaufnahme",
               "Optional: Nachrichteninhalt",
             ]}
@@ -94,7 +95,9 @@ export default function DatenschutzPage() {
           <p>
             Für einzelne Berechnungen, zum Beispiel den Prämienvergleich oder den Ort zur
             Postleitzahl, werden Eingaben wie Postleitzahl, Jahrgang oder Franchise an unseren Server
-            übermittelt und nur für die Berechnung verwendet. Gespeichert werden Ihre Angaben erst,
+            übermittelt und nur für die Berechnung verwendet. Vor dem Absenden prüft unser Server im
+            Domain Name System (DNS), ob die Domain Ihrer E-Mail-Adresse E-Mails empfangen kann,
+            also zum Beispiel «bluewin.ch». Gespeichert werden Ihre Angaben erst,
             wenn Sie eine Anfrage absenden. PDF-Auswertungen erstellt Ihr Browser direkt auf Ihrem
             Gerät.
           </p>
@@ -131,7 +134,7 @@ export default function DatenschutzPage() {
         </p>
         <Zweck
           titel="Bereitstellung und Betrieb der Webseite"
-          zweck="Technische Bereitstellung und Funktionsfähigkeit der Webseite, Gewährleistung der Systemsicherheit"
+          zweck="Technische Bereitstellung und Funktionsfähigkeit der Webseite, Gewährleistung der Systemsicherheit, Schutz vor Missbrauch und automatisierten Anfragen"
           grundlage="Berechtigte Interessen (Art. 6 Abs. 1 lit. f DSGVO) bzw. rechtmässige Bearbeitung nach revDSG"
         />
         <Zweck

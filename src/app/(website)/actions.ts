@@ -2,6 +2,7 @@
 
 import { createEcoreLead, EcoreError } from "@/lib/ecore";
 import { CALLBACK_TOPICS } from "@/lib/site";
+import { FORMULAR_FELD, PLAUSI_HINWEIS, unplausiblesFeld } from "@/lib/email-domain";
 import { asString, isValidEmail, isValidPhoneCH } from "@/lib/validation";
 
 export type CallbackField =
@@ -67,6 +68,11 @@ export async function submitCallbackRequest(
     fieldErrors.consent =
       "Bitte bestätige, dass wir dich kontaktieren dürfen.";
 
+  // Platzhalter, Fantasieangaben und E-Mail-Domains, die es nicht gibt
+  if (!Object.keys(fieldErrors).length) {
+    const feld = await unplausiblesFeld({ vorname: firstName, nachname: lastName, telefon: phone, email });
+    if (feld) fieldErrors[FORMULAR_FELD[feld]] = PLAUSI_HINWEIS[feld];
+  }
   if (Object.keys(fieldErrors).length > 0) {
     return { ok: false, fieldErrors, values };
   }

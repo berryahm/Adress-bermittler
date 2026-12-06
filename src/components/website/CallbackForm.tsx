@@ -7,6 +7,7 @@ import {
 } from "@/app/(website)/actions";
 import { CALLBACK_TOPICS } from "@/lib/site";
 import { meldeConversion, type KontaktFuerMessung } from "@/lib/tracking";
+import { wirktWieBot } from "@/lib/validation";
 import { IconArrowRight, IconCheck } from "./Icons";
 
 const initialState: CallbackFormState = { ok: false };
@@ -27,8 +28,11 @@ export function CallbackForm() {
   const messageRef = useRef<HTMLTextAreaElement>(null);
   // Für die erweiterten Conversions: E-Mail und Telefon beim Absenden merken
   const kontaktRef = useRef<KontaktFuerMessung | null>(null);
+  // Bot im versteckten Feld: Der Server meldet «ok», gezählt wird aber nichts
+  const botRef = useRef(false);
   const absenden = (fd: FormData) => {
     kontaktRef.current = { email: String(fd.get("email") ?? ""), telefon: String(fd.get("phone") ?? "") };
+    botRef.current = wirktWieBot(fd.get("company_website"));
     formAction(fd);
   };
   const errs = state.fieldErrors ?? {};
@@ -46,7 +50,7 @@ export function CallbackForm() {
   }, []);
 
   useEffect(() => {
-    if (state.ok) meldeConversion("kontaktformular", kontaktRef.current);
+    if (state.ok && !botRef.current) meldeConversion("kontaktformular", kontaktRef.current);
   }, [state.ok]);
 
   if (state.ok) {
@@ -131,7 +135,10 @@ export function CallbackForm() {
         <label htmlFor="topic" className="block text-sm font-semibold text-navy-900">
           Worum geht es?<span className="text-navy-500"> *</span>
         </label>
+        {/* key: Der Form-Reset von React stellt bei <select> den Startwert
+            wieder her. Neu aufgebaut gilt die Wahl aus `state.values`. */}
         <select
+          key={v?.topic ?? ""}
           id="topic"
           name="topic"
           ref={topicRef}

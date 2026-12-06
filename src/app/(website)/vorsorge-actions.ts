@@ -13,7 +13,8 @@ import {
   type Erfahrung,
   type Risiko,
 } from "@/lib/saeule3a";
-import { isValidEmail, isValidPhoneCH } from "@/lib/validation";
+import { unplausiblesFeld } from "@/lib/email-domain";
+import { dauerText, isValidEmail, isValidPhoneCH, wirktWieBot } from "@/lib/validation";
 
 export type VorsorgeLead = {
   anrede: string;
@@ -32,6 +33,8 @@ export type VorsorgeLead = {
   tracking?: Record<string, string>;
   /** Honeypot */
   website?: string;
+  /** Sekunden vom Seitenaufruf bis zum Absenden */
+  sekunden?: number;
 };
 
 const TRACKING_KEYS = ["utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term", "gclid", "fbclid"];
@@ -52,7 +55,8 @@ function alterAm(geburt: Date, heute: Date) {
 export async function submitVorsorgeLead(
   daten: VorsorgeLead,
 ): Promise<{ ok: boolean; fehler?: string }> {
-  if (daten.website) return { ok: true }; // Spam-Bot
+  // Bot: so tun, als wäre alles gut, aber nichts ans CRM senden
+  if (wirktWieBot(daten.website, daten.sekunden)) return { ok: true };
 
   const s = (v: unknown, max = 120) => (typeof v === "string" ? v.trim().slice(0, max) : "");
   const anrede = s(daten.anrede);
@@ -95,6 +99,9 @@ export async function submitVorsorgeLead(
     isValidPhoneCH(telefon) &&
     isValidEmail(email);
   if (!gueltig) return { ok: false, fehler: "Unvollständige Angaben" };
+  // Platzhalter, Fantasieangaben und E-Mail-Domains, die es nicht gibt
+  if (await unplausiblesFeld({ vorname, nachname, telefon, email }))
+    return { ok: false, fehler: "Unplausible Angaben" };
 
   const orte = (await ladeOrte(plz)) ?? [];
   const ort = hauptOrt(orte);
@@ -115,6 +122,7 @@ export async function submitVorsorgeLead(
     `Annahmen p.a. nach Kosten (mittel): Bank-3a ${pct(r.renditeBank)}, 3a-Versicherung ${pct(r.renditeVersicherung)}, Sparkonto ${pct(KONFIG.kontoZins)}`,
     `Wohnort: ${plz}${ort ? ` ${ort.ort} (${ort.kanton})` : ""}`,
     tracking.length ? `Kampagne: ${tracking.join(", ")}` : null,
+    dauerText(daten.sekunden) ? `Zeit auf der Seite bis zur Anfrage: ${dauerText(daten.sekunden)}` : null,
     `Hinweis beim Absenden: ${s(daten.hinweisText, 400)}`,
   ]
     .filter(Boolean)
