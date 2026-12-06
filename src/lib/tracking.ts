@@ -12,6 +12,13 @@ import { EINWILLIGUNG_SCHLUESSEL, LAND_COOKIE, OPT_IN_REGIONEN } from "@/lib/ein
  */
 const ADS_LEAD_CONVERSION = "AW-18604519553/k147CNqeusIdEIHhqadF";
 
+/**
+ * Google-Ads-Conversion «Rechner gestartet»: sekundäre Aktion, nur zur
+ * Beobachtung, nicht für Gebote. Leer, solange das Label aus Google Ads fehlt;
+ * dann geht nur das Ereignis an den Tag Manager.
+ */
+const ADS_START_CONVERSION = "";
+
 export type KontaktFuerMessung = { email?: string; telefon?: string };
 
 type Fenster = Window & {
@@ -80,4 +87,16 @@ export function meldeConversion(quelle: string, kontakt?: KontaktFuerMessung | n
     } catch {}
     w.gtag?.("event", "conversion", { send_to: ADS_LEAD_CONVERSION, value: 1.0, currency: "CHF" });
   })();
+}
+
+/**
+ * Erste Antwort in einem Rechner: zeigt in Google Ads, wie viele nach dem
+ * Klick auf eine Anzeige überhaupt anfangen. Ohne Kontaktdaten und ohne Wert.
+ */
+export function meldeRechnerStart(rechner: string) {
+  if (typeof window === "undefined") return;
+  const w = window as Fenster;
+  if (!Array.isArray(w.dataLayer)) return;
+  w.dataLayer.push({ event: "rechner_gestartet", rechner });
+  if (ADS_START_CONVERSION) w.gtag?.("event", "conversion", { send_to: ADS_START_CONVERSION });
 }

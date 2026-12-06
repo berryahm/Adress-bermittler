@@ -20,7 +20,7 @@ import {
 } from "@/lib/saeule3a";
 import type { PdfBericht } from "@/lib/pdf/bericht";
 import { PHONE_HREF } from "@/lib/site";
-import { meldeConversion } from "@/lib/tracking";
+import { meldeConversion, meldeRechnerStart } from "@/lib/tracking";
 import { emailPlausibel, namePlausibel, telefonPlausibel, wirktWieBot } from "@/lib/validation";
 import {
   IconArrowRight,
@@ -165,6 +165,8 @@ export function Saeule3aVergleich({ jahr }: { jahr: number }) {
   // Bot-Erkennung: Zeit vom Seitenaufruf bis zum Absenden
   const startRef = useRef(0);
   const sendetRef = useRef(false);
+  // «Rechner gestartet» nur einmal pro Seitenaufruf melden
+  const gestartetRef = useRef(false);
   useEffect(() => {
     startRef.current = Date.now();
   }, []);
@@ -282,6 +284,10 @@ export function Saeule3aVergleich({ jahr }: { jahr: number }) {
   }
 
   function waehle(feld: "bestand" | "erfahrung" | "risiko", wert: string) {
+    if (!gestartetRef.current) {
+      gestartetRef.current = true;
+      meldeRechnerStart("vorsorge");
+    }
     const neu = { ...werte, [feld]: wert } as Werte;
     setWerte(neu);
     setFehler(null);

@@ -206,7 +206,7 @@ export default function DatenschutzPage() {
           <p>
             Beim Besuch unserer Webseite setzen Google Ads und Google Analytics Cookies. Damit werten
             wir die Nutzung der Webseite aus und messen, ob Besucher nach dem Klick auf eine Anzeige
-            eine Anfrage senden (Conversion). Darüber informieren wir Sie in dieser
+            einen unserer Rechner starten oder eine Anfrage senden (Conversion). Darüber informieren wir Sie in dieser
             Datenschutzerklärung. Sie können dieser Bearbeitung jederzeit widersprechen, indem Sie über
             den Link «Cookie-Einstellungen» am Ende jeder Seite «Ablehnen» wählen.
           </p>
@@ -224,7 +224,7 @@ export default function DatenschutzPage() {
             Haben Sie abgelehnt oder fehlt eine nötige Einwilligung, setzen und lesen die Dienste von
             Google keine Cookies. Google erhält dann nur Signale ohne Cookies, zum Beispiel Zeitpunkt,
             Browsertyp, aufgerufene Seite, Herkunft des Besuchs, ob Sie über eine Anzeige gekommen
-            sind, ob eine Anfrage abgeschickt wurde und ob Sie eingewilligt haben. Diese Signale
+            sind, ob ein Rechner gestartet oder eine Anfrage abgeschickt wurde und ob Sie eingewilligt haben. Diese Signale
             enthalten keine Kennung, mit der Sie wiedererkannt werden. Google nutzt sie, um die Wirkung
             von Werbung zusammengefasst zu schätzen. Technisch bedingt wird dabei auch Ihre
             IP-Adresse übertragen. Wenn Sie ablehnen, löschen wir zudem die Cookies von Google auf
