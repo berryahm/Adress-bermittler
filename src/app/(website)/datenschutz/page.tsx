@@ -16,7 +16,8 @@ export const metadata: Metadata = {
  * Text gemäss bisheriger finsion.ch (Stand Dezember 2025), angepasst an die
  * neue Webseite: Hosting bei Vercel, Rechner mit Übermittlung ins CRM
  * (ecore), Google Tag Manager im Consent Mode (Schweiz: Cookies mit
- * Widerspruchsrecht, EU/EWR/UK: nur mit Einwilligung).
+ * Widerspruchsrecht, EU/EWR/UK: nur mit Einwilligung), Google Ads mit
+ * Conversion-Messung und Remarketing.
  */
 export default function DatenschutzPage() {
   return (
@@ -66,9 +67,9 @@ export default function DatenschutzPage() {
                 Referrer-URL, Datum und Uhrzeit des Zugriffs, übertragene Datenmenge
               </>,
               <>
-                <strong>Cookie-Daten:</strong> Cookies von Google für Statistik und Werbung, sofern Sie
-                nicht ablehnen. Für Besucher aus der EU, dem EWR und dem Vereinigten Königreich nur mit
-                Einwilligung (siehe Ziffer 7)
+                <strong>Cookie-Daten:</strong> Cookies von Google für Statistik, Erfolgsmessung der
+                Werbung und Remarketing, sofern Sie nicht ablehnen. Für Besucher aus der EU, dem EWR und
+                dem Vereinigten Königreich nur mit Einwilligung (siehe Ziffer 7)
               </>,
               <>
                 <strong>Bei einer Anfrage an Google:</strong> E-Mail-Adresse und Telefonnummer als
@@ -158,8 +159,8 @@ export default function DatenschutzPage() {
           grundlage="Vertragserfüllung (Art. 6 Abs. 1 lit. b DSGVO), gesetzliche Verpflichtungen (Art. 6 Abs. 1 lit. c DSGVO)"
         />
         <Zweck
-          titel="Webanalyse und Conversion-Messung"
-          zweck="Analyse der Nutzung der Webseite, Messung der Wirkung unserer Werbung, Optimierung der Webseite"
+          titel="Webanalyse, Conversion-Messung und Remarketing"
+          zweck="Analyse der Nutzung der Webseite, Messung der Wirkung unserer Werbung, Optimierung der Webseite, Anzeigen für frühere Besucher unserer Webseite (Remarketing)"
           grundlage="Berechtigte Interessen (Art. 6 Abs. 1 lit. f DSGVO) bzw. Information mit Widerspruchsrecht nach Art. 45c Fernmeldegesetz; für Besucher aus der EU, dem EWR und dem Vereinigten Königreich Einwilligung (Art. 6 Abs. 1 lit. a DSGVO)"
         />
         <Zweck
@@ -192,12 +193,12 @@ export default function DatenschutzPage() {
         </p>
       </Abschnitt>
 
-      <Abschnitt id="cookies" titel="7. Cookies, Google Tag Manager und Conversion-Messung">
+      <Abschnitt id="cookies" titel="7. Cookies, Google Tag Manager, Conversion-Messung und Remarketing">
         <Unter titel="Google Tag Manager und Consent Mode">
           <p>
             Wir setzen den Google Tag Manager der Google Ireland Limited, Gordon House, Barrow Street,
             Dublin 4, Irland, ein. Darüber binden wir Dienste von Google ein, insbesondere die
-            Conversion-Messung von Google Ads und Google Analytics. Dabei nutzen wir den sogenannten
+            Conversion-Messung und das Remarketing von Google Ads sowie Google Analytics. Dabei nutzen wir den sogenannten
             Consent Mode von Google: Die Dienste richten sich nach Ihrer Wahl in den
             Cookie-Einstellungen.
           </p>
@@ -206,7 +207,8 @@ export default function DatenschutzPage() {
           <p>
             Beim Besuch unserer Webseite setzen Google Ads und Google Analytics Cookies. Damit werten
             wir die Nutzung der Webseite aus und messen, ob Besucher nach dem Klick auf eine Anzeige
-            einen unserer Rechner starten oder eine Anfrage senden (Conversion). Darüber informieren wir Sie in dieser
+            einen unserer Rechner starten oder eine Anfrage senden (Conversion). Google Ads nutzt die
+            Cookies zudem für Remarketing (siehe unten). Darüber informieren wir Sie in dieser
             Datenschutzerklärung. Sie können dieser Bearbeitung jederzeit widersprechen, indem Sie über
             den Link «Cookie-Einstellungen» am Ende jeder Seite «Ablehnen» wählen.
           </p>
@@ -228,7 +230,7 @@ export default function DatenschutzPage() {
             enthalten keine Kennung, mit der Sie wiedererkannt werden. Google nutzt sie, um die Wirkung
             von Werbung zusammengefasst zu schätzen. Technisch bedingt wird dabei auch Ihre
             IP-Adresse übertragen. Wenn Sie ablehnen, löschen wir zudem die Cookies von Google auf
-            unserer Domain.
+            unserer Domain. Remarketing findet in diesem Fall nicht statt.
           </p>
         </Unter>
         <Unter titel="Was wir bei einer Anfrage melden (erweiterte Conversions)">
@@ -244,6 +246,38 @@ export default function DatenschutzPage() {
           <p>
             Haben Sie über «Cookie-Einstellungen» abgelehnt oder fehlt eine nötige Einwilligung,
             übermitteln wir diese Werte nicht.
+          </p>
+        </Unter>
+        <Unter titel="Remarketing">
+          <p>
+            Mit Remarketing können wir Personen, die unsere Webseite besucht haben, später erneut
+            Anzeigen zeigen. Dazu erkennt Google Ads Ihren Browser über Cookies wieder und hält fest,
+            welche Seiten Sie bei uns aufgerufen haben und ob Sie zum Beispiel einen Rechner gestartet
+            haben. Daraus bildet Google für uns Listen von Besuchern. Mit diesen Listen zeigen wir
+            Ihnen bei Google und auf anderen Webseiten im Werbenetzwerk von Google Anzeigen, die zu
+            Ihrem Interesse passen. Google nutzt die Listen zudem, um die Gebote für unsere Anzeigen
+            anzupassen.
+          </p>
+          <p>
+            Wir sehen nur, wie viele Personen in einer Liste sind, nicht wer. Sind Sie bei Google
+            angemeldet und haben Sie personalisierte Werbung zugelassen, kann Google den Besuch Ihrem
+            Google-Konto zuordnen und Ihnen die Anzeigen auch auf anderen Geräten zeigen. Ein Besuch
+            bleibt höchstens 540 Tage in einer Liste. Google bearbeitet diese Daten teilweise in
+            eigener Verantwortung, mehr dazu in der{" "}
+            <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">
+              Datenschutzerklärung von Google
+            </a>
+            .
+          </p>
+          <p>
+            Sie können dem Remarketing jederzeit widersprechen, indem Sie über «Cookie-Einstellungen»
+            am Ende jeder Seite «Ablehnen» wählen. Besucher aus der EU, dem EWR und dem Vereinigten
+            Königreich nehmen nur nach ihrer Einwilligung mit «OK» am Remarketing teil. Zudem können
+            Sie personalisierte Werbung in Ihren Werbeeinstellungen bei Google ausschalten:{" "}
+            <a href="https://myadcenter.google.com" target="_blank" rel="noopener noreferrer">
+              myadcenter.google.com
+            </a>
+            .
           </p>
         </Unter>
         <Unter titel="Übermittlung an Google">
@@ -289,7 +323,7 @@ export default function DatenschutzPage() {
               "Vercel Inc. (Hosting der Webseite)",
               "ecore GmbH (Kundenverwaltung, Datenhaltung in der Schweiz)",
               "Microsoft Corporation (E-Mail)",
-              "Google Ireland Limited (Google Tag Manager, Webanalyse und Conversion-Messung, siehe Ziffer 7)",
+              "Google Ireland Limited (Google Tag Manager, Webanalyse, Conversion-Messung und Remarketing, siehe Ziffer 7)",
             ]}
           />
         </Unter>
@@ -306,7 +340,10 @@ export default function DatenschutzPage() {
           Partner oder Adressübermittler, über deren Empfehlung Sie zu uns gelangt sind, erhalten
           keine Inhalte Ihrer Anfrage und keine Kontaktdaten.
         </p>
-        <p>Wir geben Ihre Personendaten nicht zu Werbezwecken an Dritte weiter.</p>
+        <p>
+          Abgesehen von den Diensten von Google für unsere eigene Werbung (siehe Ziffer 7) geben wir
+          Ihre Personendaten nicht zu Werbezwecken an Dritte weiter.
+        </p>
       </Abschnitt>
 
       <Abschnitt titel="10. Datenübermittlung ins Ausland">
@@ -352,6 +389,9 @@ export default function DatenschutzPage() {
             </>,
             <>
               <strong>Cookie-Daten:</strong> Entsprechend den Cookie-Laufzeiten (maximal 24 Monate)
+            </>,
+            <>
+              <strong>Remarketing-Listen bei Google:</strong> Höchstens 540 Tage
             </>,
             <>
               <strong>Google Analytics Daten:</strong> 14 Monate
