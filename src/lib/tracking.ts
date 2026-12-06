@@ -13,9 +13,10 @@ import { EINWILLIGUNG_SCHLUESSEL, LAND_COOKIE, OPT_IN_REGIONEN } from "@/lib/ein
 const ADS_LEAD_CONVERSION = "AW-18604519553/k147CNqeusIdEIHhqadF";
 
 /**
- * Google-Ads-Conversion «Rechner gestartet»: nur zur Beobachtung, Zielvorhaben
- * «Seitenaufruf» (nicht im Konto-Standard, also ohne Einfluss auf die Gebote).
- * Zählmethode «Eine», ohne erweiterte Conversions.
+ * Google-Ads-Conversion «Rechner gestartet» (Conversion-Typ-ID 7931698964), nur
+ * zur Beobachtung: sekundäre Aktion im Zielvorhaben «Seitenaufrufe». Sie zählt
+ * also nur unter «Alle Conv.» und beeinflusst die Gebote nicht. Zählmethode «Eine».
+ * Achtung: Google hatte die Aktion beim Erstellen als primär angelegt.
  */
 const ADS_START_CONVERSION = "AW-18604519553/MTAUCJS-kMYdEIHhqadF";
 
@@ -91,7 +92,7 @@ export function meldeConversion(quelle: string, kontakt?: KontaktFuerMessung | n
 
 /**
  * Erste Antwort in einem Rechner: zeigt in Google Ads, wie viele nach dem
- * Klick auf eine Anzeige überhaupt anfangen. Ohne Kontaktdaten und ohne Wert.
+ * Klick auf eine Anzeige überhaupt anfangen. Ohne Kontaktdaten.
  */
 export function meldeRechnerStart(rechner: string) {
   if (typeof window === "undefined") return;
