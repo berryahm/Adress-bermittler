@@ -13,11 +13,11 @@ import { EINWILLIGUNG_SCHLUESSEL, LAND_COOKIE, OPT_IN_REGIONEN } from "@/lib/ein
 const ADS_LEAD_CONVERSION = "AW-18604519553/k147CNqeusIdEIHhqadF";
 
 /**
- * Google-Ads-Conversion «Rechner gestartet»: sekundäre Aktion, nur zur
- * Beobachtung, nicht für Gebote. Leer, solange das Label aus Google Ads fehlt;
- * dann geht nur das Ereignis an den Tag Manager.
+ * Google-Ads-Conversion «Rechner gestartet»: nur zur Beobachtung, Zielvorhaben
+ * «Seitenaufruf» (nicht im Konto-Standard, also ohne Einfluss auf die Gebote).
+ * Zählmethode «Eine», ohne erweiterte Conversions.
  */
-const ADS_START_CONVERSION = "";
+const ADS_START_CONVERSION = "AW-18604519553/MTAUCJS-kMYdEIHhqadF";
 
 export type KontaktFuerMessung = { email?: string; telefon?: string };
 
@@ -98,5 +98,5 @@ export function meldeRechnerStart(rechner: string) {
   const w = window as Fenster;
   if (!Array.isArray(w.dataLayer)) return;
   w.dataLayer.push({ event: "rechner_gestartet", rechner });
-  if (ADS_START_CONVERSION) w.gtag?.("event", "conversion", { send_to: ADS_START_CONVERSION });
+  w.gtag?.("event", "conversion", { send_to: ADS_START_CONVERSION });
 }
