@@ -98,5 +98,6 @@ export function meldeRechnerStart(rechner: string) {
   const w = window as Fenster;
   if (!Array.isArray(w.dataLayer)) return;
   w.dataLayer.push({ event: "rechner_gestartet", rechner });
-  w.gtag?.("event", "conversion", { send_to: ADS_START_CONVERSION });
+  // Wert und Währung wie im Ereignis-Snippet aus Google Ads, sonst meldet Google fehlende Werte
+  w.gtag?.("event", "conversion", { send_to: ADS_START_CONVERSION, value: 1.0, currency: "CHF" });
 }
