@@ -29,6 +29,8 @@ export type VorsorgeLead = {
   plz: string;
   telefon: string;
   email: string;
+  /** Wann die Person am liebsten angerufen wird (freiwillig) */
+  erreichbar?: string;
   hinweisText: string;
   tracking?: Record<string, string>;
   /** Honeypot */
@@ -39,6 +41,12 @@ export type VorsorgeLead = {
 
 const TRACKING_KEYS = ["utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term", "gclid", "fbclid"];
 const chf = (n: number) => `CHF ${new Intl.NumberFormat("de-CH").format(n)}`;
+/** Nur bekannte Werte in die Notiz übernehmen */
+const ERREICHBAR: Record<string, string> = {
+  vormittag: "vormittags",
+  nachmittag: "nachmittags",
+  abend: "abends",
+};
 const pct = (r: number) => `${(r * 100).toFixed(1)} %`;
 
 function alterAm(geburt: Date, heute: Date) {
@@ -121,6 +129,9 @@ export async function submitVorsorgeLead(
     `Szenarien Kapital mit 65: tief ${chf(r.kapitalTief)}, mittel ${chf(r.kapital)}, hoch ${chf(r.kapitalHoch)}`,
     `Annahmen p.a. nach Kosten (mittel): Bank-3a ${pct(r.renditeBank)}, 3a-Versicherung ${pct(r.renditeVersicherung)}, Sparkonto ${pct(KONFIG.kontoZins)}`,
     `Wohnort: ${plz}${ort ? ` ${ort.ort} (${ort.kanton})` : ""}`,
+    Object.hasOwn(ERREICHBAR, s(daten.erreichbar, 20))
+      ? `Erreichbar: am besten ${ERREICHBAR[s(daten.erreichbar, 20)]}`
+      : null,
     tracking.length ? `Kampagne: ${tracking.join(", ")}` : null,
     dauerText(daten.sekunden) ? `Zeit auf der Seite bis zur Anfrage: ${dauerText(daten.sekunden)}` : null,
     `Hinweis beim Absenden: ${s(daten.hinweisText, 400)}`,

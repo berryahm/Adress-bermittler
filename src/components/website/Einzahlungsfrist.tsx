@@ -10,12 +10,19 @@ export function Einzahlungsfrist() {
   const dringend = frist !== null && frist.tage <= 45;
 
   let text = "3a-Einzahlungen zählen jeweils bis 31. Dezember fürs laufende Steuerjahr";
+  // Kurzfassung fürs Handy: eine Zeile, damit der Rechner höher rückt
+  let kurz = "3a-Einzahlungen zählen bis 31. Dezember";
   if (frist) {
-    if (frist.tage === 0)
+    if (frist.tage === 0) {
       text = `Heute letzter Tag: 3a-Einzahlungen fürs Steuerjahr ${frist.jahr} müssen bis heute gutgeschrieben sein`;
-    else if (dringend)
+      kurz = `Heute letzter Tag für 3a-Einzahlungen ${frist.jahr}`;
+    } else if (dringend) {
       text = `Noch ${frist.tage} ${frist.tage === 1 ? "Tag" : "Tage"}: 3a-Einzahlungen fürs Steuerjahr ${frist.jahr} sind bis 31. Dezember möglich`;
-    else text = `Steuerjahr ${frist.jahr}: 3a-Einzahlungen sind bis 31. Dezember möglich`;
+      kurz = `Noch ${frist.tage} ${frist.tage === 1 ? "Tag" : "Tage"}: 3a bis 31.12. einzahlen`;
+    } else {
+      text = `Steuerjahr ${frist.jahr}: 3a-Einzahlungen sind bis 31. Dezember möglich`;
+      kurz = `Steuerjahr ${frist.jahr}: 3a bis 31.12. einzahlen`;
+    }
   }
 
   return (
@@ -32,7 +39,8 @@ export function Einzahlungsfrist() {
       ) : (
         <IconCalendar className="h-4 w-4 shrink-0" />
       )}
-      {text}
+      <span className="sm:hidden">{kurz}</span>
+      <span className="hidden sm:inline">{text}</span>
     </p>
   );
 }

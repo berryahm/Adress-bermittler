@@ -85,7 +85,7 @@ export default function DatenschutzPage() {
               "Postleitzahl und Wohnort, bei einzelnen Formularen auch Adresse und Firmenname",
               "Geburtsdatum oder Jahrgang",
               "Angaben, die Sie im jeweiligen Rechner machen, zum Beispiel zu Haushalt und Wohnsituation, Einkommen (in Bandbreiten), Eigenmitteln und Hypothek, Krankenkasse, Versicherungen, Vorsorge oder zu Ihrem Unternehmen",
-              "Gewünschter Ort und Zeitpunkt der Beratung",
+              "Gewünschter Ort und Zeitpunkt der Beratung oder eines Anrufs",
               "Herkunft der Anfrage, zum Beispiel der Empfehlungscode eines Partners oder Kampagnenangaben in der Webadresse",
               "Zeit vom Aufruf der Seite bis zum Absenden, zum Schutz vor automatisierten Anfragen",
               "Ihre Einwilligung zur Kontaktaufnahme",

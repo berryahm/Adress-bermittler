@@ -104,10 +104,22 @@ function regionAusPlz(p: string) {
   )[p[0]];
 }
 
+/**
+ * Leichte Fragen zuerst, die Kontaktdaten am Schluss. Vor dem Namen zeigt der
+ * Rechner ein erstes Ergebnis, damit klar ist, wofür die Angaben nötig sind.
+ */
 const SCHRITTE = [
-  "name", "geburt", "bestand", "erfahrung", "risiko",
-  "budget", "plz", "telefon", "email",
+  "bestand", "erfahrung", "risiko", "budget", "geburt",
+  "plz", "name", "telefon", "email",
 ] as const;
+
+/** Wann die Person am liebsten angerufen wird (freiwillig) */
+const ERREICHBAR = [
+  ["vormittag", "Vormittags"],
+  ["nachmittag", "Nachmittags"],
+  ["abend", "Abends"],
+] as const;
+type Erreichbar = "" | (typeof ERREICHBAR)[number][0];
 type Schritt = (typeof SCHRITTE)[number];
 
 type Werte = {
@@ -121,6 +133,7 @@ type Werte = {
   sparbetrag: number;
   plz: string;
   telefon: string;
+  erreichbar: Erreichbar;
   email: string;
   website: string;
 };
@@ -137,7 +150,7 @@ export function Saeule3aVergleich({ jahr }: { jahr: number }) {
 
   const [werte, setWerte] = useState<Werte>({
     anrede: "", vorname: "", nachname: "", geburtsdatum: "",
-    sparbetrag: 300, plz: "", telefon: "", email: "", website: "",
+    sparbetrag: 300, plz: "", telefon: "", erreichbar: "", email: "", website: "",
   });
   const [schritt, setSchritt] = useState(0);
   const [fehler, setFehler] = useState<{ text: string; feld?: string } | null>(null);
@@ -178,7 +191,9 @@ export function Saeule3aVergleich({ jahr }: { jahr: number }) {
       window.scrollTo({ top: window.scrollY + top - header, behavior: "smooth" });
     }
     if (phase === "form") {
+      // [data-fokus] zuerst: Beim Zwischenergebnis soll keine Tastatur aufgehen
       const ziel =
+        box.querySelector<HTMLElement>("[data-step] [data-fokus]") ??
         box.querySelector<HTMLElement>("[data-step] input:not([type=hidden]):not([tabindex='-1'])") ??
         box.querySelector<HTMLElement>("[data-step-titel]");
       ziel?.focus({ preventScroll: true });
@@ -316,6 +331,7 @@ export function Saeule3aVergleich({ jahr }: { jahr: number }) {
       sparbetrag: w.sparbetrag,
       plz: w.plz,
       telefon: `+41${tel}`,
+      erreichbar: w.erreichbar,
       email: w.email.trim(),
       hinweisText: HINWEIS_TEXT,
       tracking,
@@ -333,7 +349,7 @@ export function Saeule3aVergleich({ jahr }: { jahr: number }) {
 
   function neuStarten() {
     setWerte((w) => ({ ...w, bestand: undefined, erfahrung: undefined, risiko: undefined }));
-    setSchritt(2);
+    setSchritt(SCHRITTE.indexOf("bestand"));
     setPhase("form");
     setGesendet(null);
   }
@@ -548,6 +564,34 @@ function Optionen({
   );
 }
 
+/**
+ * Zwischenergebnis vor den Kontaktdaten: Wer schon sieht, was drinliegt, gibt
+ * eher seine echten Angaben an. Gleiche Rechnung wie im Ergebnis.
+ */
+function ErstesErgebnis({ r }: { r: ReturnType<typeof berechne3a> }) {
+  const mehr = r.mehr > 0;
+  return (
+    <div data-fokus tabIndex={-1} className="mb-6 rounded-3xl bg-navy-900 p-5 text-white outline-none">
+      <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.14em] text-white/60">
+        <IconSpark className="h-4 w-4 text-sun-400" />
+        Dein erstes Ergebnis
+      </p>
+      <p className="mt-2 font-display text-4xl font-semibold tabular-nums">
+        {mehr ? `+ ${chf(r.mehr)}` : chf(r.kapital)}
+      </p>
+      <p className="mt-1 text-sm leading-relaxed text-white/80">
+        {mehr
+          ? `mehr Vorsorgekapital bis ${KONFIG.rentenalter} als mit einem reinen 3a-Sparkonto`
+          : `mögliches Vorsorgekapital mit ${KONFIG.rentenalter}`}
+      </p>
+      <p className="mt-3 border-t border-white/15 pt-3 text-xs leading-relaxed text-white/60">
+        Modellrechnung im mittleren Szenario, keine Garantie. Wie du das erreichst und welche
+        Anbieter zu dir passen, zeigt dein persönlicher Vergleich.
+      </p>
+    </div>
+  );
+}
+
 function Hinweis({ icon, children, warn }: { icon: React.ReactNode; children: React.ReactNode; warn?: boolean }) {
   return (
     <p
@@ -587,10 +631,18 @@ function Schrittinhalt({
   setEmailVorschlag: (s: string | null) => void;
 }) {
   switch (id) {
-    case "name":
+    case "name": {
+      const r =
+        werte.risiko && alter >= 18 && alter < KONFIG.rentenalter
+          ? berechne3a({ alter, sparbetrag: werte.sparbetrag, risiko: werte.risiko, max: limitMax })
+          : null;
       return (
         <>
-          <Titel titel="Für wen erstellen wir den Vergleich?" sub="Dein persönlicher 3a-Vergleich, kostenlos und in rund 2 Minuten." />
+          {r && <ErstesErgebnis r={r} />}
+          <Titel
+            titel="Für wen ist dein Vergleich?"
+            sub="Noch drei kurze Angaben, dann siehst du deinen ganzen Vergleich mit Aufteilung, Szenarien und PDF."
+          />
           <div className="mt-5 flex gap-2" role="radiogroup" aria-label="Anrede">
             {(
               [
@@ -642,6 +694,7 @@ function Schrittinhalt({
           </div>
         </>
       );
+    }
 
     case "geburt": {
       const jahre = alter >= 18 && alter < 70 ? jahreBisPension(alter) : null;
@@ -695,7 +748,7 @@ function Schrittinhalt({
     case "bestand":
       return (
         <>
-          <Titel titel="Hast du bereits eine Säule 3a?" sub="So erkennen wir, ob sich ein Wechsel oder eine Ergänzung lohnt." />
+          <Titel titel="Hast du bereits eine Säule 3a?" sub="Kostenlos und in rund 2 Minuten zu deinem persönlichen Vergleich." />
           <Optionen
             name="Bestehende Säule 3a"
             wert={werte.bestand}
@@ -837,7 +890,7 @@ function Schrittinhalt({
     case "telefon":
       return (
         <>
-          <Titel titel="Unter welcher Nummer erreichen wir dich?" sub="Für Rückfragen zu deinem persönlichen Vergleich. Kein Spam." />
+          <Titel titel="Unter welcher Nummer erreichen wir dich?" sub="Wir besprechen deinen Vergleich kostenlos mit dir. Kein Spam." />
           <label className="mt-5 block text-sm font-semibold text-navy-900">
             Telefonnummer
             <span className={`mt-1.5 flex h-12 items-center overflow-hidden rounded-xl border bg-white transition focus-within:border-navy-900 focus-within:ring-4 focus-within:ring-sky-100 ${rand(fehlerFeld === "telefon")}`}>
@@ -861,6 +914,29 @@ function Schrittinhalt({
               />
             </span>
           </label>
+          <fieldset className="mt-5">
+            <legend className="text-sm font-semibold text-navy-900">
+              Wann erreichen wir dich am besten?{" "}
+              <span className="font-normal text-navy-900/55">(freiwillig)</span>
+            </legend>
+            <div className="mt-2 flex flex-wrap gap-2">
+              {ERREICHBAR.map(([v, l]) => (
+                <button
+                  key={v}
+                  type="button"
+                  aria-pressed={werte.erreichbar === v}
+                  onClick={() => setze("erreichbar", werte.erreichbar === v ? "" : v)}
+                  className={`h-10 rounded-full border px-3 text-[13px] font-semibold transition sm:px-4 sm:text-sm ${
+                    werte.erreichbar === v
+                      ? "border-navy-900 bg-navy-900 text-white"
+                      : "border-mist-300 text-navy-900 hover:border-navy-900"
+                  }`}
+                >
+                  {l}
+                </button>
+              ))}
+            </div>
+          </fieldset>
         </>
       );
 

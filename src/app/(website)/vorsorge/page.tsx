@@ -101,16 +101,16 @@ function Hero({ jahr }: { jahr: number }) {
         aria-hidden
         className="pointer-events-none absolute inset-0 [background-image:radial-gradient(var(--color-mist-300)_1px,transparent_1px)] [background-size:22px_22px] [mask-image:radial-gradient(ellipse_60%_50%_at_20%_20%,black,transparent)] opacity-70"
       />
-      <div className="relative mx-auto grid max-w-7xl grid-cols-[minmax(0,1fr)] gap-10 px-5 min-[380px]:px-6 pb-20 pt-8 sm:px-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,520px)] lg:gap-14 lg:px-8 lg:pt-14">
+      <div className="relative mx-auto grid max-w-7xl grid-cols-[minmax(0,1fr)] gap-6 px-5 min-[380px]:px-6 pb-20 pt-5 sm:gap-10 sm:px-6 sm:pt-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,520px)] lg:gap-14 lg:px-8 lg:pt-14">
         <div className="text-center lg:pt-6 lg:text-left">
-          <nav aria-label="Brotkrumen" className="text-sm text-navy-900/55">
+          <nav aria-label="Brotkrumen" className="hidden text-sm text-navy-900/55 sm:block">
             <Link href={HOME_PATH} className="hover:text-navy-900">
               Startseite
             </Link>{" "}
             / <span className="text-navy-900">Vorsorge</span>
           </nav>
 
-          <h1 className="mt-6 text-balance font-display text-[40px] font-semibold leading-[1.04] tracking-tight text-navy-900 sm:text-6xl">
+          <h1 className="text-balance font-display text-[32px] font-semibold leading-[1.08] tracking-tight text-navy-900 sm:mt-6 sm:text-6xl sm:leading-[1.04]">
             Säule 3a vergleichen und jedes Jahr{" "}
             <span className="relative inline-block">
               <span className="relative z-10">Steuern sparen.</span>
@@ -121,22 +121,23 @@ function Hero({ jahr }: { jahr: number }) {
             </span>
           </h1>
 
-          <p className="mx-auto mt-6 max-w-xl text-pretty text-lg leading-relaxed text-navy-900/70 lg:mx-0">
+          <p className="mx-auto mt-6 hidden max-w-xl text-pretty text-lg leading-relaxed text-navy-900/70 sm:block lg:mx-0">
             Vergleiche 3a-Konten, Wertschriftenlösungen und 3a-Versicherungen
             passend zu deinem Alter und deiner Risikobereitschaft. Kostenlos,
             unverbindlich und in rund 2 Minuten.
           </p>
 
-          <div className="mt-6">
+          <div className="mt-4 sm:mt-6">
             <Einzahlungsfrist />
           </div>
 
           <HeroFakten className="hidden lg:block" />
         </div>
 
+        {/* Auf dem Handy ohne Kopf der Karte: Der Titel steht direkt darüber, so ist die erste Frage gleich im Bild */}
         <div id="rechner" className="scroll-mt-24">
-          <div className="relative rounded-[32px] border border-mist-200 bg-white p-6 shadow-2xl shadow-navy-900/10 sm:p-8">
-            <div className="mb-6 flex items-center justify-between gap-4">
+          <div className="relative rounded-[32px] border border-mist-200 bg-white p-5 shadow-2xl shadow-navy-900/10 sm:p-8">
+            <div className="mb-6 hidden items-center justify-between gap-4 sm:flex">
               <div>
                 <p className="font-display text-2xl font-semibold text-navy-900">
                   3a-Vergleichsrechner
