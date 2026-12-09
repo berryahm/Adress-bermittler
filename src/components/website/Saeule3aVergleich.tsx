@@ -18,6 +18,7 @@ import {
   type Erfahrung,
   type Risiko,
 } from "@/lib/saeule3a";
+import { ortName, steuerHinweis, steuerSpanneOrt, type Steuer3aOrt } from "@/lib/steuer3a";
 import type { PdfBericht } from "@/lib/pdf/bericht";
 import { PHONE_HREF } from "@/lib/site";
 import { meldeConversion, meldeRechnerStart } from "@/lib/tracking";
@@ -158,6 +159,7 @@ export function Saeule3aVergleich({ jahr }: { jahr: number }) {
   const [analyseStand, setAnalyseStand] = useState(-1);
   const [gesendet, setGesendet] = useState<boolean | null>(null);
   const [ortInfo, setOrtInfo] = useState<{ plz: string; ort: string; kanton: string } | null>(null);
+  const [steuerInfo, setSteuerInfo] = useState<Steuer3aOrt | null>(null);
   const [emailVorschlag, setEmailVorschlag] = useState<string | null>(null);
   const [interaktion, setInteraktion] = useState(false);
   const boxRef = useRef<HTMLDivElement>(null);
@@ -214,10 +216,18 @@ export function Saeule3aVergleich({ jahr }: { jahr: number }) {
         if (o) setOrtInfo({ plz, ort: o.ort, kanton: o.kanton });
       })
       .catch(() => {});
+    // Steuerersparnis am Wohnort (ESTV-Daten pro Gemeinde)
+    fetch(`/api/steuer3a?plz=${plz}`, { signal: ctrl.signal })
+      .then((r) => r.json())
+      .then((d) => {
+        if (d.status === "ok" && d.steuer?.plz === plz) setSteuerInfo(d.steuer);
+      })
+      .catch(() => {});
     return () => ctrl.abort();
   }, [werte.plz]);
   /** Nur gültig, solange die PLZ zur Abfrage passt */
   const ort = ortInfo && ortInfo.plz === werte.plz ? ortInfo : null;
+  const steuer = steuerInfo && steuerInfo.plz === werte.plz ? steuerInfo : null;
 
   const ortLabel = ort
     ? `${ort.ort} (${ort.kanton})`
@@ -417,6 +427,7 @@ export function Saeule3aVergleich({ jahr }: { jahr: number }) {
               limitMax={limit.max}
               maxMonat={maxMonat}
               ortLabel={ort ? `${ort.ort}, Kanton ${KANTONE[ort.kanton] ?? ort.kanton}` : null}
+              steuer={steuer}
               emailVorschlag={emailVorschlag}
               setEmailVorschlag={setEmailVorschlag}
             />
@@ -489,6 +500,7 @@ export function Saeule3aVergleich({ jahr }: { jahr: number }) {
           limitMax={limit.max}
           jahr={jahr}
           ortLabel={ortLabel}
+          steuer={steuer}
           gesendet={gesendet}
           onNeu={neuStarten}
         />
@@ -574,8 +586,9 @@ function Optionen({
  * Zwischenergebnis vor den Kontaktdaten: Wer schon sieht, was drinliegt, gibt
  * eher seine echten Angaben an. Gleiche Rechnung wie im Ergebnis.
  */
-function ErstesErgebnis({ r }: { r: ReturnType<typeof berechne3a> }) {
+function ErstesErgebnis({ r, steuer }: { r: ReturnType<typeof berechne3a>; steuer: Steuer3aOrt | null }) {
   const mehr = r.mehr > 0;
+  const spanne = steuer ? steuerSpanneOrt(steuer, r.jahr) : null;
   return (
     <div data-fokus tabIndex={-1} className="mb-6 rounded-3xl bg-navy-900 p-5 text-white outline-none">
       <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.14em] text-white/60">
@@ -590,9 +603,21 @@ function ErstesErgebnis({ r }: { r: ReturnType<typeof berechne3a> }) {
           ? `mehr Vorsorgekapital bis ${KONFIG.rentenalter} als mit einem reinen 3a-Sparkonto`
           : `mögliches Vorsorgekapital mit ${KONFIG.rentenalter}`}
       </p>
+      {steuer && spanne && (
+        <div className="mt-4 border-t border-white/15 pt-4">
+          <p className="font-display text-2xl font-semibold tabular-nums">
+            {spanne[0] === spanne[1] ? `ca. ${chf(spanne[0])}` : `${chf(spanne[0])} bis ${fmt(spanne[1])}`}
+          </p>
+          <p className="mt-1 text-sm leading-relaxed text-white/80">
+            weniger Steuern pro Jahr in {ortName(steuer)}, je nach Lohn
+          </p>
+        </div>
+      )}
       <p className="mt-3 border-t border-white/15 pt-3 text-xs leading-relaxed text-white/60">
-        Modellrechnung im mittleren Szenario, keine Garantie. Wie du das erreichst und welche
-        Anbieter zu dir passen, zeigt dein persönlicher Vergleich.
+        Modellrechnung im mittleren Szenario, keine Garantie.
+        {steuer &&
+          ` Steuern gemäss ESTV-Steuerrechner ${steuer.jahr}: ledig, ohne Kirchensteuer, Bruttolohn CHF ${fmt(steuer.loehne[0])} bis ${fmt(steuer.loehne[1])}.`}{" "}
+        Wie du das erreichst und welche Anbieter zu dir passen, zeigt dein persönlicher Vergleich.
       </p>
     </div>
   );
@@ -621,6 +646,7 @@ function Schrittinhalt({
   limitMax,
   maxMonat,
   ortLabel,
+  steuer,
   emailVorschlag,
   setEmailVorschlag,
 }: {
@@ -633,6 +659,7 @@ function Schrittinhalt({
   limitMax: number;
   maxMonat: number;
   ortLabel: string | null;
+  steuer: Steuer3aOrt | null;
   emailVorschlag: string | null;
   setEmailVorschlag: (s: string | null) => void;
 }) {
@@ -644,7 +671,7 @@ function Schrittinhalt({
           : null;
       return (
         <>
-          {r && <ErstesErgebnis r={r} />}
+          {r && <ErstesErgebnis r={r} steuer={steuer} />}
           <Titel
             titel="Für wen ist dein Vergleich?"
             sub="Noch drei kurze Angaben, dann siehst du deinen ganzen Vergleich mit Aufteilung, Szenarien und PDF."
@@ -855,7 +882,7 @@ function Schrittinhalt({
             <strong>
               {chf(proJahr)} pro Jahr{proJahr >= limitMax ? " (Maximalbetrag)" : ""}
             </strong>{" "}
-            · Steuerersparnis ca. {chf(lo)} bis {fmt(hi)} pro Jahr
+            · Steuerersparnis je nach Wohnort ca. {chf(lo)} bis {fmt(hi)} pro Jahr
             {unterMin && (
               <>
                 <br />
@@ -1058,6 +1085,7 @@ function Ergebnis({
   limitMax,
   jahr,
   ortLabel,
+  steuer,
   gesendet,
   onNeu,
 }: {
@@ -1066,11 +1094,19 @@ function Ergebnis({
   limitMax: number;
   jahr: number;
   ortLabel: string;
+  steuer: Steuer3aOrt | null;
   gesendet: boolean | null;
   onNeu: () => void;
 }) {
   const risiko = werte.risiko!;
   const r = berechne3a({ alter, sparbetrag: werte.sparbetrag, risiko, max: limitMax });
+  // Steuerersparnis am Wohnort (ESTV), sonst Schätzung mit 15 bis 35 %
+  const steuern = steuer ? steuerSpanneOrt(steuer, r.jahr) : r.steuern;
+  const steuernText =
+    steuern[0] === steuern[1] ? `ca. ${chf(steuern[0])}` : `ca. ${chf(steuern[0])} bis ${fmt(steuern[1])}`;
+  const steuernSub = steuer
+    ? `in ${ortName(steuer)}, je nach Lohn und Zivilstand`
+    : "je nach Einkommen, Wohnort und Zivilstand";
   const risk = LABELS.risiko[risiko];
   const tel = normTelefon(werte.telefon);
   const renditen = [
@@ -1117,7 +1153,8 @@ function Ergebnis({
     r.split.versicherung > 0
       ? "Die 3a-Versicherung kostet je nach Laufzeit rund 1 bis 2 % pro Jahr. Wird sie vorzeitig aufgelöst, liegt der Rückkaufswert in den ersten Jahren unter den einbezahlten Prämien."
       : "",
-    "Steuerersparnis geschätzt mit einem Grenzsteuersatz von 15 bis 35 %. Leistungen der 3a-Versicherung gemäss Produkt und Vertragsbedingungen. Keine Garantie für zukünftige Erträge, keine Anlageberatung.",
+    steuer ? steuerHinweis(steuer) : "Steuerersparnis geschätzt mit einem Grenzsteuersatz von 15 bis 35 %.",
+    "Leistungen der 3a-Versicherung gemäss Produkt und Vertragsbedingungen. Keine Garantie für zukünftige Erträge, keine Anlageberatung.",
   ]
     .filter(Boolean)
     .join(" ");
@@ -1164,8 +1201,8 @@ function Ergebnis({
         {
           art: "karte",
           titel: "Steuerersparnis pro Jahr",
-          wert: `ca. ${chf(r.steuern[0])} bis ${fmt(r.steuern[1])}`,
-          text: ["Je nach Einkommen, Wohnort und Zivilstand."],
+          wert: steuernText,
+          text: [`${steuernSub.charAt(0).toUpperCase()}${steuernSub.slice(1)}.`],
         },
         { art: "ueberschrift", text: r.split.versicherung ? "Deine empfohlene Aufteilung" : "Deine empfohlene Lösung" },
         ...(r.split.versicherung > 0 && r.split.bank > 0
@@ -1273,10 +1310,10 @@ function Ergebnis({
       <div className="mt-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 rounded-2xl border border-mist-200 px-4 py-3">
         <div className="min-w-0">
           <p className="font-semibold text-navy-900">Steuerersparnis pro Jahr</p>
-          <p className="text-xs text-navy-900/55">je nach Einkommen, Wohnort und Zivilstand</p>
+          <p className="text-xs text-navy-900/55">{steuernSub}</p>
         </div>
         <p className="whitespace-nowrap font-display text-xl font-semibold tabular-nums text-navy-900">
-          ca. {chf(r.steuern[0])} bis {fmt(r.steuern[1])}
+          {steuernText}
         </p>
       </div>
 

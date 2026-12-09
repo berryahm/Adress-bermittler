@@ -26,7 +26,9 @@ const nextConfig: NextConfig = {
     "/krankenkasse": ["./src/data/praemien/**/*.json"],
     // PLZ-Erkennung und 3a-Lead (Ort zur PLZ)
     "/api/ort": ["./src/data/praemien/**/plz.json"],
-    "/vorsorge": ["./src/data/praemien/**/plz.json"],
+    // Steuerersparnis durch den 3a-Abzug am Wohnort (ESTV-Daten pro Gemeinde)
+    "/api/steuer3a": ["./src/data/praemien/**/plz.json", "./src/data/steuern3a/*.json"],
+    "/vorsorge": ["./src/data/praemien/**/plz.json", "./src/data/steuern3a/*.json"],
     "/steuererklaerung": ["./src/data/praemien/**/plz.json"],
     "/versicherungen": ["./src/data/praemien/**/plz.json"],
     "/hypothek": ["./src/data/praemien/**/plz.json"],

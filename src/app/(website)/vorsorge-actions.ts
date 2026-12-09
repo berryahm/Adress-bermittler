@@ -13,6 +13,8 @@ import {
   type Erfahrung,
   type Risiko,
 } from "@/lib/saeule3a";
+import { ortName, steuerSpanneOrt } from "@/lib/steuer3a";
+import { steuer3aFuerPlz } from "@/lib/steuer3a-daten";
 import { unplausiblesFeld } from "@/lib/email-domain";
 import { dauerText, isValidEmail, isValidPhoneCH, wirktWieBot } from "@/lib/validation";
 
@@ -114,6 +116,12 @@ export async function submitVorsorgeLead(
   const orte = (await ladeOrte(plz)) ?? [];
   const ort = hauptOrt(orte);
   const r = berechne3a({ alter, sparbetrag, risiko, max: limit.max });
+  // Gleiche Steuerersparnis wie im Rechner: ESTV-Werte am Wohnort, sonst 15 bis 35 %
+  const steuer = await steuer3aFuerPlz(plz).catch(() => null);
+  const steuern = steuer ? steuerSpanneOrt(steuer, r.jahr) : r.steuern;
+  const steuernText = `Steuerersparnis ca. ${chf(steuern[0])} bis ${chf(steuern[1])} pro Jahr${
+    steuer ? ` (${ortName(steuer)}, ESTV ${steuer.jahr}, ledig, Bruttolohn ${chf(steuer.loehne[0])} bis ${chf(steuer.loehne[1])})` : " (Grenzsteuersatz 15 bis 35 %)"
+  }`;
   const tracking = Object.entries(daten.tracking ?? {})
     .filter(([k, v]) => TRACKING_KEYS.includes(k) && typeof v === "string")
     .map(([k, v]) => `${k}=${v.slice(0, 120)}`);
@@ -125,7 +133,7 @@ export async function submitVorsorgeLead(
     `Sparbetrag: ${chf(sparbetrag)} pro Monat (${chf(r.jahr)} pro Jahr)`,
     `Empfehlung: ${chf(r.split.versicherung)} 3a-Versicherung + ${chf(r.split.bank)} Bank-3a pro Monat` +
       (r.mindestpraemieErreicht ? "" : ` (unter Mindestprämie CHF ${KONFIG.versicherungMinMonat})`),
-    `Modell: Kapital mit 65 ca. ${chf(r.kapital)} vs. nur Sparkonto ${chf(r.kapitalKonto)}; Steuerersparnis ca. ${chf(r.steuern[0])} bis ${chf(r.steuern[1])} pro Jahr`,
+    `Modell: Kapital mit 65 ca. ${chf(r.kapital)} vs. nur Sparkonto ${chf(r.kapitalKonto)}; ${steuernText}`,
     `Szenarien Kapital mit 65: tief ${chf(r.kapitalTief)}, mittel ${chf(r.kapital)}, hoch ${chf(r.kapitalHoch)}`,
     `Annahmen p.a. nach Kosten (mittel): Bank-3a ${pct(r.renditeBank)}, 3a-Versicherung ${pct(r.renditeVersicherung)}, Sparkonto ${pct(KONFIG.kontoZins)}`,
     `Wohnort: ${plz}${ort ? ` ${ort.ort} (${ort.kanton})` : ""}`,
