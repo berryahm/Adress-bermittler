@@ -41,6 +41,9 @@ export function steuerSpanneOrt(s: Steuer3aOrt, jahresbetrag: number): [number, 
 export const ortName = (s: Steuer3aOrt) =>
   s.quelle === "gemeinde" ? s.gemeinde : `Kanton ${KANTONE[s.kanton] ?? s.kanton}`;
 
+/** «in Dübendorf» oder «im Kanton Waadt» */
+export const inOrt = (s: Steuer3aOrt) => (s.quelle === "gemeinde" ? `in ${s.gemeinde}` : `im ${ortName(s)}`);
+
 const fmt = (n: number) => new Intl.NumberFormat("de-CH").format(n).replace(/’/g, "'");
 
 /** Rechtlicher Hinweis zur Berechnung, ein Satz */

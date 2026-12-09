@@ -18,7 +18,7 @@ import {
   type Erfahrung,
   type Risiko,
 } from "@/lib/saeule3a";
-import { ortName, steuerHinweis, steuerSpanneOrt, type Steuer3aOrt } from "@/lib/steuer3a";
+import { inOrt, steuerHinweis, steuerSpanneOrt, type Steuer3aOrt } from "@/lib/steuer3a";
 import type { PdfBericht } from "@/lib/pdf/bericht";
 import { PHONE_HREF } from "@/lib/site";
 import { meldeConversion, meldeRechnerStart } from "@/lib/tracking";
@@ -605,11 +605,11 @@ function ErstesErgebnis({ r, steuer }: { r: ReturnType<typeof berechne3a>; steue
       </p>
       {steuer && spanne && (
         <div className="mt-4 border-t border-white/15 pt-4">
-          <p className="font-display text-2xl font-semibold tabular-nums">
-            {spanne[0] === spanne[1] ? `ca. ${chf(spanne[0])}` : `${chf(spanne[0])} bis ${fmt(spanne[1])}`}
+          <p className="text-balance font-display text-2xl font-semibold tabular-nums">
+            {spanne[0] === spanne[1] ? `ca. ${chf(spanne[0])}` : `ca. ${chf(spanne[0])} bis ${fmt(spanne[1])}`}
           </p>
           <p className="mt-1 text-sm leading-relaxed text-white/80">
-            weniger Steuern pro Jahr in {ortName(steuer)}, je nach Lohn
+            weniger Steuern pro Jahr {inOrt(steuer)}, je nach Lohn
           </p>
         </div>
       )}
@@ -1105,7 +1105,7 @@ function Ergebnis({
   const steuernText =
     steuern[0] === steuern[1] ? `ca. ${chf(steuern[0])}` : `ca. ${chf(steuern[0])} bis ${fmt(steuern[1])}`;
   const steuernSub = steuer
-    ? `in ${ortName(steuer)}, je nach Lohn und Zivilstand`
+    ? `${inOrt(steuer)}, je nach Lohn und Zivilstand`
     : "je nach Einkommen, Wohnort und Zivilstand";
   const risk = LABELS.risiko[risiko];
   const tel = normTelefon(werte.telefon);
