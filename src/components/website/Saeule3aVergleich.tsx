@@ -923,7 +923,10 @@ function Schrittinhalt({
     case "telefon":
       return (
         <>
-          <Titel titel="Unter welcher Nummer erreichen wir dich?" sub="Wir besprechen deinen Vergleich kostenlos mit dir. Kein Spam." />
+          <Titel
+            titel="Unter welcher Nummer erreichen wir dich?"
+            sub="Wir besprechen deinen Vergleich und deine persönlichen Angebote kostenlos mit dir. Kein Spam."
+          />
           <label className="mt-5 block text-sm font-semibold text-navy-900">
             Telefonnummer
             <span className={`mt-1.5 flex h-12 items-center overflow-hidden rounded-xl border bg-white transition focus-within:border-navy-900 focus-within:ring-4 focus-within:ring-sky-100 ${rand(fehlerFeld === "telefon")}`}>
@@ -1305,6 +1308,27 @@ function Ergebnis({
         </p>
       )}
 
+      {/* Gleich nach der wichtigsten Zahl: Die Angebote kommen im Gespräch (auf dem Handy schon auf dem zweiten Bildschirm) */}
+      <div className="relative mt-4 overflow-hidden rounded-3xl border border-mist-200">
+        {/* Verdeckte Angebotszeilen als Hintergrund, die Box wächst mit dem Text */}
+        <div className="absolute inset-0 grid content-center gap-3 p-5 blur-[3px]" aria-hidden>
+          {[[42, 18], [36, 22], [46, 16], [32, 20], [40, 18], [34, 24]].map(([a, b], i) => (
+            <div key={i} className="flex items-center gap-3">
+              <span className="h-3 rounded-full bg-mist-200" style={{ width: `${a}%` }} />
+              <span className="h-3 rounded-full bg-mist-200" style={{ width: `${b}%` }} />
+              <span className="ml-auto h-3 w-[14%] rounded-full bg-sky-200" />
+            </div>
+          ))}
+        </div>
+        <div className="relative flex flex-col items-center justify-center bg-white/75 px-6 py-7 text-center backdrop-blur-[1px]">
+          <span className="flex h-10 w-10 items-center justify-center rounded-full bg-navy-900 text-white">
+            <IconLock className="h-5 w-5" />
+          </span>
+          <p className="mt-2 font-semibold text-navy-900">Deine persönlichen Angebote</p>
+          <p className="mt-1 max-w-sm text-sm text-navy-900/65">{angeboteText}</p>
+        </div>
+      </div>
+
       <VerlaufChart r={r} alter={alter} />
 
       <div className="mt-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 rounded-2xl border border-mist-200 px-4 py-3">
@@ -1349,26 +1373,6 @@ function Ergebnis({
       <Hinweis icon={<IconShield className="h-4 w-4" />}>
         <Fett text={absicherung} className="" />
       </Hinweis>
-
-      <div className="relative mt-6 overflow-hidden rounded-3xl border border-mist-200">
-        {/* Verdeckte Angebotszeilen als Hintergrund, die Box wächst mit dem Text */}
-        <div className="absolute inset-0 grid content-center gap-3 p-5 blur-[3px]" aria-hidden>
-          {[[42, 18], [36, 22], [46, 16], [32, 20], [40, 18], [34, 24]].map(([a, b], i) => (
-            <div key={i} className="flex items-center gap-3">
-              <span className="h-3 rounded-full bg-mist-200" style={{ width: `${a}%` }} />
-              <span className="h-3 rounded-full bg-mist-200" style={{ width: `${b}%` }} />
-              <span className="ml-auto h-3 w-[14%] rounded-full bg-sky-200" />
-            </div>
-          ))}
-        </div>
-        <div className="relative flex flex-col items-center justify-center bg-white/75 px-6 py-7 text-center backdrop-blur-[1px]">
-          <span className="flex h-10 w-10 items-center justify-center rounded-full bg-navy-900 text-white">
-            <IconLock className="h-5 w-5" />
-          </span>
-          <p className="mt-2 font-semibold text-navy-900">Deine persönlichen Angebote</p>
-          <p className="mt-1 max-w-sm text-sm text-navy-900/65">{angeboteText}</p>
-        </div>
-      </div>
 
       <Hinweis icon={<IconSpark className="h-4 w-4" />}>{TIPPS[werte.bestand ?? "keine"](jahr)}</Hinweis>
 
