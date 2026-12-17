@@ -28,16 +28,8 @@ export const HOME_FAQ: Faq[] = [
     a: "Wir sind ungebundene Berater: Wir gehören zu keiner Bank und keiner Versicherung und vergleichen Angebote verschiedener Anbieter. Unser Ziel ist die Lösung, die zu deiner Situation passt. Es geht nicht um den Verkauf eines bestimmten Produkts.",
   },
   {
-    q: "Bis wann kann ich meine Krankenkasse wechseln?",
-    a: "Die Grundversicherung kannst du jedes Jahr per 1. Januar wechseln. Deine Kündigung muss bis spätestens 30. November bei der Krankenkasse eingetroffen sein. Mit Standardfranchise (CHF 300) und ohne alternatives Versicherungsmodell ist zusätzlich ein Wechsel per 1. Juli möglich (Kündigung bis 31. März). Für Zusatzversicherungen gelten die Fristen aus deinem Vertrag.",
-  },
-  {
     q: "Wie viel darf ich 2026 in die Säule 3a einzahlen?",
     a: "Angestellte mit Pensionskasse können 2026 bis CHF 7’258 einzahlen. Selbständige ohne Pensionskasse bis 20 % des Erwerbseinkommens, höchstens CHF 36’288. Neu können Beitragslücken ab dem Jahr 2025 nachträglich eingekauft werden. Wir prüfen gerne, ob sich das für dich lohnt.",
-  },
-  {
-    q: "Welche Versicherungen sind in der Schweiz obligatorisch?",
-    a: "Obligatorisch sind die Krankengrundversicherung (KVG), für Angestellte die Unfallversicherung über den Arbeitgeber, die Motorfahrzeughaftpflicht für Fahrzeughalter sowie in den meisten Kantonen die Gebäudeversicherung für Eigentümer. Privathaftpflicht und Hausrat sind meist freiwillig, aber sehr empfehlenswert. In einzelnen Kantonen ist die Hausratversicherung sogar Pflicht.",
   },
   {
     q: "Wann sollte ich meine Hypothek verlängern?",
@@ -46,6 +38,14 @@ export const HOME_FAQ: Faq[] = [
   {
     q: "Könnt ihr meine Steuererklärung ausfüllen?",
     a: "Ja. Wir füllen deine Steuererklärung selbst aus, prüfen alle möglichen Abzüge wie Säule 3a, Berufsauslagen oder Weiterbildungskosten und reichen sie fristgerecht ein. Der Fixpreis beginnt bei CHF 49. Auf Wunsch kommen wir zu dir nach Hause, im Preis inbegriffen.",
+  },
+  {
+    q: "Bis wann kann ich meine Krankenkasse wechseln?",
+    a: "Die Grundversicherung kannst du jedes Jahr per 1. Januar wechseln. Deine Kündigung muss bis spätestens 30. November bei der Krankenkasse eingetroffen sein. Mit Standardfranchise (CHF 300) und ohne alternatives Versicherungsmodell ist zusätzlich ein Wechsel per 1. Juli möglich (Kündigung bis 31. März). Für Zusatzversicherungen gelten die Fristen aus deinem Vertrag.",
+  },
+  {
+    q: "Welche Versicherungen sind in der Schweiz obligatorisch?",
+    a: "Obligatorisch sind die Krankengrundversicherung (KVG), für Angestellte die Unfallversicherung über den Arbeitgeber, die Motorfahrzeughaftpflicht für Fahrzeughalter sowie in den meisten Kantonen die Gebäudeversicherung für Eigentümer. Privathaftpflicht und Hausrat sind meist freiwillig, aber sehr empfehlenswert. In einzelnen Kantonen ist die Hausratversicherung sogar Pflicht.",
   },
   {
     q: "Wo findet die Beratung statt?",

@@ -50,7 +50,14 @@ export const revalidate = 3600;
 // Kurz genug, damit Google den Titel nicht abschneidet (unter 60 Zeichen)
 const TITLE = "Finsion | Finanzberatung, die du verstehst";
 const DESCRIPTION =
-  "Finsion vergleicht Krankenkasse, Versicherungen, Säule 3a, Hypothek und Steuern, erklärt alles verständlich und erledigt den Papierkram. Erstgespräch kostenlos.";
+  "Finsion vergleicht Säule 3a, Hypothek, Steuern, Krankenkasse und Versicherungen, erklärt alles verständlich und erledigt den Papierkram. Erstgespräch kostenlos.";
+
+/**
+ * Reihenfolge der Bereiche auf der Startseite: Vorsorge, Hypothek und Steuern
+ * zuerst, Krankenkasse und Versicherungen zuletzt (wirken als Einstieg eher
+ * nach Telefonverkauf). Navigation und Footer folgen weiter `SERVICES`.
+ */
+const REIHENFOLGE: ServiceId[] = ["vorsorge", "hypothek", "steuern", "kmu", "krankenkasse", "versicherungen"];
 
 export const metadata: Metadata = {
   title: { absolute: TITLE },
@@ -96,13 +103,14 @@ export default function HomePage() {
 function Hero() {
   const jahr = schweizerJahr();
   const richtzins = `${(HYPO.richtzins.fest * 100).toFixed(1)}\u00a0%`;
+  // Reihenfolge wie REIHENFOLGE
   const kacheln: { id: ServiceId; href: string; titel: string; hook: React.ReactNode }[] = [
-    { id: "krankenkasse", href: "/krankenkasse#rechner", titel: "Krankenkasse", hook: <>Prämien <Zahl>{PRAEMIEN_JAHR}</Zahl> vergleichen</> },
-    { id: "versicherungen", href: "/versicherungen#rechner", titel: "Versicherungen", hook: <>Lücken finden in <Zahl>2 Min.</Zahl></> },
     { id: "vorsorge", href: "/vorsorge#rechner", titel: "Säule 3a", hook: <>Bis <Zahl>CHF {fmtChf(limitsFuer(jahr).max)}</Zahl> abziehen</> },
     { id: "hypothek", href: "/hypothek#rechner", titel: "Hypothek", hook: <>Festhypothek ab <Zahl>{richtzins}</Zahl></> },
     { id: "steuern", href: "/steuererklaerung#rechner", titel: "Steuern", hook: <>Erklärung ab <Zahl>CHF {PREISE.ausbildung}</Zahl></> },
     { id: "kmu", href: "/kmu#rechner", titel: "KMU", hook: <><Zahl>50+</Zahl> Pensionskassen im Vergleich</> },
+    { id: "krankenkasse", href: "/krankenkasse#rechner", titel: "Krankenkasse", hook: <>Prämien <Zahl>{PRAEMIEN_JAHR}</Zahl> vergleichen</> },
+    { id: "versicherungen", href: "/versicherungen#rechner", titel: "Versicherungen", hook: <>Lücken finden in <Zahl>2 Min.</Zahl></> },
   ];
   return (
     <section className="relative overflow-hidden bg-gradient-to-b from-sky-50 via-white to-white">
@@ -121,7 +129,7 @@ function Hero() {
           </h1>
 
           <p className="mx-auto mt-6 max-w-xl text-pretty text-lg leading-relaxed text-navy-900/70 sm:text-xl md:mx-0">
-            Krankenkasse, Versicherungen, Vorsorge, Hypothek, Steuern und KMU: Wir vergleichen
+            Vorsorge, Hypothek, Steuern, KMU, Krankenkasse und Versicherungen: Wir vergleichen
             Angebote für dich, erklären alles ohne Fachchinesisch und erledigen den Papierkram.
             Persönlich bei dir zu Hause, in Dübendorf oder per Video.
           </p>
@@ -228,20 +236,8 @@ function HeroVisual() {
       <div className="relative">
         <HeroScene className="h-auto w-full" />
 
+        {/* Von oben nach unten: Säule 3a, Hypothek, Krankenkasse (wie REIHENFOLGE) */}
         <FloatCard className="left-0 top-[34%] animate-float sm:-left-8">
-          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-navy-900 text-white">
-            <svg viewBox="0 0 24 24" className="h-5 w-5" fill="currentColor" aria-hidden>
-              <path d="M12 20.5c-5.3-3.8-8.5-6.6-8.5-10.1A4.4 4.4 0 0 1 12 8a4.4 4.4 0 0 1 8.5 2.4c0 3.5-3.2 6.3-8.5 10.1Z" />
-            </svg>
-          </span>
-          <span>
-            <span className="block text-xs text-navy-900/55">Krankenkasse</span>
-            <span className="block text-sm font-semibold text-navy-900">Prämien verglichen</span>
-          </span>
-          <Tick />
-        </FloatCard>
-
-        <FloatCard align="right" className="right-0 top-[3%] animate-float-slow [animation-delay:-2s] sm:-right-4 sm:top-[50%]">
           <span className="flex h-10 items-end gap-1" aria-hidden>
             {[40, 58, 72, 100].map((h, i) => (
               <span
@@ -258,13 +254,26 @@ function HeroVisual() {
           <Tick />
         </FloatCard>
 
-        <FloatCard className="bottom-[3%] left-[4%] animate-float-alt [animation-delay:-4s]">
+        <FloatCard align="right" className="right-0 top-[3%] animate-float-slow [animation-delay:-2s] sm:-right-4 sm:top-[50%]">
           <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-sky-100 text-navy-900">
             <IconCompare className="h-5 w-5" />
           </span>
           <span>
             <span className="block text-xs text-navy-900/55">Hypothek</span>
             <span className="block text-sm font-semibold text-navy-900">Offerten verglichen</span>
+          </span>
+          <Tick />
+        </FloatCard>
+
+        <FloatCard className="bottom-[3%] left-[4%] animate-float-alt [animation-delay:-4s]">
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-navy-900 text-white">
+            <svg viewBox="0 0 24 24" className="h-5 w-5" fill="currentColor" aria-hidden>
+              <path d="M12 20.5c-5.3-3.8-8.5-6.6-8.5-10.1A4.4 4.4 0 0 1 12 8a4.4 4.4 0 0 1 8.5 2.4c0 3.5-3.2 6.3-8.5 10.1Z" />
+            </svg>
+          </span>
+          <span>
+            <span className="block text-xs text-navy-900/55">Krankenkasse</span>
+            <span className="block text-sm font-semibold text-navy-900">Prämien verglichen</span>
           </span>
           <Tick />
         </FloatCard>
@@ -349,6 +358,7 @@ function Deadlines() {
 /* Leistungen                                                          */
 /* ------------------------------------------------------------------ */
 function Services() {
+  const services = [...SERVICES].sort((a, b) => REIHENFOLGE.indexOf(a.id) - REIHENFOLGE.indexOf(b.id));
   return (
     <section
       id="leistungen"
@@ -365,11 +375,11 @@ function Services() {
               <span className="text-navy-900/40">Aus einer Hand.</span>
             </>
           }
-          lead="Ob Privatperson oder Unternehmen: Wir betrachten deine Finanzen als Ganzes. Denn Krankenkasse, Vorsorge, Hypothek und Steuern hängen enger zusammen, als man denkt."
+          lead="Ob Privatperson oder Unternehmen: Wir betrachten deine Finanzen als Ganzes. Denn Vorsorge, Hypothek, Steuern und Krankenkasse hängen enger zusammen, als man denkt."
         />
 
         <ul className="mt-14 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
-          {SERVICES.map((s) => (
+          {services.map((s) => (
             <li key={s.id}>
               <Link
                 href={s.href}
@@ -593,7 +603,7 @@ function WhyFinsion() {
     {
       icon: <IconLayers className="h-6 w-6" />,
       title: "Alles aus einer Hand",
-      text: "Versicherung, Vorsorge, Hypothek und Steuern perfekt aufeinander abgestimmt.",
+      text: "Vorsorge, Hypothek, Steuern und Versicherungen perfekt aufeinander abgestimmt.",
     },
     {
       icon: <IconEye className="h-6 w-6" />,
@@ -672,7 +682,7 @@ function FaqSection() {
             id="faq-title"
             eyebrow="Häufige Fragen"
             title="Gut zu wissen."
-            lead="Die wichtigsten Antworten rund um Versicherungen, Vorsorge und unsere Beratung."
+            lead="Die wichtigsten Antworten rund um Vorsorge, Versicherungen und unsere Beratung."
           />
           <div className="mt-8 rounded-3xl bg-sky-50 p-6">
             <p className="font-display text-lg font-semibold text-navy-900">
