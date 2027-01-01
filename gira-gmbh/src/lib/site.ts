@@ -19,7 +19,7 @@ export const site = {
     city: "Musterort", // Platzhalter
     country: "Schweiz",
     phone: "+41 76 804 21 91",
-    email: "info@ihre-domain.ch", // Platzhalter
+    email: "info@giragmbh.ch",
   },
 
   legal: {
